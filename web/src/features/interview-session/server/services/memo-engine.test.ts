@@ -46,10 +46,16 @@ describe("getMemoPillars", () => {
     expect(r?.version).toBe(3);
     expect(r?.set.pillars[0].points[0].id).toBe("p.1");
   });
-  it("従来方式・柱なし・壊れた柱なら null（従来の進め方で動く）", () => {
+  it("柱がなければ質問から柱を作る（版は0）", () => {
+    const r = getMemoPillars(config({ pillars: null }), [
+      { id: "a", question: "どう思いますか？", question_order: 1 },
+    ]);
+    expect(r?.version).toBe(0);
+    expect(r?.set.pillars[0].points[0].id).toBe("q-a");
+  });
+  it("従来方式・設定なし・質問も柱もないときは null（従来の進め方で動く）", () => {
     expect(getMemoPillars(config({ question_engine: "classic" }))).toBeNull();
     expect(getMemoPillars(config({ pillars: null }))).toBeNull();
-    expect(getMemoPillars(config({ pillars: { goal: "x" } }))).toBeNull();
     expect(getMemoPillars(null)).toBeNull();
   });
 });

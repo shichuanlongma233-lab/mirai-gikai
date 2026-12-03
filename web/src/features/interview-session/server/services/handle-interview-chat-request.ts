@@ -24,7 +24,6 @@ import {
 } from "@/features/chat/server/services/cost-tracker";
 import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
-import { resolveInterviewChatLoaders } from "@/features/interview-session/shared/utils/resolve-interview-chat-loaders";
 import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
@@ -40,6 +39,7 @@ import type {
   InterviewMessage,
   InterviewSession,
 } from "@/features/interview-session/shared/types";
+import { resolveInterviewChatLoaders } from "@/features/interview-session/shared/utils/resolve-interview-chat-loaders";
 import { DEFAULT_INTERVIEW_CHAT_MODEL } from "@/lib/ai/models";
 import { env } from "@/lib/env";
 import { buildAiLanguageInstruction } from "@/lib/i18n/ai-language-instruction";
@@ -192,7 +192,7 @@ export async function handleInterviewChatRequest({
   const isSummaryPhase = currentStage === "summary";
 
   // 回答メモ方式（柱）のインタビューは、別の進め方で1往復進める
-  const memoPillars = getMemoPillars(interviewConfig);
+  const memoPillars = getMemoPillars(interviewConfig, questions, bill);
   if (memoPillars && !isSummaryPhase) {
     return handleMemoChatTurn({
       set: memoPillars.set,
@@ -274,7 +274,12 @@ export async function handleInterviewChatRequest({
       });
   // 回答メモ方式なら、まとめは回答メモをもとに作る
   const memoAddition = isSummaryPhase
-    ? await buildMemoSummaryAddition(interviewConfig, session.id)
+    ? await buildMemoSummaryAddition(
+        interviewConfig,
+        session.id,
+        questions,
+        bill
+      )
     : "";
   const systemPrompt =
     basePrompt + memoAddition + buildAiLanguageInstruction(locale);

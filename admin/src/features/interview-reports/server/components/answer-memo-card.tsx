@@ -1,12 +1,14 @@
 import {
   memoProgress,
   orderedPillars,
-  parseMemo,
   POINT_STATUS_LABELS_JA,
   type PointStatus,
-  validatePillarSet,
+  parseMemo,
+  type QuestionForPillars,
+  resolveMemoPillars,
 } from "@mirai-gikai/shared/pillars";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { InterviewConfig } from "@/features/interview-config/shared/types";
 
 const STATUS_CLASS: Record<PointStatus, string> = {
   answered: "bg-green-100 text-green-800",
@@ -21,17 +23,30 @@ const STATUS_CLASS: Record<PointStatus, string> = {
  * 回答メモや柱がなければ何も出さない。
  */
 export function AnswerMemoCard({
-  pillars,
+  config,
+  questions,
+  title,
   answerMemo,
 }: {
-  pillars: unknown;
+  config: InterviewConfig | null;
+  questions: QuestionForPillars[];
+  title: string;
   answerMemo: unknown;
 }) {
-  if (!pillars || !answerMemo) return null;
-  const checked = validatePillarSet(pillars);
+  if (!config || !answerMemo) return null;
   const memo = parseMemo(answerMemo);
-  if (!checked.ok || !memo) return null;
-  const set = checked.set;
+  if (!memo) return null;
+  // 回答メモが残っていれば、今の進め方に関係なく見せる
+  const set = resolveMemoPillars(
+    { ...config, question_engine: "memo" },
+    questions,
+    {
+      title,
+      themes: config.themes,
+      estimatedDuration: config.estimated_duration,
+    }
+  )?.set;
+  if (!set) return null;
   const progress = memoProgress(set, memo);
 
   return (

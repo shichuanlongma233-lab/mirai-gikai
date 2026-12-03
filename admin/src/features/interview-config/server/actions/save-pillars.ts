@@ -127,7 +127,7 @@ export type SetEngineResult =
   | { success: true }
   | { success: false; error: string };
 
-/** 質問の進め方（従来 / 回答メモ方式）を切り替える */
+/** 質問の進め方（従来 / 回答メモ方式）を切り替える（新しい設定は最初から回答メモ方式） */
 export async function setQuestionEngine(
   configId: string,
   engine: QuestionEngine
@@ -139,15 +139,23 @@ export async function setQuestionEngine(
     }
     const supabase = createAdminClient();
     if (engine === "memo") {
-      const { data } = await supabase
-        .from("interview_configs")
-        .select("pillars")
-        .eq("id", configId)
-        .single();
-      if (!data?.pillars || !validatePillarSet(data.pillars).ok) {
+      // 柱がなくても、質問があれば質問から柱を作って進められる
+      const [{ data }, { count }] = await Promise.all([
+        supabase
+          .from("interview_configs")
+          .select("pillars")
+          .eq("id", configId)
+          .single(),
+        supabase
+          .from("interview_questions")
+          .select("id", { count: "exact", head: true })
+          .eq("interview_config_id", configId),
+      ]);
+      const hasPillars = !!data?.pillars && validatePillarSet(data.pillars).ok;
+      if (!hasPillars && !count) {
         return {
           success: false,
-          error: "先に質問の柱を取り込んで保存してください",
+          error: "先に質問を追加するか、質問の柱を取り込んで保存してください",
         };
       }
     }

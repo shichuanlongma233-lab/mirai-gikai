@@ -5,10 +5,11 @@ import {
   buildMemoSummaryInstruction,
   type EngineDeps,
   type EngineResult,
-  parseMemo,
   type PillarSet,
+  parseMemo,
+  type QuestionForPillars,
   recorderOutputSchema,
-  validatePillarSet,
+  resolveMemoPillars,
   writerOutputSchema,
 } from "@mirai-gikai/shared/pillars";
 import { generateText, type LanguageModel, Output } from "ai";
@@ -21,19 +22,21 @@ import {
   updateInterviewSessionAnswerMemo,
 } from "../repositories/interview-session-repository";
 
-/** 回答メモ方式で動かす設定なら、柱と版を返す */
+/**
+ * 回答メモ方式で動かす設定なら、柱と版を返す。
+ * 柱を取り込んでいなければ、事前に決めた質問から柱を作る。
+ */
 export function getMemoPillars(
-  config: InterviewConfig | null
+  config: InterviewConfig | null,
+  questions: QuestionForPillars[] = [],
+  bill: BillWithContent | null = null
 ): { set: PillarSet; version: number } | null {
-  if (!config || config.question_engine !== "memo" || !config.pillars) {
-    return null;
-  }
-  const r = validatePillarSet(config.pillars);
-  if (!r.ok) {
-    console.error("Invalid pillars for memo engine:", r.issues);
-    return null;
-  }
-  return { set: r.set, version: config.pillars_version };
+  const r = resolveMemoPillars(config, questions, {
+    title: bill?.bill_content?.title || bill?.name || null,
+    themes: config?.themes ?? null,
+    estimatedDuration: config?.estimated_duration ?? null,
+  });
+  return r ? { set: r.set, version: r.version } : null;
 }
 
 /** 聞き手に渡す資料の要約（タイトル＋概要） */
@@ -144,9 +147,11 @@ export async function saveAnswerMemo(
 /** まとめ用プロンプトに足す回答メモ（メモがなければ空文字） */
 export async function buildMemoSummaryAddition(
   config: InterviewConfig | null,
-  sessionId: string
+  sessionId: string,
+  questions: QuestionForPillars[] = [],
+  bill: BillWithContent | null = null
 ): Promise<string> {
-  const pillars = getMemoPillars(config);
+  const pillars = getMemoPillars(config, questions, bill);
   if (!pillars) return "";
   try {
     const memo = await loadAnswerMemo(sessionId, pillars.version);

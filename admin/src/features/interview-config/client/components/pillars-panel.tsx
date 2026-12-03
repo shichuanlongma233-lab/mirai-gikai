@@ -161,8 +161,8 @@ export function PillarsPanel({
       <CardHeader>
         <CardTitle>質問の柱（回答メモ方式）</CardTitle>
         <CardDescription>
-          聞きたい点ごとに「答えた／一部／まだ」を記録しながら進める新しい方式です。
-          柱を取り込んで保存し、下のスイッチで切り替えます。従来の質問リストはそのまま残ります。
+          聞きたい点ごとに「答えた／一部／まだ」を記録しながら進める方式です（同じことを聞き直しません）。
+          新しいインタビューも最初からこの方式です。柱を取り込まなければ、上の質問リストから自動で柱を作って使います。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -182,7 +182,7 @@ export function PillarsPanel({
               type="button"
               size="sm"
               variant={engine === "memo" ? "default" : "outline"}
-              disabled={isPending || engine === "memo" || !saved}
+              disabled={isPending || engine === "memo"}
               onClick={() => handleEngine("memo")}
             >
               回答メモ方式（柱）
@@ -190,7 +190,7 @@ export function PillarsPanel({
           </div>
           {!saved && (
             <p className="text-xs text-gray-500">
-              回答メモ方式は、柱を保存すると選べます。
+              柱を取り込んでいないので、質問リストの質問を1つずつ「聞きたい点」にして進めます。
             </p>
           )}
         </section>

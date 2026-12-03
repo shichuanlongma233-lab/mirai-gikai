@@ -2,7 +2,10 @@ import type {
   PromptBillInput,
   InterviewQuestion as PromptInterviewQuestion,
 } from "@mirai-gikai/shared/interview-prompts/types";
-import { validatePillarSet } from "@mirai-gikai/shared/pillars";
+import {
+  type PillarMeta,
+  resolveMemoPillars,
+} from "@mirai-gikai/shared/pillars";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { runMultiSimulationPipeline } from "@/features/interview-simulation/server/services/run-multi-simulation-pipeline";
@@ -70,7 +73,12 @@ async function buildPipelineParams(params: MultiSimulationRunRequest) {
 
   const billTitle = billData.billTitle || billData.bill.name || "このトピック";
   const memoEngine = params.configId
-    ? await loadMemoEngine(params.configId, params.billId)
+    ? await loadMemoEngine(params.configId, params.billId, improvedQuestions, {
+        title: billTitle,
+        themes: params.improvedConfig.themes,
+        estimatedDuration:
+          params.improvedConfig.estimatedDurationMinutes ?? null,
+      })
     : null;
 
   return {
@@ -104,19 +112,25 @@ async function buildPipelineParams(params: MultiSimulationRunRequest) {
   };
 }
 
-/** 保存済み設定が回答メモ方式なら、柱を読む（そうでなければ null） */
-async function loadMemoEngine(configId: string, billId: string) {
+/**
+ * 保存済み設定が回答メモ方式なら、柱を読む（そうでなければ null）。
+ * 柱を取り込んでいなければ、シミュレーションする質問から作る。
+ */
+async function loadMemoEngine(
+  configId: string,
+  billId: string,
+  questions: PromptInterviewQuestion[],
+  meta: PillarMeta
+) {
   const supabase = createAdminClient();
   const { data } = await supabase
     .from("interview_configs")
-    .select("bill_id, question_engine, pillars")
+    .select("bill_id, question_engine, pillars, pillars_version")
     .eq("id", configId)
     .maybeSingle();
-  if (!data || data.bill_id !== billId || data.question_engine !== "memo") {
-    return null;
-  }
-  const r = validatePillarSet(data.pillars);
-  return r.ok ? { set: r.set } : null;
+  if (!data || data.bill_id !== billId) return null;
+  const r = resolveMemoPillars(data, questions, meta);
+  return r ? { set: r.set } : null;
 }
 
 export async function POST(request: Request) {

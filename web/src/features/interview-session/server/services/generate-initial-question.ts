@@ -68,7 +68,7 @@ export async function generateInitialQuestion({
     }
 
     // 回答メモ方式（柱）なら、柱の最初の点から始める
-    const memoPillars = getMemoPillars(interviewConfig);
+    const memoPillars = getMemoPillars(interviewConfig, questions, bill);
     if (memoPillars) {
       try {
         const withinLimit = await isWithinDailyCostLimit(

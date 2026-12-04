@@ -8,6 +8,13 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "ja";
 
+/**
+ * 回答者向け画面の多言語対応を使うか。
+ * 2026-12-04 しゅうき「一旦日本語だけにして」で false（言語選択・切り替えを出さず、表示もAIもすべて日本語）。
+ * true に戻せば、言語選択・切り替え・AIの多言語対応がそのまま復活する。
+ */
+export const MULTILINGUAL_ENABLED: boolean = false;
+
 /** 選んだ言語を保存する Cookie 名 */
 export const LOCALE_COOKIE = "mirai_locale";
 

@@ -4,10 +4,15 @@ import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useI18n, writeLocaleCookie } from "./i18n-provider";
-import { isLocale, LOCALE_LABELS, LOCALES } from "./locales";
+import {
+  isLocale,
+  LOCALE_LABELS,
+  LOCALES,
+  MULTILINGUAL_ENABLED,
+} from "./locales";
 
 /** 回答者向け画面の言語切り替え。選んだ言語は Cookie に保存する */
-export function LanguageSwitcher({ className }: { className?: string }) {
+function LanguageSwitcherInner({ className }: { className?: string }) {
   const router = useRouter();
   const { locale, t } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -37,4 +42,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       </select>
     </label>
   );
+}
+
+/** 多言語をやめている間（MULTILINGUAL_ENABLED = false）は表示しない */
+export function LanguageSwitcher({ className }: { className?: string }) {
+  if (!MULTILINGUAL_ENABLED) return null;
+  return <LanguageSwitcherInner className={className} />;
 }

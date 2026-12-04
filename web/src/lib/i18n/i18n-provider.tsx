@@ -13,6 +13,7 @@ import {
   LOCALE_CHOSEN_COOKIE,
   LOCALE_COOKIE,
   type Locale,
+  MULTILINGUAL_ENABLED,
   resolveLocale,
 } from "./locales";
 
@@ -63,6 +64,7 @@ export function writeLocaleCookie(
 }
 
 function readCookieLocale(): Locale {
+  if (!MULTILINGUAL_ENABLED) return DEFAULT_LOCALE;
   const match = document.cookie
     .split("; ")
     .find((row) => row.startsWith(`${LOCALE_COOKIE}=`));

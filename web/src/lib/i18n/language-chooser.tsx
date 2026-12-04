@@ -11,6 +11,7 @@ import {
   LOCALE_LABELS,
   LOCALES,
   type Locale,
+  MULTILINGUAL_ENABLED,
 } from "./locales";
 
 /** どの言語の人にも読めるよう、見出しは全言語で並べる */
@@ -33,7 +34,7 @@ const GATE_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(LANGUAGE_GAT
  * 選ぶと Cookie に保存し、画面をその言語で出し直す。
  * チャット中は出さない（途中で言語が変わらないように。言語を選ぶ前のチャットは紹介ページへ戻す）。
  */
-export function LanguageChooser({ suggested }: { suggested: Locale }) {
+function LanguageChooserInner({ suggested }: { suggested: Locale }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -115,4 +116,10 @@ export function LanguageChooser({ suggested }: { suggested: Locale }) {
       </div>
     </>
   );
+}
+
+/** 多言語をやめている間（MULTILINGUAL_ENABLED = false）は表示しない */
+export function LanguageChooser({ suggested }: { suggested: Locale }) {
+  if (!MULTILINGUAL_ENABLED) return null;
+  return <LanguageChooserInner suggested={suggested} />;
 }

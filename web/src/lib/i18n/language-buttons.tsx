@@ -4,13 +4,18 @@ import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { writeLocaleCookie } from "./i18n-provider";
-import { LOCALE_LABELS, LOCALES, type Locale } from "./locales";
+import {
+  LOCALE_LABELS,
+  LOCALES,
+  type Locale,
+  MULTILINGUAL_ENABLED,
+} from "./locales";
 
 /**
  * トップに常に出す言語ボタン（日・英・中・韓）。
  * 初回の全画面の言語選択とは別に、いつでもここで切り替えられる。
  */
-export function LanguageButtons({ current }: { current: Locale }) {
+function LanguageButtonsInner({ current }: { current: Locale }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -39,4 +44,10 @@ export function LanguageButtons({ current }: { current: Locale }) {
       ))}
     </div>
   );
+}
+
+/** 多言語をやめている間（MULTILINGUAL_ENABLED = false）は表示しない */
+export function LanguageButtons({ current }: { current: Locale }) {
+  if (!MULTILINGUAL_ENABLED) return null;
+  return <LanguageButtonsInner current={current} />;
 }

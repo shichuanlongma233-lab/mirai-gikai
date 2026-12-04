@@ -23,7 +23,7 @@ import {
 /**
  * トップページ。回答を受け付けているトピック（公開中のインタビュー）を一覧にし、
  * 選ぶとそのインタビューの紹介ページへ進む。
- * 初めて開いた人には、先に言語を選んでもらう。
+ * 開くたびに、いちばん最初に言語を選んでもらう。
  */
 export default async function Home() {
   const [locale, chosen, profile] = await Promise.all([
@@ -40,7 +40,7 @@ export default async function Home() {
 
   return (
     <>
-      {!chosen && <LanguageChooser suggested={locale} />}
+      <LanguageChooser suggested={locale} />
       {chosen && !profile && <ProfileChooser locale={locale} />}
       <Container>
         <div className="pt-24 pb-10 md:py-16 text-center">

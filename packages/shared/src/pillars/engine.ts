@@ -218,15 +218,29 @@ async function askOrClose(
   };
 
   let out = await deps.write(buildWriterPrompt(writerInput));
-  let problem = checkWriterText(out.text, memo.askedTexts);
-  if (problem && memo.rewrites < MAX_REWRITES_PER_INTERVIEW) {
+  let problem = checkWriterText(out.text, memo.askedTexts, ctx.locale);
+  // 言語違いは回答者が読めないので、書き直しの回数制限に関係なく直してもらう
+  if (
+    problem &&
+    (memo.rewrites < MAX_REWRITES_PER_INTERVIEW || problem === "wrong_language")
+  ) {
     memo = { ...memo, rewrites: memo.rewrites + 1 };
     const retry = await deps.write(
       buildWriterPrompt({ ...writerInput, fixHint: CHECK_FIX_HINTS[problem] })
     );
-    const retryProblem = checkWriterText(retry.text, memo.askedTexts);
-    // 直した方が良くなっていれば使う（どちらもだめなら、空でない方）
-    if (!retryProblem || problem === "empty") {
+    const retryProblem = checkWriterText(
+      retry.text,
+      memo.askedTexts,
+      ctx.locale
+    );
+    // 直した方が良くなっていれば使う（どちらもだめなら、空でない方。言語違いよりは他の問題の方がまし）
+    if (
+      !retryProblem ||
+      problem === "empty" ||
+      (problem === "wrong_language" &&
+        retryProblem !== "empty" &&
+        retryProblem !== "wrong_language")
+    ) {
       out = retry;
       problem = retryProblem;
     }

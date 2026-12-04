@@ -8,7 +8,6 @@ import { translateTopicIntro } from "@/features/interview-config/server/services
 import { getUserReportsByInterviewConfig } from "@/features/interview-report/server/loaders/get-user-reports-by-interview-config";
 import { getLatestInterviewSession } from "@/features/interview-session/server/loaders/get-latest-interview-session";
 import { env } from "@/lib/env";
-import { LanguageChooser } from "@/lib/i18n/language-chooser";
 import { ProfileChooser } from "@/lib/i18n/profile-chooser";
 import {
   getRequestLocale,
@@ -114,19 +113,16 @@ export default async function InterviewPage({ params }: InterviewPageProps) {
     getRespondentProfile(),
   ]);
 
-  // 最初に開いたときは言語選択だけを出す（選ぶ前に翻訳しない）
+  // まだ一度も言語を選んでいなければ翻訳しない（言語選択は layout で出す）
   if (!chosen) {
     return (
-      <>
-        <LanguageChooser suggested={locale} />
-        <InterviewLPPage
-          locale={locale}
-          bill={bill}
-          interviewConfig={interviewConfig}
-          sessionInfo={latestSession}
-          userReports={userReports}
-        />
-      </>
+      <InterviewLPPage
+        locale={locale}
+        bill={bill}
+        interviewConfig={interviewConfig}
+        sessionInfo={latestSession}
+        userReports={userReports}
+      />
     );
   }
 

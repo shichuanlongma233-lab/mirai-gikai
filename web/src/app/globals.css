@@ -349,6 +349,11 @@ button {
   cursor: pointer;
 }
 
+/* 言語選択画面は、このタブで言語を選び終えたら隠す（lib/i18n/language-chooser.tsx） */
+html[data-language-chosen] .language-gate {
+  display: none;
+}
+
 /* スクロールは保持しつつスクロールバーを非表示にするユーティリティ。 */
 @utility scrollbar-hide {
   scrollbar-width: none; /* Firefox */

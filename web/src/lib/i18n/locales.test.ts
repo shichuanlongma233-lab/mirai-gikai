@@ -56,12 +56,18 @@ describe("getDictionary", () => {
 });
 
 describe("buildAiLanguageInstruction", () => {
-  it("日本語なら何も足さない", () => {
-    expect(buildAiLanguageInstruction("ja")).toBe("");
+  it("日本語でも、日本語のまま続ける指示を返す", () => {
+    expect(buildAiLanguageInstruction("ja")).toContain("日本語のまま");
   });
 
   it("日本語以外なら言語名を含む指示を返す", () => {
     expect(buildAiLanguageInstruction("en")).toContain("English");
     expect(buildAiLanguageInstruction("ko")).toContain("한국어");
+  });
+
+  it("途中で言語を切り替えないよう指示する", () => {
+    const text = buildAiLanguageInstruction("en");
+    expect(text).toContain("言語を切り替えない");
+    expect(text).not.toContain("その言語に合わせて続ける");
   });
 });

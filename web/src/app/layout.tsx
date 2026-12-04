@@ -98,7 +98,8 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="ja">
+    // 言語選択を済ませたタブでは、描画前に html に印を付けるため
+    <html lang="ja" suppressHydrationWarning>
       <body
         className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-mirai-surface-light`}
       >

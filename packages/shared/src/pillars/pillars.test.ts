@@ -413,6 +413,30 @@ describe("最終チェック", () => {
     expect(checkWriterText("いくらまでなら出しますか？", ["この豆皿を買いたいと思いますか？"])).toBeNull();
   });
 
+  it("回答者の言語でない文を見つける", () => {
+    expect(checkWriterText("この豆皿をどう思いますか？", [], "en")).toBe(
+      "wrong_language"
+    );
+    expect(
+      checkWriterText("What do you think of Kutani ware (九谷焼)?", [], "en")
+    ).toBeNull();
+    expect(checkWriterText("What do you think of it?", [], "ja")).toBe(
+      "wrong_language"
+    );
+    expect(checkWriterText("你觉得这个小碟子怎么样？", [], "ja")).toBe(
+      "wrong_language"
+    );
+    expect(checkWriterText("この豆皿をどう思いますか？", [], "ja")).toBeNull();
+    expect(checkWriterText("你觉得这个小碟子怎么样？", [], "zh")).toBeNull();
+    expect(checkWriterText("この豆皿をどう思いますか？", [], "zh")).toBe(
+      "wrong_language"
+    );
+    expect(checkWriterText("이 접시를 어떻게 생각하세요?", [], "ko")).toBeNull();
+    expect(checkWriterText("What do you think?", [], "ko")).toBe(
+      "wrong_language"
+    );
+  });
+
   it("似ている度合い", () => {
     expect(similarity("abc", "abc")).toBe(1);
     expect(similarity("abcd", "wxyz")).toBe(0);
@@ -521,6 +545,28 @@ describe("engine", () => {
     expect(r.pointId).toBe("first.impression");
     expect(r.text).toBe("Which part caught your eye first?");
     expect(r.memo.rewrites).toBe(1);
+  });
+
+  it("選んだ言語と違う言語で書かれたら、回数制限があっても書き直してもらう", async () => {
+    let n = 0;
+    const deps = fakeDeps(
+      () => ({ utterance: "answer", updates: [] }),
+      () =>
+        n++ === 0
+          ? { text: "最初の印象はどうでしたか？", quick_replies: null }
+          : { text: "What was your first impression?", quick_replies: null }
+    );
+    const memo = recordAction(
+      { ...createMemo(sampleSet(), T0), rewrites: 99 },
+      { kind: "ask", pointId: "first.impression", mode: "first" }
+    );
+    const r = await runTurn(
+      ctx(),
+      { ...deps, record: async () => ({ utterance: "question", updates: [] }) },
+      { memo, userMessage: "What is Kutani?", lastQuestion: "x", recent: [] }
+    );
+    expect(r.text).toBe("What was your first impression?");
+    expect(deps.writeCalls).toBe(2);
   });
 
   it("終わりたいと言ったらまとめへ", async () => {

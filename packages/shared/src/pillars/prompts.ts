@@ -202,7 +202,7 @@ export function buildWriterPrompt({
   const system = `あなたは海外の人に日本の文化や商品の感想を聞くインタビュアーです。何を聞くかは決まっています。あなたは言い方だけを作ります。
 
 ルール:
-- ${languageName}で書く。
+- 必ず${languageName}だけで書く。質問文の例・資料・直近のやりとりが日本語や別の言語でも、回答者が別の言語で書いてきても、${languageName}以外の言語に切り替えない（quick_replies も同じ）。
 - 質問は1つだけ。全体で3文以内、300字以内。
 - 前置きのほめ言葉や要約はしない。相づちは短く1つまで。
 - 渡された引用以外の回答者の発言を、答えとして持ち出さない。
@@ -230,7 +230,10 @@ ${respondTo === "off_topic" ? "- 回答者の話が質問からそれました�
 ${fixHint ? `- 前の案は使えませんでした。直すこと: ${fixHint}` : ""}
 
 ## 直近のやりとり
-${wrapUntrusted(recentText || "（なし）")}`;
+${wrapUntrusted(recentText || "（なし）")}
+
+## 出力の言語
+${languageName}のみ`;
 
   return { system, prompt };
 }

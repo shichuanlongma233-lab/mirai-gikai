@@ -14,6 +14,15 @@ export const LOCALE_COOKIE = "mirai_locale";
 /** 回答者が自分で言語を選んだことを覚えておく Cookie 名（最初の言語選択画面を出すかどうかに使う） */
 export const LOCALE_CHOSEN_COOKIE = "mirai_locale_chosen";
 
+/**
+ * このタブで言語を選んだことを覚えておく sessionStorage のキー。
+ * タブを新しく開くたびに最初の言語選択画面を出すために使う。
+ */
+export const LANGUAGE_GATE_STORAGE_KEY = "mirai_language_gate_passed";
+
+/** 言語を選び終えたときに html 要素に付ける属性（言語選択画面を隠す） */
+export const LANGUAGE_GATE_ATTRIBUTE = "data-language-chosen";
+
 /** 言語切り替えメニューに出す名前（各言語の自称） */
 export const LOCALE_LABELS: Record<Locale, string> = {
   ja: "日本語",

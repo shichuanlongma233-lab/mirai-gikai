@@ -13,7 +13,8 @@ export type CheckProblem =
   | "empty"
   | "too_long"
   | "multiple_questions"
-  | "duplicate";
+  | "duplicate"
+  | "wrong_language";
 
 export const CHECK_FIX_HINTS: Record<CheckProblem, string> = {
   empty: "文が空でした。質問を1つ書く。",
@@ -21,7 +22,43 @@ export const CHECK_FIX_HINTS: Record<CheckProblem, string> = {
   multiple_questions: "質問が2つ以上入っています。質問を1つだけにする。",
   duplicate:
     "前にした質問とほぼ同じです。同じ聞き方をせず、今回の点だけを別の言い方で聞く。",
+  wrong_language:
+    "回答者が選んだ言語ではない言葉で書かれていました。ルールで指定した言語だけで書き直す（資料や直近のやりとりの言語に合わせない）。",
 };
+
+/** 回答者が選べる言語（engine の EngineLocale と同じ） */
+type TextLocale = "ja" | "en" | "zh" | "ko";
+
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const HAN = /\p{Script=Han}/u;
+const HANGUL = /\p{Script=Hangul}/u;
+const LATIN = /\p{Script=Latin}/u;
+
+/**
+ * 文が回答者の言語で書かれていないか（文字の種類の割合で見る）。
+ * 固有名詞の原文（例: Kutani ware (九谷焼)）くらいは混ざってもよい。
+ */
+export function isWrongLanguage(text: string, locale: TextLocale): boolean {
+  const letters = Array.from(text).filter((c) => /\p{L}/u.test(c));
+  if (letters.length < 4) return false;
+  const ratio = (re: RegExp) =>
+    letters.filter((c) => re.test(c)).length / letters.length;
+  const kana = ratio(KANA);
+  const han = ratio(HAN);
+  const hangul = ratio(HANGUL);
+  const latin = ratio(LATIN);
+  switch (locale) {
+    case "ja":
+      // 日本語の文には必ずかなが入る（かながない＝中国語・英語・韓国語）
+      return kana < 0.1 || hangul > 0.1;
+    case "en":
+      return latin < 0.6;
+    case "zh":
+      return han < 0.5 || kana > 0.1 || hangul > 0.1;
+    case "ko":
+      return hangul < 0.5;
+  }
+}
 
 /** 疑問符の数（全角・半角） */
 export function countQuestionMarks(text: string): number {
@@ -59,10 +96,12 @@ export function lastSentence(text: string): string {
 
 export function checkWriterText(
   text: string,
-  askedTexts: string[]
+  askedTexts: string[],
+  locale?: TextLocale
 ): CheckProblem | null {
   const t = text.trim();
   if (!t) return "empty";
+  if (locale && isWrongLanguage(t, locale)) return "wrong_language";
   if (t.length > MAX_TEXT_LENGTH) return "too_long";
   if (countQuestionMarks(t) > 1) return "multiple_questions";
   const q = lastSentence(t);

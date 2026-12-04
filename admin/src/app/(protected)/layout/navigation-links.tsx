@@ -10,10 +10,7 @@ const navigationLinks = [
   // 市場調査の結果を最初に見せる（ログイン後もここが開く）
   { href: routes.insights(), label: "レポート集計" },
   { href: routes.bills(), label: "トピック管理" },
-  // 国会会期管理・タグ管理・全トピック横断の意見分析は市場調査では使わないため
-  // メニューに出さない（URL直アクセスのみ。データは残っている）。
   { href: routes.interviews(), label: "インタビュー" },
-  { href: routes.experts(), label: "連絡先を残した回答者" },
   { href: routes.admins(), label: "管理者" },
 ];
 

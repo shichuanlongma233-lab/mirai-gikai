@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { getBillById } from "@/features/bills-edit/server/loaders/get-bill-by-id";
-import { BatchModerationButton } from "@/features/interview-reports/client/components/batch-moderation-button";
-import { BatchPublishButton } from "@/features/interview-reports/client/components/batch-publish-button";
 import { CopyTsvButton } from "@/features/interview-reports/client/components/copy-tsv-button";
 import { InterviewStatistics } from "@/features/interview-reports/server/components/interview-statistics";
 import { QuestionAnswerCounts } from "@/features/interview-reports/server/components/question-answer-counts";
@@ -103,8 +101,6 @@ export default async function ReportsPage({
             </Link>
           </Button>
           <CopyTsvButton billId={id} configId={configId} />
-          <BatchPublishButton billId={id} configId={configId} />
-          <BatchModerationButton />
         </div>
       </div>
 

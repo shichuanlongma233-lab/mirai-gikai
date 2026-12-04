@@ -26,7 +26,6 @@ import {
 } from "../../shared/types";
 import { formatJstDateTime } from "../../shared/utils/format-jst-date-time";
 import { SESSIONS_PER_PAGE } from "../loaders/get-interview-sessions";
-import { ModerationBadge } from "./moderation-badge";
 import { PaginationNav } from "./pagination-nav";
 import { RatingStars } from "./rating-stars";
 import { SessionStatusBadge } from "./session-status-badge";
@@ -131,14 +130,6 @@ export function SessionList({
                 >
                   充実度
                 </SortableTableHead>
-                <SortableTableHead
-                  field="moderation_score"
-                  currentField={sort.field}
-                  currentOrder={sort.order}
-                  className="w-32"
-                >
-                  モデレーション
-                </SortableTableHead>
                 <TableHead className="w-24 text-center">満足度</TableHead>
                 <SortableTableHead
                   field="started_at"
@@ -236,16 +227,6 @@ export function SessionList({
                       {session.interview_report?.total_content_richness != null
                         ? session.interview_report.total_content_richness
                         : "-"}
-                    </TableCell>
-                    <TableCell>
-                      <ModerationBadge
-                        status={
-                          session.interview_report?.moderation_status ?? null
-                        }
-                        score={
-                          session.interview_report?.moderation_score ?? null
-                        }
-                      />
                     </TableCell>
                     <TableCell className="text-center">
                       {session.rating != null ? (

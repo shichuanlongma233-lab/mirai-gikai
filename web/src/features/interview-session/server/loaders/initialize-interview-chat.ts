@@ -7,10 +7,12 @@ import type { Locale } from "@/lib/i18n/locales";
 import { getRespondentProfile } from "@/lib/i18n/server";
 import type { RespondentProfile } from "@mirai-gikai/shared/respondent-profile";
 import type { InterviewMessage, InterviewSession } from "../../shared/types";
+import { isSessionInOtherLanguage } from "../../shared/utils/is-session-in-other-language";
 import {
   createInterviewSessionRecord,
   findActiveInterviewSession,
   findInterviewMessagesBySessionId,
+  updateInterviewSessionArchived,
 } from "../repositories/interview-session-repository";
 import type { GetUserFn } from "../utils/verify-session-ownership";
 
@@ -52,6 +54,23 @@ export async function initializeInterviewChat(
 
   // セッション取得または作成
   let session = await findActiveInterviewSession(interviewConfigId, user.id);
+  let messages = session
+    ? await findInterviewMessagesBySessionId(session.id)
+    : [];
+
+  // 途中のインタビューが別の言語で進んでいたら、続きにせず選んだ言語で始め直す
+  // （表示はすべて最初に選んだ言語に合わせる）
+  if (
+    session &&
+    !session.completed_at &&
+    deps?.locale &&
+    isSessionInOtherLanguage(messages, deps.locale)
+  ) {
+    await updateInterviewSessionArchived(session.id);
+    session = null;
+    messages = [];
+  }
+
   if (!session) {
     // 国・年代は回答と一緒に記録する（集計用、答えていなければ null）
     const profile = await (deps?.getProfile ?? getRespondentProfile)().catch(
@@ -64,9 +83,6 @@ export async function initializeInterviewChat(
       respondentAgeRange: profile?.ageRange ?? null,
     });
   }
-
-  // メッセージ履歴を取得
-  let messages = await findInterviewMessagesBySessionId(session.id);
 
   // メッセージ履歴が空の場合、最初の質問を生成
   if (messages.length === 0) {

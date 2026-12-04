@@ -1,4 +1,9 @@
-import { CHECK_FIX_HINTS, checkWriterText, MAX_REWRITES_PER_INTERVIEW } from "./check";
+import {
+  CHECK_FIX_HINTS,
+  checkWriterText,
+  isWrongLanguage,
+  MAX_REWRITES_PER_INTERVIEW,
+} from "./check";
 import {
   type Action,
   type AnswerMemo,
@@ -246,17 +251,26 @@ async function askOrClose(
     }
   }
 
-  // 選択肢は「最初の質問」のときだけ出す。訳の数が合わなければ元の文字を使う
+  // 選択肢は「最初の質問」のときだけ出す。
+  // 訳がうまくできていなければ、日本語なら元の文字を使い、それ以外の言語では選択肢を出さない
+  // （回答者が選んだ言語以外のボタンを見せないため。回答は文字で書いてもらう）
   const choices = action.mode === "first" ? choicesOf(found.point) : [];
-  const translated =
-    out.quick_replies && out.quick_replies.length === choices.length
-      ? out.quick_replies
-      : choices.map((c) => c.label);
-  const shownChoices: ShownChoice[] = choices.map((c, i) => ({
-    shown: translated[i] ?? c.label,
-    label: c.label,
-    fills: c.fills,
-  }));
+  const translatedOk =
+    out.quick_replies !== null &&
+    out.quick_replies.length === choices.length &&
+    !isWrongLanguage(out.quick_replies.join(" "), ctx.locale);
+  const translated = translatedOk
+    ? (out.quick_replies as string[])
+    : ctx.locale === "ja"
+      ? choices.map((c) => c.label)
+      : null;
+  const shownChoices: ShownChoice[] = translated
+    ? choices.map((c, i) => ({
+        shown: translated[i] ?? c.label,
+        label: c.label,
+        fills: c.fills,
+      }))
+    : [];
 
   memo = {
     ...memo,

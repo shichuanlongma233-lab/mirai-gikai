@@ -7,6 +7,7 @@ import {
 } from "@mirai-gikai/shared/respondent-profile";
 import { cookies, headers } from "next/headers";
 import {
+  LANGUAGE_GATE_COOKIE,
   LOCALE_CHOSEN_COOKIE,
   LOCALE_COOKIE,
   type Locale,
@@ -26,6 +27,12 @@ export async function getRequestLocale(): Promise<Locale> {
 export async function hasChosenLocale(): Promise<boolean> {
   const cookieStore = await cookies();
   return cookieStore.get(LOCALE_CHOSEN_COOKIE)?.value === "1";
+}
+
+/** このブラウザを開いてから、最初の言語選択を済ませたか */
+export async function hasPassedLanguageGate(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return cookieStore.get(LANGUAGE_GATE_COOKIE)?.value === "1";
 }
 
 /** 回答者がすでに国・年代の質問に答えたか（答えない を選んだ場合も含む） */

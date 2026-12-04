@@ -20,6 +20,12 @@ export const LOCALE_CHOSEN_COOKIE = "mirai_locale_chosen";
  */
 export const LANGUAGE_GATE_STORAGE_KEY = "mirai_language_gate_passed";
 
+/**
+ * このブラウザを開いている間に言語選択を済ませたかを、サーバーに伝える Cookie（期限なし＝ブラウザを閉じると消える）。
+ * 言語を選ぶ前にチャットを開いたとき、前の言語で最初の質問を作らないために使う。
+ */
+export const LANGUAGE_GATE_COOKIE = "mirai_language_gate";
+
 /** 言語を選び終えたときに html 要素に付ける属性（言語選択画面を隠す） */
 export const LANGUAGE_GATE_ATTRIBUTE = "data-language-chosen";
 

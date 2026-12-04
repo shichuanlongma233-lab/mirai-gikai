@@ -1,11 +1,12 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { writeLocaleCookie } from "./i18n-provider";
 import {
   LANGUAGE_GATE_ATTRIBUTE,
+  LANGUAGE_GATE_COOKIE,
   LANGUAGE_GATE_STORAGE_KEY,
   LOCALE_LABELS,
   LOCALES,
@@ -21,24 +22,28 @@ const HEADINGS: Record<Locale, string> = {
 };
 
 /**
- * 表示の前に、このタブで言語をもう選んだかを見る（選んでいれば言語選択を隠す）。
+ * 表示の前に、このタブで言語をもう選んだかを見る（選んでいれば言語選択を隠し、サーバー用の Cookie も付け直す）。
  * 画面が描かれる前に動くので、選択画面が一瞬見えることはない。
  */
-const GATE_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(LANGUAGE_GATE_STORAGE_KEY)})==="1"){document.documentElement.setAttribute(${JSON.stringify(LANGUAGE_GATE_ATTRIBUTE)},"")}}catch(e){}`;
+const GATE_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(LANGUAGE_GATE_STORAGE_KEY)})==="1"){document.documentElement.setAttribute(${JSON.stringify(LANGUAGE_GATE_ATTRIBUTE)},"");document.cookie=${JSON.stringify(`${LANGUAGE_GATE_COOKIE}=1; path=/; samesite=lax`)}}}catch(e){}`;
 
 /**
  * 回答者がサイトやインタビューを開いたとき、いちばん最初に出す全画面の言語選択。
  * 前に選んだことがあっても、新しく開くたびに必ず出す（同じタブの中で進むときは出さない）。
  * 選ぶと Cookie に保存し、画面をその言語で出し直す。
+ * チャット中は出さない（途中で言語が変わらないように。言語を選ぶ前のチャットは紹介ページへ戻す）。
  */
 export function LanguageChooser({ suggested }: { suggested: Locale }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const [selected, setSelected] = useState<Locale | null>(null);
 
   const choose = (locale: Locale) => {
     setSelected(locale);
     writeLocaleCookie(locale, { chosen: true });
+    // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API は Safari の対応が限られるため
+    document.cookie = `${LANGUAGE_GATE_COOKIE}=1; path=/; samesite=lax`;
     try {
       sessionStorage.setItem(LANGUAGE_GATE_STORAGE_KEY, "1");
     } catch {
@@ -53,6 +58,8 @@ export function LanguageChooser({ suggested }: { suggested: Locale }) {
       document.documentElement.setAttribute(LANGUAGE_GATE_ATTRIBUTE, "");
     }
   }, [selected, isPending]);
+
+  if (pathname.endsWith("/interview/chat")) return null;
 
   // ブラウザの言語設定に合う言語を先頭に出す
   const ordered = [suggested, ...LOCALES.filter((l) => l !== suggested)];

@@ -569,6 +569,33 @@ describe("engine", () => {
     expect(deps.writeCalls).toBe(2);
   });
 
+  it("選択肢の訳がうまくいかなければ、日本語の選択肢は出さない（日本語以外のとき）", async () => {
+    const deps = fakeDeps(
+      () => ({ utterance: "answer", updates: [] }),
+      () => ({ text: "Would you buy it?", quick_replies: ["Yes"] })
+    );
+    const memo = recordAction(createMemo(sampleSet(), T0), {
+      kind: "ask",
+      pointId: "first.impression",
+      mode: "first",
+    });
+    memo.points["first.impression"] = {
+      ...memo.points["first.impression"],
+      status: "answered",
+      quote: "pretty",
+      depth: "enough",
+    };
+    const r = await runTurn(ctx(), deps, {
+      memo,
+      userMessage: "pretty colors because of the gold",
+      lastQuestion: "first?",
+      recent: [],
+    });
+    expect(r.pointId).toBe("purchase.intent");
+    expect(r.quickReplies).toBeNull();
+    expect(r.memo.shownChoices).toEqual([]);
+  });
+
   it("終わりたいと言ったらまとめへ", async () => {
     const deps = fakeDeps(
       () => ({ utterance: "end", updates: [] }),

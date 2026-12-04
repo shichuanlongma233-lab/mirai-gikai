@@ -19,6 +19,8 @@ interface BuildPromptParams {
   existingThemes?: string[];
   existingQuestions?: ExistingQuestion[];
   confirmedQuestions?: ExistingQuestion[];
+  /** 管理者が書いた「特に聞きたいこと」 */
+  focusPoints?: string;
 }
 
 export function buildConfigGenerationPrompt(params: BuildPromptParams): string {
@@ -32,6 +34,7 @@ export function buildConfigGenerationPrompt(params: BuildPromptParams): string {
     existingThemes,
     existingQuestions,
     confirmedQuestions,
+    focusPoints,
   } = params;
 
   const billSection = `## トピック情報
@@ -41,9 +44,11 @@ export function buildConfigGenerationPrompt(params: BuildPromptParams): string {
 - 詳細内容:
 ${billContent}`;
 
-  const knowledgeSection = knowledgeSource?.trim()
+  const baseKnowledgeSection = knowledgeSource?.trim()
     ? `\n## ナレッジソース（チームの仮説や補足情報）\n${knowledgeSource}\n`
     : "";
+  const knowledgeSection =
+    baseKnowledgeSection + buildFocusPointsSection(focusPoints);
 
   const baseRole = `あなたは、市民インタビューの設計を支援する専門家です。
 トピックに関する市民の意見を効果的に収集するためのインタビューテーマと質問を提案します。
@@ -168,4 +173,11 @@ ${knowledgeSection}${confirmedQuestionsSection}${existingThemesSection}
   }
 
   return baseRole;
+}
+
+/** 管理者が書いた「特に聞きたいこと」をプロンプトに入れる。空なら何も足さない */
+export function buildFocusPointsSection(focusPoints?: string | null): string {
+  const focus = focusPoints?.trim();
+  if (!focus) return "";
+  return `\n## 管理者が特に聞きたいこと（最優先で質問・テーマに反映する）\n${focus}\n`;
 }

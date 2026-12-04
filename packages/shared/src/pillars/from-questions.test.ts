@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appendFocusPoints,
   DERIVED_PILLARS_VERSION,
   MAX_DERIVED_POINTS,
   pillarSetFromQuestions,
@@ -113,5 +114,41 @@ describe("resolveMemoPillars", () => {
     ).toBeNull();
     expect(resolveMemoPillars(null, [q(1)])).toBeNull();
     expect(resolveMemoPillars(base, [])).toBeNull();
+  });
+});
+
+describe("appendFocusPoints", () => {
+  it("特に聞きたいことを目的の後ろに足す（改行は空白にまとめる）", () => {
+    expect(appendFocusPoints("感想を聞く", " 価格の印象\n贈り物にしたいか ")).toBe(
+      "感想を聞く。特に知りたいこと: 価格の印象 贈り物にしたいか"
+    );
+  });
+
+  it("空なら目的はそのまま", () => {
+    expect(appendFocusPoints("感想を聞く", "  ")).toBe("感想を聞く");
+    expect(appendFocusPoints("感想を聞く", null)).toBe("感想を聞く");
+  });
+
+  it("長すぎる分は切る", () => {
+    const goal = appendFocusPoints("g", "あ".repeat(600));
+    expect(goal).toBe(`g。特に知りたいこと: ${"あ".repeat(500)}`);
+  });
+});
+
+describe("特に聞きたいことを柱の目的に入れる", () => {
+  const base = { question_engine: "memo", pillars: null, pillars_version: 0 };
+
+  it("質問から作る柱の目的に入る", () => {
+    const r = resolveMemoPillars(base, [q(1)], { focusPoints: "価格の印象" });
+    expect(r?.set.goal).toContain("特に知りたいこと: 価格の印象");
+  });
+
+  it("取り込んだ柱の目的にも入る", () => {
+    const r = resolveMemoPillars(
+      { ...base, pillars: SAVED, pillars_version: 1 },
+      [q(1)],
+      { focusPoints: "価格の印象" }
+    );
+    expect(r?.set.goal).toContain("特に知りたいこと: 価格の印象");
   });
 });

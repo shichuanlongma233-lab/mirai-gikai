@@ -520,6 +520,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           estimated_duration: number | null
+          focus_points: string | null
           id: string
           mode: Database["public"]["Enums"]["interview_mode_enum"]
           name: string
@@ -538,6 +539,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           estimated_duration?: number | null
+          focus_points?: string | null
           id?: string
           mode?: Database["public"]["Enums"]["interview_mode_enum"]
           name: string
@@ -556,6 +558,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           estimated_duration?: number | null
+          focus_points?: string | null
           id?: string
           mode?: Database["public"]["Enums"]["interview_mode_enum"]
           name?: string

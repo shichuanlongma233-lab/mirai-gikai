@@ -64,6 +64,7 @@ export async function createInterviewConfig(
       prompt_overrides: normalizePromptOverrides(
         validatedData.prompt_overrides
       ),
+      focus_points: validatedData.focus_points?.trim() || null,
     });
 
     // web側のキャッシュを無効化
@@ -122,6 +123,9 @@ export async function updateInterviewConfig(
               validatedData.prompt_overrides
             ),
           }),
+      ...(validatedData.focus_points === undefined
+        ? {}
+        : { focus_points: validatedData.focus_points?.trim() || null }),
       updated_at: new Date().toISOString(),
     });
 
@@ -185,6 +189,7 @@ export async function duplicateInterviewConfig(
           prompt_overrides: parsePromptOverridesByMode(
             originalConfig.prompt_overrides
           ),
+          focus_points: originalConfig.focus_points,
         },
         (newConfigId) =>
           prepareQuestionsForDuplication(originalQuestions, newConfigId)

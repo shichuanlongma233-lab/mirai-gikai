@@ -75,6 +75,7 @@ export function TopicFromDocumentForm() {
   const [files, setFiles] = useState<File[]>([]);
   const [pastedText, setPastedText] = useState("");
   const [instructions, setInstructions] = useState("");
+  const [focusPoints, setFocusPoints] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, startSaving] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +94,7 @@ export function TopicFromDocumentForm() {
       for (const file of files) formData.append("files", file);
       formData.append("text", pastedText);
       formData.append("instructions", instructions);
+      formData.append("focus_points", focusPoints);
 
       const res = await fetch("/api/topic-from-document/generate", {
         method: "POST",
@@ -151,6 +153,7 @@ export function TopicFromDocumentForm() {
           quick_replies: textToArray(q.quickRepliesText),
         })),
         knowledge_source: knowledgeSource,
+        focus_points: focusPoints,
       });
       if (!result.success) {
         setError(result.error);
@@ -193,12 +196,28 @@ export function TopicFromDocumentForm() {
             />
           </div>
           <div className="space-y-2">
+            <Label htmlFor="focus-points">特に聞きたいこと（任意）</Label>
+            <Textarea
+              id="focus-points"
+              value={focusPoints}
+              onChange={(e) => setFocusPoints(e.target.value)}
+              placeholder={
+                "例: 価格が高いと感じるか、いくらなら買うか\n贈り物にしたいと思うか\n使い方がわかりにくい点はないか"
+              }
+              rows={3}
+              disabled={isGenerating}
+            />
+            <p className="text-sm text-gray-500">
+              このインタビューで一番知りたいことを書くと、AIがそれを必ず聞く質問を作ります。インタビュー中もAIがここを重点的に聞きます。回答者には見えません。
+            </p>
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="instructions">AIへの追加の指示（任意）</Label>
             <Textarea
               id="instructions"
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
-              placeholder="例: 20〜30代の欧米の人の感想を重点的に聞きたい／価格の質問を必ず入れてほしい／質問は6問にしてほしい"
+              placeholder="例: 20〜30代の欧米の人向けに作ってほしい／質問は6問にしてほしい"
               rows={3}
               disabled={isGenerating}
             />

@@ -26,6 +26,7 @@ interface ConfigGenerationChatProps {
   existingQuestions?: InterviewQuestionInput[];
   onThemesConfirmed: (themes: string[]) => void;
   onQuestionsConfirmed: (questions: InterviewQuestionInput[]) => void;
+  getFocusPoints?: () => string | null | undefined;
 }
 
 export function ConfigGenerationChat({
@@ -35,6 +36,7 @@ export function ConfigGenerationChat({
   existingQuestions,
   onThemesConfirmed,
   onQuestionsConfirmed,
+  getFocusPoints,
 }: ConfigGenerationChatProps) {
   const {
     input,
@@ -60,6 +62,7 @@ export function ConfigGenerationChat({
     existingQuestions,
     onThemesConfirmed,
     onQuestionsConfirmed,
+    getFocusPoints,
   });
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);

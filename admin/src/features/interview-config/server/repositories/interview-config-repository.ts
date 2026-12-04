@@ -132,6 +132,7 @@ export async function createInterviewConfigRecord(params: {
   chat_model: string | null;
   estimated_duration: number | null;
   prompt_overrides: PromptOverridesByMode | null;
+  focus_points?: string | null;
 }): Promise<{ id: string }> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -158,6 +159,8 @@ export async function updateInterviewConfigRecord(
     estimated_duration: number | null;
     /** 未指定なら既存の値を残す。 */
     prompt_overrides?: PromptOverridesByMode | null;
+    /** 未指定なら既存の値を残す。 */
+    focus_points?: string | null;
     updated_at: string;
   }
 ): Promise<{ id: string }> {

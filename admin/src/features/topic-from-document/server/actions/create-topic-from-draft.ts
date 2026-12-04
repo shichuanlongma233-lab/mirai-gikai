@@ -68,6 +68,7 @@ export async function createTopicFromDraft(
         chat_model: null,
         estimated_duration: DEFAULT_ESTIMATED_DURATION,
         prompt_overrides: null,
+        focus_points: draft.focus_points?.trim() || null,
       },
       (configId) =>
         prepareQuestionsForInsert(

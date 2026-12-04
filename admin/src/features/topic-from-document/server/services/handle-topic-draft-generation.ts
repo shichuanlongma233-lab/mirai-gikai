@@ -38,6 +38,7 @@ export async function handleTopicDraftGeneration(
     .filter((v): v is File => v instanceof File && v.size > 0);
   const pastedText = String(formData.get("text") ?? "");
   const instructions = String(formData.get("instructions") ?? "");
+  const focusPoints = String(formData.get("focus_points") ?? "").slice(0, 1000);
 
   let documents: Array<{ title: string; text: string }>;
   try {
@@ -76,7 +77,11 @@ export async function handleTopicDraftGeneration(
   }
 
   try {
-    const draft = await generateTopicDraft({ documentText, instructions });
+    const draft = await generateTopicDraft({
+      documentText,
+      instructions,
+      focusPoints,
+    });
     return json({
       success: true,
       draft,

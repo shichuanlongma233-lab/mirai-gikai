@@ -35,6 +35,7 @@ export function getMemoPillars(
     title: bill?.bill_content?.title || bill?.name || null,
     themes: config?.themes ?? null,
     estimatedDuration: config?.estimated_duration ?? null,
+    focusPoints: config?.focus_points ?? null,
   });
   return r ? { set: r.set, version: r.version } : null;
 }

@@ -26,6 +26,7 @@ interface HandleConfigGenerationParams {
   existingThemes?: string[];
   existingQuestions?: ExistingQuestion[];
   confirmedQuestions?: ExistingQuestion[];
+  focusPoints?: string;
 }
 
 export async function handleConfigGeneration({
@@ -35,6 +36,7 @@ export async function handleConfigGeneration({
   existingThemes,
   existingQuestions,
   confirmedQuestions,
+  focusPoints,
 }: HandleConfigGenerationParams) {
   const [bill, billContents] = await Promise.all([
     getBillById(billId),
@@ -60,6 +62,7 @@ export async function handleConfigGeneration({
     existingThemes,
     existingQuestions,
     confirmedQuestions,
+    focusPoints,
   });
 
   const initialUserMessage =

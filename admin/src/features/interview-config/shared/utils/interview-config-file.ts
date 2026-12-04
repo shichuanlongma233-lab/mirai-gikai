@@ -54,6 +54,7 @@ export function toInterviewConfigFile(
       chat_model: config.chat_model,
       estimated_duration: config.estimated_duration,
       prompt_overrides: parsePromptOverridesByMode(config.prompt_overrides),
+      focus_points: config.focus_points ?? null,
       // 質問の id・並び順は持ち出さない（配列の順を並び順とし、保存時に採番し直す）
       questions: [...questions]
         .sort((a, b) => a.question_order - b.question_order)

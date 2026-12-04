@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildConfigGenerationPrompt } from "./build-config-generation-prompt";
+import {
+  buildConfigGenerationPrompt,
+  buildFocusPointsSection,
+} from "./build-config-generation-prompt";
 
 const baseParams = {
   billName: "テストトピック",
@@ -196,5 +199,22 @@ describe("buildConfigGenerationPrompt", () => {
       expect(result).not.toContain("テーマ提案のガイドライン");
       expect(result).not.toContain("質問提案のガイドライン");
     });
+  });
+});
+
+describe("特に聞きたいこと", () => {
+  it("書いてあればプロンプトに入る", () => {
+    const prompt = buildConfigGenerationPrompt({
+      ...baseParams,
+      stage: "question_proposal",
+      focusPoints: "価格が高いと感じるか",
+    });
+    expect(prompt).toContain("## 管理者が特に聞きたいこと");
+    expect(prompt).toContain("価格が高いと感じるか");
+  });
+
+  it("空なら何も足さない", () => {
+    expect(buildFocusPointsSection("  ")).toBe("");
+    expect(buildFocusPointsSection(undefined)).toBe("");
   });
 });

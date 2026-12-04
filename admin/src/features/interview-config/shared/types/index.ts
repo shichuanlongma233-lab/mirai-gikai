@@ -79,6 +79,12 @@ export const interviewConfigSchema = z.object({
     .nullable()
     .optional(),
   prompt_overrides: promptOverridesSchema.optional(),
+  // 特に聞きたいこと。未指定なら更新時に既存の値を残す
+  focus_points: z
+    .string()
+    .max(1000, "特に聞きたいことは1000文字以内で入力してください")
+    .nullable()
+    .optional(),
 });
 
 export const interviewQuestionSchema = z.object({

@@ -8,8 +8,10 @@ import { FOLLOW_UP_DEPTH_LIMIT_RULE } from "@/features/interview-config/shared/u
 export function buildTopicDraftPrompt(params: {
   documentText: string;
   instructions?: string;
+  /** 管理者が特に聞きたいこと */
+  focusPoints?: string;
 }): { system: string; user: string } {
-  const { documentText, instructions } = params;
+  const { documentText, instructions, focusPoints } = params;
 
   const system = `あなたは、日本の文化・商品・サービスを海外に展開するための「AIインタビュー型市場調査」を設計する専門家です。
 回答者は海外在住の一般の人々で、日本語を読めない前提です（記事・質問は後でAIが回答者の言語に翻訳します）。
@@ -41,7 +43,11 @@ export function buildTopicDraftPrompt(params: {
     ? `\n\n## 管理者からの追加の指示\n${instructions.trim()}`
     : "";
 
-  const user = `以下の資料をもとに、トピック紹介記事と市場調査インタビューの設計を作成してください。${instructionSection}
+  const focusSection = focusPoints?.trim()
+    ? `\n\n## 管理者が特に聞きたいこと（最優先）\n${focusPoints.trim()}\n上の点は、それぞれを直接たずねる質問を必ず入れ、follow_up_guide でも重点的に深掘りするよう書くこと。テーマにも反映すること。`
+    : "";
+
+  const user = `以下の資料をもとに、トピック紹介記事と市場調査インタビューの設計を作成してください。${focusSection}${instructionSection}
 
 <document>
 ${documentText}

@@ -69,6 +69,7 @@ interface InterviewConfigFormProps {
         chat_model: string | null;
         estimated_duration: number | null;
         prompt_overrides: PromptOverridesByMode;
+        focus_points: string | null;
       })
     | null
   >;
@@ -99,6 +100,7 @@ export function InterviewConfigForm({
       chat_model: config?.chat_model || null,
       estimated_duration: isNew ? 10 : (config?.estimated_duration ?? null),
       prompt_overrides: parsePromptOverridesByMode(config?.prompt_overrides),
+      focus_points: config?.focus_points ?? "",
     },
   });
 
@@ -114,6 +116,7 @@ export function InterviewConfigForm({
           chat_model: values.chat_model || null,
           estimated_duration: values.estimated_duration ?? null,
           prompt_overrides: parsePromptOverridesByMode(values.prompt_overrides),
+          focus_points: values.focus_points?.trim() || null,
         };
       };
     }
@@ -235,12 +238,36 @@ export function InterviewConfigForm({
                     <FormLabel>設定名</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="例: デフォルト設定、A/Bテスト用など"
+                        placeholder="例: 本番用、お試し用など"
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
                       設定を識別するための名前を入力してください
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="focus_points"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>特に聞きたいこと（任意）</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder={
+                          "例: 価格が高いと感じるか、いくらなら買うか\n贈り物にしたいと思うか\n使い方がわかりにくい点はないか"
+                        }
+                        className="min-h-[100px] resize-y"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      このインタビューで一番知りたいことを、自由に書いてください。AIが質問を考えるときと、インタビュー中に何を詳しく聞くかを決めるときに使います。回答者には見えません。
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

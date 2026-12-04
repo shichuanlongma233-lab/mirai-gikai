@@ -14,6 +14,7 @@ const DRAFT_GENERATION_TIMEOUT_MS = 240_000;
 export async function generateTopicDraft(params: {
   documentText: string;
   instructions?: string;
+  focusPoints?: string;
 }): Promise<TopicDraft> {
   const { system, user } = buildTopicDraftPrompt(params);
 

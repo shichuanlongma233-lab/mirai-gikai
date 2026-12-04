@@ -19,6 +19,7 @@ const config: InterviewConfig = {
   chat_model: "openai/gpt-5-mini",
   estimated_duration: 15,
   prompt_overrides: { loop: { cautions: "丁寧に聞く" } },
+  focus_points: "価格の印象",
   pillars: null,
   pillars_version: 0,
   question_engine: "classic",
@@ -79,6 +80,7 @@ describe("toInterviewConfigFile", () => {
       chat_model: "openai/gpt-5-mini",
       estimated_duration: 15,
       prompt_overrides: { loop: { cautions: "丁寧に聞く" } },
+      focus_points: "価格の印象",
       questions: [
         {
           question: "質問1",

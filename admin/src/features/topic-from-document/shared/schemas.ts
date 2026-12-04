@@ -91,6 +91,10 @@ export const createTopicFromDraftSchema = z.object({
   knowledge_source: z
     .string()
     .max(40_000, "ナレッジソースは40,000文字以内で入力してください"),
+  focus_points: z
+    .string()
+    .max(1000, "特に聞きたいことは1000文字以内で入力してください")
+    .optional(),
 });
 
 export type CreateTopicFromDraftInput = z.input<

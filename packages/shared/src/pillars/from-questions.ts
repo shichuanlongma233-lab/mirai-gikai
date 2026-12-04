@@ -23,6 +23,20 @@ export interface PillarMeta {
   themes?: string[] | null;
   /** 目安の時間（分） */
   estimatedDuration?: number | null;
+  /** 管理者が書いた「特に聞きたいこと」。調査の目的に足す */
+  focusPoints?: string | null;
+}
+
+const FOCUS_MAX = 500;
+
+/** 「特に聞きたいこと」を調査の目的（goal）の後ろに足す。空なら元のまま */
+export function appendFocusPoints(
+  goal: string,
+  focusPoints?: string | null
+): string {
+  const focus = focusPoints?.replace(/\s+/g, " ").trim().slice(0, FOCUS_MAX);
+  if (!focus) return goal;
+  return `${goal}。特に知りたいこと: ${focus}`;
 }
 
 const MAX_PILLARS = 5;
@@ -108,7 +122,7 @@ export function pillarSetFromQuestions(
   );
 
   return pillarSetSchema.parse({
-    goal,
+    goal: appendFocusPoints(goal, meta.focusPoints),
     audience: "資料を読んだ海外の回答者",
     durationMinutes: duration,
     pillars: groups.map((group, i) => ({
@@ -146,7 +160,8 @@ export function resolveMemoPillars(
   if (config.pillars) {
     const r = validatePillarSet(config.pillars);
     if (r.ok) {
-      return { set: r.set, version: config.pillars_version, derived: false };
+      const set = { ...r.set, goal: appendFocusPoints(r.set.goal, meta.focusPoints) };
+      return { set, version: config.pillars_version, derived: false };
     }
     console.error("Invalid pillars; falling back to questions:", r.issues);
   }

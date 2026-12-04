@@ -56,6 +56,7 @@ export function InterviewConfigEditClient({
         chat_model: string | null;
         estimated_duration: number | null;
         prompt_overrides: PromptOverridesByMode;
+        focus_points: string | null;
       })
     | null
   >(null);
@@ -87,6 +88,7 @@ export function InterviewConfigEditClient({
             chat_model: formValues?.chat_model || null,
             estimated_duration: formValues?.estimated_duration ?? null,
             prompt_overrides: formValues?.prompt_overrides,
+            focus_points: formValues?.focus_points ?? null,
           });
           if (!result.success) {
             toast.error(result.error || "設定の作成に失敗しました");
@@ -159,6 +161,8 @@ export function InterviewConfigEditClient({
           null,
         // 取得できないときは undefined のまま送り、保存済みの文面を残す
         prompt_overrides: formValues?.prompt_overrides,
+        // 取得できないときは undefined のまま送り、保存済みの値を残す
+        focus_points: formValues?.focus_points,
       });
       if (result.success) {
         setAiGeneratedThemes(themes);
@@ -227,6 +231,10 @@ export function InterviewConfigEditClient({
               }))}
               onQuestionsConfirmed={handleQuestionsConfirmed}
               onThemesConfirmed={handleThemesConfirmed}
+              getFocusPoints={() =>
+                getFormValuesRef.current?.()?.focus_points ??
+                initialConfig?.focus_points
+              }
             />
           </div>
         </div>

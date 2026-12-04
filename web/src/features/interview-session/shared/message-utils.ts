@@ -30,6 +30,8 @@ export function parseMessageContent(content: string): {
   quickReplies: string[];
   questionId: string | null;
   topicTitle: string | null;
+  remainingQuestions: number | null;
+  questionLimit: number | null;
 } {
   try {
     const parsed = JSON.parse(content);
@@ -50,6 +52,8 @@ export function parseMessageContent(content: string): {
         typeof parsed.topic_title === "string" && parsed.topic_title
           ? parsed.topic_title
           : null;
+      const remainingQuestions = numberOrNull(parsed.remaining_questions);
+      const questionLimit = numberOrNull(parsed.question_limit);
 
       if (rawReport) {
         // opinionsがnullの場合は空配列に変換（content_richnessは除外）
@@ -67,6 +71,8 @@ export function parseMessageContent(content: string): {
           quickReplies,
           questionId,
           topicTitle,
+          remainingQuestions,
+          questionLimit,
         };
       }
       return {
@@ -75,6 +81,8 @@ export function parseMessageContent(content: string): {
         quickReplies,
         questionId,
         topicTitle,
+        remainingQuestions,
+        questionLimit,
       };
     }
   } catch {
@@ -86,5 +94,11 @@ export function parseMessageContent(content: string): {
     quickReplies: [],
     questionId: null,
     topicTitle: null,
+    remainingQuestions: null,
+    questionLimit: null,
   };
+}
+
+function numberOrNull(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
 }

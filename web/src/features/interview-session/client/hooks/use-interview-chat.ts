@@ -1,7 +1,7 @@
 "use client";
 
-import { resolveNextStage } from "@mirai-gikai/shared/interview-prompts/covered-questions";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
+import { resolveNextStage } from "@mirai-gikai/shared/interview-prompts/covered-questions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import {
@@ -81,6 +81,8 @@ export function useInterviewChat({
           quick_replies,
           question_id,
           topic_title,
+          remaining_questions,
+          question_limit,
           next_stage: rawNextStage,
         } = finishedObject;
         // 質問で終わっているのにまとめへ進もうとした場合は、答えを聞くため chat に戻す
@@ -117,6 +119,8 @@ export function useInterviewChat({
           quickReplies: validated.quickReplies,
           questionId: validated.questionId,
           topicTitle,
+          remainingQuestions: remaining_questions ?? null,
+          questionLimit: question_limit ?? null,
         };
 
         setConversationMessages((prev) => [...prev, newAssistantMessage]);

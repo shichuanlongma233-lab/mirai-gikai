@@ -123,6 +123,9 @@ export function engineResultToContent(result: EngineResult): string {
     question_id: result.pointId,
     topic_title: result.pillarName,
     next_stage: result.nextStage,
+    // 画面に「あと○問」を出すため（質問数を選んでいなければ null）
+    remaining_questions: result.remainingQuestions,
+    question_limit: result.questionLimit,
     // 管理画面で「何を聞いたか・なぜか」を見るための記録（回答者には出ない）
     engine: {
       action: result.action,

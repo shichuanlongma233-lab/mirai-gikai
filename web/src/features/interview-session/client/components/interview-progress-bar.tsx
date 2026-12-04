@@ -1,19 +1,48 @@
 "use client";
 
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n/i18n-provider";
 import { InterviewTimer } from "./interview-timer";
 
 interface InterviewProgressBarProps {
   percentage: number;
   currentTopic: string | null;
   remainingMinutes?: number | null;
+  /** 今の質問を含めた残りの質問数。あればバーの代わりに「あと○問」を出す */
+  remainingQuestions?: number | null;
 }
 
 export function InterviewProgressBar({
   percentage,
   currentTopic,
   remainingMinutes,
+  remainingQuestions,
 }: InterviewProgressBarProps) {
+  const { t } = useI18n();
+  if (remainingQuestions != null) {
+    return (
+      <div className="flex items-center gap-2 rounded-[18px] bg-white">
+        <p
+          className="shrink-0 text-sm font-bold leading-[1.8] text-primary"
+          aria-live="polite"
+        >
+          {t.chat.remainingQuestions(remainingQuestions)}
+        </p>
+        {currentTopic && (
+          <div className="inline-flex min-w-0 rounded-lg bg-mirai-light-gradient px-4 py-0.5">
+            <p className="min-w-0 truncate text-sm font-bold leading-[1.8] text-mirai-text">
+              {currentTopic}
+            </p>
+          </div>
+        )}
+        {remainingMinutes != null && (
+          <div className="ml-auto shrink-0">
+            <InterviewTimer remainingMinutes={remainingMinutes} />
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="rounded-[18px] bg-white">
       {(currentTopic || remainingMinutes != null) && (

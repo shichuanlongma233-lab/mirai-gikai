@@ -1,11 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+import { deleteBillById } from "@/features/bills/server/repositories/bill-repository";
 import {
   createBillRecord,
   upsertBillContent,
 } from "@/features/bills-edit/server/repositories/bill-edit-repository";
-import { deleteBillById } from "@/features/bills/server/repositories/bill-repository";
-import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { createInterviewConfigWithQuestions } from "@/features/interview-config/server/services/create-interview-config-with-questions";
 import { prepareQuestionsForInsert } from "@/features/interview-config/shared/utils/prepare-questions-for-insert";
 import {
@@ -96,7 +96,7 @@ export async function createTopicFromDraft(
     }
     return {
       success: false,
-      error: getErrorMessage(error, "トピックの作成中にエラーが発生しました"),
+      error: getErrorMessage(error, "調査の作成中にエラーが発生しました"),
     };
   }
 }

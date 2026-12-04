@@ -234,7 +234,7 @@ describe("parseInterviewConfigFile", () => {
     );
     expect(result).toEqual({
       success: false,
-      error: "「chat_model」: 無効なAIモデルが指定されています",
+      error: "「chat_model」: 選べないAIが指定されています",
     });
   });
 });

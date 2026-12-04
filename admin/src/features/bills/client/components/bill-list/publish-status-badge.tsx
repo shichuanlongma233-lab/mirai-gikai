@@ -87,7 +87,7 @@ export function PublishStatusBadge({
       <PopoverContent className="w-56">
         <div className="space-y-2">
           <h4 className="text-xs leading-none font-medium text-gray-500">
-            公開ステータス
+            公開の状態
           </h4>
           <div className="flex flex-col gap-1">
             {(

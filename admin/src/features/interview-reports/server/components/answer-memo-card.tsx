@@ -19,8 +19,8 @@ const STATUS_CLASS: Record<PointStatus, string> = {
 };
 
 /**
- * 回答メモ方式のセッションで、聞きたい点ごとの回答状況を表で見せる。
- * 回答メモや柱がなければ何も出さない。
+ * 答えのメモ方式の回答で、聞きたい点ごとの回答状況を表で見せる。
+ * 答えのメモや柱がなければ何も出さない。
  */
 export function AnswerMemoCard({
   config,
@@ -36,7 +36,7 @@ export function AnswerMemoCard({
   if (!config || !answerMemo) return null;
   const memo = parseMemo(answerMemo);
   if (!memo) return null;
-  // 回答メモが残っていれば、今の進め方に関係なく見せる
+  // 答えのメモが残っていれば、今の進め方に関係なく見せる
   const set = resolveMemoPillars(
     { ...config, question_engine: "memo" },
     questions,
@@ -52,13 +52,14 @@ export function AnswerMemoCard({
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>回答メモ</CardTitle>
+        <CardTitle>答えのメモ</CardTitle>
         <p className="text-sm text-gray-600">
           聞きたい点 {progress.total}個のうち、答えた {progress.answered}・一部{" "}
           {progress.partial}・答えたくない {progress.declined}（往復{" "}
           {memo.turns}
           回、書き直し {memo.rewrites}回）
-          {memo.pillarVersion > 0 && ` ／ 柱 第${memo.pillarVersion}版`}
+          {memo.pillarVersion > 0 &&
+            ` ／ 聞きたいことリスト 第${memo.pillarVersion}版`}
         </p>
       </CardHeader>
       <CardContent className="space-y-4">

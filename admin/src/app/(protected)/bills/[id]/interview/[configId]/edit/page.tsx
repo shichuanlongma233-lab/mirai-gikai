@@ -7,7 +7,6 @@ import { getBillById } from "@/features/bills-edit/server/loaders/get-bill-by-id
 import { InterviewConfigEditClient } from "@/features/interview-config/client/components/interview-config-edit-client";
 import { getInterviewConfigById } from "@/features/interview-config/server/loaders/get-interview-config";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
-import { getCompletedReportsForBill } from "@/features/interview-simulation/server/loaders/get-completed-reports-for-bill";
 import { routes } from "@/lib/routes";
 
 interface InterviewEditPageProps {
@@ -30,10 +29,7 @@ export default async function InterviewEditPage({
     notFound();
   }
 
-  const [questions, completedReportsResult] = await Promise.all([
-    getInterviewQuestions(config.id),
-    getCompletedReportsForBill(bill.id),
-  ]);
+  const questions = await getInterviewQuestions(config.id);
 
   return (
     <div>
@@ -52,7 +48,7 @@ export default async function InterviewEditPage({
           インタビュー設定編集
         </h1>
         <p className="text-gray-600 mt-1">
-          トピック「{bill.name}」のインタビュー設定「{config.name}
+          調査「{bill.name}」のインタビュー設定「{config.name}
           」を編集します
         </p>
       </div>
@@ -61,9 +57,6 @@ export default async function InterviewEditPage({
         billId={bill.id}
         config={config}
         questions={questions}
-        completedReports={completedReportsResult.reports}
-        completedReportsTruncated={completedReportsResult.isTruncated}
-        completedReportsLimit={completedReportsResult.limit}
       />
     </div>
   );

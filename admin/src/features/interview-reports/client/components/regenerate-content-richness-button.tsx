@@ -29,12 +29,12 @@ export function RegenerateContentRichnessButton({
         );
 
         if (result.success) {
-          toast.success(`情報充実度の再評価完了: 総合スコア ${result.total}`);
+          toast.success(`採点し直しました: 合計 ${result.total}`);
         } else {
-          toast.error(result.error || "情報充実度の再評価に失敗しました");
+          toast.error(result.error || "中身の濃さの採点に失敗しました");
         }
       } catch {
-        toast.error("情報充実度の再評価に失敗しました");
+        toast.error("中身の濃さの採点に失敗しました");
       }
     });
   };
@@ -49,7 +49,7 @@ export function RegenerateContentRichnessButton({
       <RefreshCw
         className={`h-4 w-4 mr-1 ${isPending ? "animate-spin" : ""}`}
       />
-      {isPending ? "再評価中..." : "再評価"}
+      {isPending ? "採点中..." : "AIで採点し直す"}
     </Button>
   );
 }

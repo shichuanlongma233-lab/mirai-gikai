@@ -1,15 +1,12 @@
 import { BillCreateForm } from "@/features/bills-edit/client/components/bill-create-form";
-import { loadDietSessions } from "@/features/diet-sessions/server/loaders/load-diet-sessions";
 
-export default async function BillCreatePage() {
-  const dietSessions = await loadDietSessions();
-
+export default function BillCreatePage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        トピック新規作成
+        自分で一から調査を作る
       </h1>
-      <BillCreateForm dietSessions={dietSessions} />
+      <BillCreateForm />
     </div>
   );
 }

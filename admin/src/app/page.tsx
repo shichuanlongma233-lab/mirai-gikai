@@ -6,7 +6,7 @@ import { routes } from "@/lib/routes";
 export default async function HomePage() {
   const admin = await getCurrentAdmin();
 
-  // 管理者としてログイン済みの場合は、まずレポート集計を見せる
+  // 管理者としてログイン済みの場合は、まず結果まとめを見せる
   if (admin) {
     redirect(routes.insights());
   }

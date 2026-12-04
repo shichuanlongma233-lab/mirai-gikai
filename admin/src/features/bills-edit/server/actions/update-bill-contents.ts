@@ -60,7 +60,7 @@ export async function updateBillContents(
       success: false,
       error: getErrorMessage(
         error,
-        "トピックコンテンツの更新中にエラーが発生しました"
+        "紹介ページの文章の更新中にエラーが発生しました"
       ),
     };
   }

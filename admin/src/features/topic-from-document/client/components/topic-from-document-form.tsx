@@ -22,8 +22,8 @@ import {
   textToArray,
 } from "@/features/interview-config/shared/utils/array-text-conversion";
 import { routes } from "@/lib/routes";
-import type { TopicDraftGenerationResponse } from "../../server/services/handle-topic-draft-generation";
 import { createTopicFromDraft } from "../../server/actions/create-topic-from-draft";
+import type { TopicDraftGenerationResponse } from "../../server/services/handle-topic-draft-generation";
 import type { TopicDraft } from "../../shared/schemas";
 import {
   DOCUMENT_ACCEPT,
@@ -156,7 +156,7 @@ export function TopicFromDocumentForm() {
         setError(result.error);
         return;
       }
-      toast.success("トピックとインタビュー設定を作成しました");
+      toast.success("調査とインタビュー設定を作成しました");
       router.push(
         routes.billInterviewEdit(result.data.billId, result.data.configId)
       );
@@ -171,8 +171,8 @@ export function TopicFromDocumentForm() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-gray-600">
-            PDF・テキスト・Markdown の資料を読み込むと、AI
-            がトピックの記事とインタビューの質問を下書きします。下書きは保存前に編集できます。
+            PDFや文章の資料を読み込むと、AI
+            が調査の記事とインタビューの質問を下書きします。下書きは保存前に編集できます。
           </p>
           <Dropzone
             onFilesAccepted={setFiles}
@@ -238,11 +238,11 @@ export function TopicFromDocumentForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>2. トピック（記事）を確認する</CardTitle>
+              <CardTitle>2. 調査の紹介ページを確認する</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">トピック名</Label>
+                <Label htmlFor="name">調査名</Label>
                 <Input
                   id="name"
                   value={draft.name}
@@ -250,7 +250,7 @@ export function TopicFromDocumentForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="title">記事タイトル</Label>
+                <Label htmlFor="title">紹介ページのタイトル</Label>
                 <Input
                   id="title"
                   value={draft.title}
@@ -267,7 +267,9 @@ export function TopicFromDocumentForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="content">本文（Markdown）</Label>
+                <Label htmlFor="content">
+                  本文（行頭に # で見出し、- で箇条書き）
+                </Label>
                 <Textarea
                   id="content"
                   value={draft.content}
@@ -278,7 +280,7 @@ export function TopicFromDocumentForm() {
               </div>
               <details className="text-sm">
                 <summary className="cursor-pointer text-gray-600">
-                  ナレッジソース（読み込んだ資料の本文。インタビューAIが参照します）
+                  AIへの参考情報（読み込んだ資料の本文。インタビューAIが参照します）
                 </summary>
                 <Textarea
                   value={knowledgeSource}
@@ -383,7 +385,7 @@ export function TopicFromDocumentForm() {
                       }
                       rows={2}
                     />
-                    <Label htmlFor={`guide-${q.key}`}>フォローアップ指針</Label>
+                    <Label htmlFor={`guide-${q.key}`}>深掘りのしかた</Label>
                     <Textarea
                       id={`guide-${q.key}`}
                       value={q.follow_up_guide}
@@ -395,7 +397,7 @@ export function TopicFromDocumentForm() {
                       rows={3}
                     />
                     <Label htmlFor={`replies-${q.key}`}>
-                      クイックリプライ（1行に1つ。空欄なら自由回答）
+                      選択肢ボタン（1行に1つ。空欄なら自由回答）
                     </Label>
                     <Textarea
                       id={`replies-${q.key}`}
@@ -435,12 +437,10 @@ export function TopicFromDocumentForm() {
 
           <div className="flex items-center gap-4">
             <Button type="button" onClick={handleSave} disabled={isSaving}>
-              {isSaving
-                ? "作成中..."
-                : "この内容でトピックとインタビューを作成"}
+              {isSaving ? "作成中..." : "この内容で調査とインタビューを作成"}
             </Button>
             <p className="text-sm text-gray-600">
-              トピックは下書きで作成されます。トピック一覧で公開ステータスを「公開中」にすると、回答者がインタビューに答えられるようになります。作成後にインタビュー設定画面へ移動します。
+              調査は下書きで作成されます。調査一覧で公開の状態を「公開中」にすると、回答者がインタビューに答えられるようになります。作成後にインタビュー設定画面へ移動します。
             </p>
           </div>
         </>

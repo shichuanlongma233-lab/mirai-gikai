@@ -61,8 +61,8 @@ export function MessageSearchForm({
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="ユーザーの発言を検索"
-          aria-label="発言検索キーワード"
+          placeholder="回答者の言葉で探す"
+          aria-label="探したい言葉"
           className="max-w-md"
         />
         <Button type="submit">
@@ -72,7 +72,7 @@ export function MessageSearchForm({
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <FilterSelect
-          label="スタンス"
+          label="反応"
           value={filters.stance}
           options={MESSAGE_SEARCH_STANCE_FILTER_OPTIONS}
           onChange={(stance) =>
@@ -83,7 +83,7 @@ export function MessageSearchForm({
           }
         />
         <FilterSelect
-          label="役割"
+          label="立場"
           value={filters.role}
           options={ROLE_FILTER_OPTIONS}
           onChange={(role) =>
@@ -92,7 +92,7 @@ export function MessageSearchForm({
         />
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-            役割名
+            立場
           </span>
           <Input
             value={filters.roleTitle}
@@ -100,7 +100,7 @@ export function MessageSearchForm({
               setFilters({ ...filters, roleTitle: event.target.value })
             }
             placeholder="例: 医師（部分一致）"
-            aria-label="役割名フィルタ"
+            aria-label="立場でしぼりこむ"
             className="w-[200px]"
           />
         </div>

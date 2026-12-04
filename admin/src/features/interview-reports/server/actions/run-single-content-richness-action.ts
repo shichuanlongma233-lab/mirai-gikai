@@ -30,7 +30,7 @@ export async function runSingleContentRichnessAction(
       error:
         error instanceof Error
           ? error.message
-          : "情報充実度の再評価に失敗しました",
+          : "中身の濃さの採点に失敗しました",
     };
   }
 }

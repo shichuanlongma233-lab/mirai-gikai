@@ -15,8 +15,10 @@ export default async function BillsPage({ searchParams }: BillsPageProps) {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">トピック管理</h1>
-        <p className="text-gray-600 mt-1">トピックの一覧を確認・管理できます</p>
+        <h1 className="text-2xl font-bold text-gray-900">調査の一覧</h1>
+        <p className="text-gray-600 mt-1">
+          調査の一覧です。ここから新しく作ったり、内容を直したりできます
+        </p>
       </div>
 
       <BillList sortConfig={sortConfig} />

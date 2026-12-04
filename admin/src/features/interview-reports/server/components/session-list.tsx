@@ -26,7 +26,6 @@ import {
 } from "../../shared/types";
 import { formatJstDateTime } from "../../shared/utils/format-jst-date-time";
 import { SESSIONS_PER_PAGE } from "../loaders/get-interview-sessions";
-import { ModerationBadge } from "./moderation-badge";
 import { PaginationNav } from "./pagination-nav";
 import { RatingStars } from "./rating-stars";
 import { SessionStatusBadge } from "./session-status-badge";
@@ -102,7 +101,7 @@ export function SessionList({
 
       {sessions.length === 0 ? (
         <div className="rounded-lg border p-8 text-center text-gray-500">
-          条件に一致するセッションがありません
+          条件に一致する回答がありません
         </div>
       ) : (
         <div className="mb-4 flex items-center justify-end">
@@ -117,27 +116,21 @@ export function SessionList({
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className="w-32">セッションID</TableHead>
-                <TableHead className="w-24">ステータス</TableHead>
-                <TableHead className="w-24 text-center">ユーザー公開</TableHead>
-                <TableHead className="w-24 text-center">管理者公開</TableHead>
-                <TableHead className="w-28">スタンス</TableHead>
-                <TableHead className="w-40">役割名</TableHead>
+                <TableHead className="w-32">回答ID</TableHead>
+                <TableHead className="w-24">状態</TableHead>
+                <TableHead className="w-24 text-center">本人の公開OK</TableHead>
+                <TableHead className="w-24 text-center">
+                  公開ページに載せる
+                </TableHead>
+                <TableHead className="w-28">反応</TableHead>
+                <TableHead className="w-40">立場</TableHead>
                 <SortableTableHead
                   field="total_content_richness"
                   currentField={sort.field}
                   currentOrder={sort.order}
                   className="w-20 text-right"
                 >
-                  充実度
-                </SortableTableHead>
-                <SortableTableHead
-                  field="moderation_score"
-                  currentField={sort.field}
-                  currentOrder={sort.order}
-                  className="w-32"
-                >
-                  モデレーション
+                  中身の濃さ
                 </SortableTableHead>
                 <TableHead className="w-24 text-center">満足度</TableHead>
                 <SortableTableHead
@@ -155,7 +148,7 @@ export function SessionList({
                   currentOrder={sort.order}
                   className="w-24 text-right"
                 >
-                  メッセージ数
+                  やりとりの回数
                 </SortableTableHead>
                 <SortableTableHead
                   field="helpful_count"
@@ -236,16 +229,6 @@ export function SessionList({
                       {session.interview_report?.total_content_richness != null
                         ? session.interview_report.total_content_richness
                         : "-"}
-                    </TableCell>
-                    <TableCell>
-                      <ModerationBadge
-                        status={
-                          session.interview_report?.moderation_status ?? null
-                        }
-                        score={
-                          session.interview_report?.moderation_score ?? null
-                        }
-                      />
                     </TableCell>
                     <TableCell className="text-center">
                       {session.rating != null ? (

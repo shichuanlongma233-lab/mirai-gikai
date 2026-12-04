@@ -61,7 +61,7 @@ function download(filename: string, text: string, type: string) {
 }
 
 /**
- * 質問の柱（回答メモ方式）の取り込み・確認・保存・書き出しと、進め方の切り替え。
+ * 聞きたいことリスト（AIが答えをメモしながら進める）の取り込み・確認・保存・書き出しと、進め方の切り替え。
  */
 export function PillarsPanel({
   configId,
@@ -120,7 +120,7 @@ export function PillarsPanel({
     startTransition(async () => {
       const r = await savePillars(configId, source());
       if (r.success) {
-        toast.success(`柱を保存しました（第${r.version}版）`);
+        toast.success(`聞きたいことリストを保存しました（第${r.version}版）`);
         setText("");
         setPreview(null);
         setIssues(r.issues);
@@ -138,7 +138,7 @@ export function PillarsPanel({
         setEngine(next);
         toast.success(
           next === "memo"
-            ? "回答メモ方式に切り替えました"
+            ? "答えをメモしながら進める方法に切り替えました"
             : "従来の進め方に戻しました"
         );
         router.refresh();
@@ -159,10 +159,12 @@ export function PillarsPanel({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>質問の柱（回答メモ方式）</CardTitle>
+        <CardTitle>
+          聞きたいことリスト（AIが答えをメモしながら進める）
+        </CardTitle>
         <CardDescription>
           聞きたい点ごとに「答えた／一部／まだ」を記録しながら進める方式です（同じことを聞き直しません）。
-          新しいインタビューも最初からこの方式です。柱を取り込まなければ、上の質問リストから自動で柱を作って使います。
+          新しいインタビューも最初からこの方法です。リストを取り込まなければ、上の質問から自動でリストを作って使います。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -185,12 +187,12 @@ export function PillarsPanel({
               disabled={isPending || engine === "memo"}
               onClick={() => handleEngine("memo")}
             >
-              回答メモ方式（柱）
+              答えをメモしながら進める方法（聞きたいことリスト）
             </Button>
           </div>
           {!saved && (
             <p className="text-xs text-gray-500">
-              柱を取り込んでいないので、質問リストの質問を1つずつ「聞きたい点」にして進めます。
+              リストを取り込んでいないので、質問リストの質問を1つずつ「聞きたい点」にして進めます。
             </p>
           )}
         </section>
@@ -199,7 +201,7 @@ export function PillarsPanel({
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium">
-                保存済みの柱（第{savedVersion}版）
+                保存した聞きたいことリスト（第{savedVersion}版）
               </div>
               <div className="flex gap-2">
                 <Button
@@ -214,7 +216,7 @@ export function PillarsPanel({
                     )
                   }
                 >
-                  JSONで書き出す
+                  ファイルに保存（JSON）
                 </Button>
                 <Button
                   type="button"
@@ -282,7 +284,7 @@ export function PillarsPanel({
                 CSVには調査全体の項目が入らないので、ここで入れてください。
               </p>
               <div className="text-xs">
-                <label htmlFor={`${idBase}-goal`}>調査の目的（goal）</label>
+                <label htmlFor={`${idBase}-goal`}>調査の目的</label>
                 <Input
                   id={`${idBase}-goal`}
                   value={meta.goal}
@@ -290,7 +292,7 @@ export function PillarsPanel({
                 />
               </div>
               <div className="text-xs">
-                <label htmlFor={`${idBase}-audience`}>対象者（audience）</label>
+                <label htmlFor={`${idBase}-audience`}>聞く相手</label>
                 <Input
                   id={`${idBase}-audience`}
                   value={meta.audience}
@@ -336,7 +338,7 @@ export function PillarsPanel({
             className="font-mono text-xs"
             placeholder={
               format === "json"
-                ? "外で作った柱のJSONを貼り付けるか、ファイルを選んでください"
+                ? "ほかで作った「聞きたいことリスト」のJSON（データの文字）を貼り付けるか、ファイルを選んでください"
                 : "pillar_id,pillar_name,intent,... の見出し行から貼り付けるか、ファイルを選んでください"
             }
             value={text}

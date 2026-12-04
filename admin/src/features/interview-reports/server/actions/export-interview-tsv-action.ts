@@ -30,7 +30,8 @@ export async function exportInterviewTsvAction(
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : "TSVの出力に失敗しました",
+      error:
+        error instanceof Error ? error.message : "会話のコピーに失敗しました",
     };
   }
 }

@@ -48,7 +48,7 @@ export function ReportVisibilityToggle({
   return (
     <div className="flex items-center gap-3">
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-gray-500">ユーザー公開:</span>
+        <span className="text-gray-500">本人の公開OK:</span>
         {isPublicByUser ? (
           <span className="text-green-700 font-medium">公開</span>
         ) : (

@@ -33,16 +33,14 @@ export default async function InsightsPage({ params }: InsightsPageProps) {
           className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
         >
           <ArrowLeft className="h-4 w-4" />
-          レポート集計に戻る
+          結果まとめに戻る
         </Link>
       </div>
 
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            市場調査ダッシュボード
-          </h1>
-          <p className="mt-1 text-gray-600">トピック「{bill.name}」</p>
+          <h1 className="text-2xl font-bold text-gray-900">結果まとめ</h1>
+          <p className="mt-1 text-gray-600">調査「{bill.name}」</p>
         </div>
         <Button asChild variant="outline">
           <Link href={routes.billReports(id, configId) as Route}>

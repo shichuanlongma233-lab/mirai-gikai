@@ -21,7 +21,7 @@ export default async function InterviewsPage() {
 
   return (
     <div className="container mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-8">インタビュー管理</h1>
+      <h1 className="text-2xl font-bold mb-8">インタビューの一覧</h1>
 
       <section className="rounded-lg border bg-white p-6">
         <AllInterviewConfigList

@@ -57,9 +57,9 @@ export default async function ReportDetailPage({
       </div>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">セッション詳細</h1>
+        <h1 className="text-2xl font-bold text-gray-900">回答の詳細</h1>
         <p className="text-gray-600 mt-1">
-          トピック「{bill.name}」のインタビューセッション
+          調査「{bill.name}」のインタビュー回答
         </p>
       </div>
 

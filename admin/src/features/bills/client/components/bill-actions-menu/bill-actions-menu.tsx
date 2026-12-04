@@ -72,7 +72,7 @@ export function BillActionsMenu({ billId, billName }: BillActionsMenuProps) {
           >
             インタビュー設定
           </BillActionMenuLink>
-          {/* トピック分析は「レポート集計」に、誤り報告は使わなくなったため出さない */}
+          {/* 調査分析は「結果まとめ」に、誤り報告は使わなくなったため出さない */}
           <div className="my-1 border-t" />
           <DuplicateBillButton billId={billId} billName={billName} />
           <DeleteBillButton billId={billId} billName={billName} />

@@ -15,7 +15,7 @@ const STATUS_OPTIONS = [
   { value: "all", label: "すべて" },
   { value: "completed", label: "完了" },
   { value: "in_progress", label: "進行中" },
-  { value: "archived", label: "アーカイブ" },
+  { value: "archived", label: "しまってある" },
 ] as const;
 
 const VISIBILITY_OPTIONS = [
@@ -31,14 +31,6 @@ const STANCE_OPTIONS = [
     label: stanceLabels[stance],
   })),
 ];
-
-const MODERATION_OPTIONS = [
-  { value: "all", label: "すべて" },
-  { value: "ok", label: "OK" },
-  { value: "warning", label: "Warning" },
-  { value: "ng", label: "NG" },
-  { value: "unscored", label: "未評価" },
-] as const;
 
 export function SessionFilterBar({ currentFilters }: SessionFilterBarProps) {
   const router = useRouter();
@@ -64,34 +56,28 @@ export function SessionFilterBar({ currentFilters }: SessionFilterBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-4 mb-4">
       <FilterSelect
-        label="ステータス"
+        label="状態"
         value={currentFilters.status}
         options={STATUS_OPTIONS}
         onChange={(v) => handleFilterChange("status", v)}
       />
       <FilterSelect
-        label="管理者公開"
+        label="公開ページに載せる"
         value={currentFilters.visibility}
         options={VISIBILITY_OPTIONS}
         onChange={(v) => handleFilterChange("visibility", v)}
       />
       <FilterSelect
-        label="スタンス"
+        label="反応"
         value={currentFilters.stance}
         options={STANCE_OPTIONS}
         onChange={(v) => handleFilterChange("stance", v)}
       />
       <FilterSelect
-        label="役割"
+        label="立場"
         value={currentFilters.role}
         options={ROLE_FILTER_OPTIONS}
         onChange={(v) => handleFilterChange("role", v)}
-      />
-      <FilterSelect
-        label="モデレーション"
-        value={currentFilters.moderation}
-        options={MODERATION_OPTIONS}
-        onChange={(v) => handleFilterChange("moderation", v)}
       />
     </div>
   );

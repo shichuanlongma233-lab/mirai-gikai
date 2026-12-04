@@ -21,13 +21,13 @@ export function CopyTsvButton({ billId, configId }: CopyTsvButtonProps) {
     try {
       const result = await exportInterviewTsvAction({ billId, configId });
       if (!result.success || result.tsv === undefined) {
-        toast.error(result.error || "TSVの出力に失敗しました");
+        toast.error(result.error || "会話のコピーに失敗しました");
         return;
       }
 
       await navigator.clipboard.writeText(result.tsv);
       toast.success(
-        `${result.sessionCount ?? 0}件のセッションをTSVとしてコピーしました`
+        `${result.sessionCount ?? 0}件の回答をコピーしました。Excelやスプレッドシートに貼り付けられます`
       );
     } catch (error) {
       toast.error(
@@ -49,7 +49,9 @@ export function CopyTsvButton({ billId, configId }: CopyTsvButtonProps) {
       className="gap-2"
     >
       <ClipboardCopy className="h-4 w-4" />
-      {isRunning ? "コピー中..." : "全対話をTSVでコピー"}
+      {isRunning
+        ? "コピー中..."
+        : "全部の会話をコピー（Excelやスプレッドシートに貼れます）"}
     </Button>
   );
 }

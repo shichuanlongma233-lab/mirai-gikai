@@ -16,7 +16,7 @@ export default async function AdminsPage() {
 
   return (
     <div className="container mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-8">管理者管理</h1>
+      <h1 className="text-2xl font-bold mb-8">管理者アカウント</h1>
 
       {/* 管理者追加セクション */}
       <section className="mb-8 rounded-lg border bg-white p-6">

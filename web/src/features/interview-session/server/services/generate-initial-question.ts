@@ -35,6 +35,8 @@ type GenerateInitialQuestionParams = {
   userId: string;
   /** 回答者が選んだ言語。日本語以外ならその言語で質問する */
   locale?: Locale;
+  /** 回答者が選んだ質問数（選んでいなければ null） */
+  questionLimit?: number | null;
   deps?: GenerateQuestionDeps;
 };
 
@@ -52,6 +54,7 @@ export async function generateInitialQuestion({
   interviewConfigId,
   userId,
   locale = DEFAULT_LOCALE,
+  questionLimit = null,
   deps,
 }: GenerateInitialQuestionParams): Promise<InterviewMessage | null> {
   try {
@@ -91,7 +94,11 @@ export async function generateInitialQuestion({
           sessionId,
           billId,
         }),
-        { pillarVersion: memoPillars.version }
+        {
+          pillarVersion: memoPillars.version,
+          questionLimit,
+          focusPoints: interviewConfig.focus_points ?? null,
+        }
       );
       const content = overrideInitialTopicTitle(
         engineResultToContent(result),

@@ -95,6 +95,13 @@ export const zh: Dictionary = {
     agree: "同意并开始",
     decline: "不同意并返回",
   },
+  questionCount: {
+    title: "请选择要回答的问题数量",
+    labels: { 3: "简短", 5: "标准", 10: "深入" },
+    count: (n: number) => `${n}个问题`,
+    minutes: (n: number) => `约${n}分钟`,
+    note: "追问也算作一个问题。选择较少时，会优先询问最重要的问题。",
+  },
   chat: {
     introTitle: "AI访谈即将开始。",
     introBody: "请分享您的真实感受。",

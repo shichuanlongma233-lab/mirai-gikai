@@ -1,11 +1,11 @@
 import "server-only";
 
+import type { RespondentProfile } from "@mirai-gikai/shared/respondent-profile";
+import type { LanguageModel } from "ai";
 import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
 import { generateInitialQuestion } from "@/features/interview-session/server/services/generate-initial-question";
-import type { LanguageModel } from "ai";
 import type { Locale } from "@/lib/i18n/locales";
 import { getRespondentProfile } from "@/lib/i18n/server";
-import type { RespondentProfile } from "@mirai-gikai/shared/respondent-profile";
 import type { InterviewMessage, InterviewSession } from "../../shared/types";
 import { isSessionInOtherLanguage } from "../../shared/utils/is-session-in-other-language";
 import {
@@ -21,6 +21,8 @@ type InitializeInterviewChatDeps = {
   model?: LanguageModel;
   /** 回答者が選んだ言語（最初の質問の言語） */
   locale?: Locale;
+  /** 回答者が始める前に選んだ質問数（選んでいなければ null） */
+  questionLimit?: number | null;
   /** 言語選択の直後に答えてもらった国・年代（テストで差し替え用） */
   getProfile?: () => Promise<RespondentProfile | null>;
 };
@@ -92,6 +94,7 @@ export async function initializeInterviewChat(
       interviewConfigId,
       userId: user.id,
       locale: deps?.locale,
+      questionLimit: deps?.questionLimit ?? null,
       deps: { model: deps?.model },
     });
 

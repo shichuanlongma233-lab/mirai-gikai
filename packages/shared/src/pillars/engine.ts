@@ -23,7 +23,13 @@ import {
   type UtteranceKind,
   type WriterOutput,
 } from "./prompts";
-import { findPoint, type PillarSet } from "./schema";
+import {
+  buildRankPrompt,
+  cleanRankedIds,
+  type RankOutput,
+  rankPointsByFocusText,
+} from "./question-limit";
+import { findPoint, orderedPoints, type PillarSet } from "./schema";
 
 /**
  * 回答メモ方式の1往復を進める。AIの呼び出しは外から渡す（web と admin で共用するため）。
@@ -41,6 +47,11 @@ export interface EngineDeps {
   record: (p: PromptPair) => Promise<RecorderOutput>;
   /** 聞き手を呼ぶ（writerOutputSchema の形で返す） */
   write: (p: PromptPair) => Promise<WriterOutput>;
+  /**
+   * 「特に聞きたいこと」に近い順に点を並べてもらう（rankOutputSchema の形で返す）。
+   * 省略するか失敗したら、文字の重なりで並べる。
+   */
+  rank?: (p: PromptPair) => Promise<RankOutput>;
   now?: () => Date;
 }
 
@@ -84,14 +95,50 @@ export interface EngineResult {
   updates: PointUpdate[];
 }
 
+export interface StartOptions {
+  pillarVersion?: number;
+  /** 回答者が選んだ質問数（深掘りを含む）。省略なら決めない */
+  questionLimit?: number | null;
+  /** 管理者が書いた「特に聞きたいこと」。質問数が足りないときに優先する */
+  focusPoints?: string | null;
+}
+
+/**
+ * 質問数が聞きたい点の数より少ないときだけ、優先する点の順を決める。
+ * 「特に聞きたいこと」がなければ空（必須→設定順で選ぶ）。
+ */
+async function decidePriority(
+  set: PillarSet,
+  deps: EngineDeps,
+  opts: StartOptions
+): Promise<string[]> {
+  const focus = opts.focusPoints?.trim();
+  if (!focus || opts.questionLimit == null) return [];
+  if (orderedPoints(set).length <= opts.questionLimit) return [];
+  if (deps.rank) {
+    try {
+      const out = await deps.rank(buildRankPrompt(set, focus));
+      const ids = cleanRankedIds(set, out.ids);
+      if (ids.length > 0) return ids;
+    } catch (e) {
+      console.error("Failed to rank points by focus:", e);
+    }
+  }
+  return rankPointsByFocusText(set, focus);
+}
+
 /** インタビューの最初の質問を作る */
 export async function startInterview(
   ctx: EngineContext,
   deps: EngineDeps,
-  opts: { pillarVersion?: number } = {}
+  opts: StartOptions = {}
 ): Promise<EngineResult> {
   const now = deps.now?.() ?? new Date();
-  const memo = createMemo(ctx.set, now, opts.pillarVersion ?? 1);
+  const priority = await decidePriority(ctx.set, deps, opts);
+  const memo = createMemo(ctx.set, now, opts.pillarVersion ?? 1, {
+    questionLimit: opts.questionLimit ?? null,
+    priority,
+  });
   return askOrClose(ctx, deps, memo, {
     now,
     recent: [],

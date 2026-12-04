@@ -13,8 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getInterviewChatLink } from "@/features/interview-config/shared/utils/interview-links";
-import { routes } from "@/lib/routes";
+import { QuestionCountPicker } from "@/features/interview-session/client/components/question-count-picker";
 import { useI18n } from "@/lib/i18n/i18n-provider";
+import { routes } from "@/lib/routes";
 
 interface InterviewConsentModalProps {
   open: boolean;
@@ -60,6 +61,7 @@ export function InterviewConsentModal({
         </DialogHeader>
 
         <div className="flex flex-col gap-6 mt-6">
+          <QuestionCountPicker />
           <ul className="flex flex-col gap-3 list-disc pl-5 text-sm font-bold text-gray-800 leading-[22px]">
             <li>{t.consent.item1}</li>
             <li>{t.consent.item2}</li>

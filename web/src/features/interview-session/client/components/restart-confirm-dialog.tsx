@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n/i18n-provider";
+import { QuestionCountPicker } from "./question-count-picker";
 
 interface RestartConfirmDialogProps {
   open: boolean;
@@ -43,6 +44,7 @@ export function RestartConfirmDialog({
           <p className="text-sm font-bold text-gray-800 leading-[22px] text-center">
             {t.restart.body}
           </p>
+          <QuestionCountPicker />
         </div>
 
         <div className="flex flex-col gap-4 mt-6">

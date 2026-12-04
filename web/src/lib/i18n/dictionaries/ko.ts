@@ -100,6 +100,13 @@ export const ko: Dictionary = {
     agree: "동의하고 시작하기",
     decline: "동의하지 않고 돌아가기",
   },
+  questionCount: {
+    title: "답변할 질문 수를 선택해 주세요",
+    labels: { 3: "간단히", 5: "보통", 10: "자세히" },
+    count: (n: number) => `${n}문항`,
+    minutes: (n: number) => `약 ${n}분`,
+    note: "추가로 묻는 질문도 1문항으로 셉니다. 적은 수를 선택하면 특히 중요한 질문부터 여쭙니다.",
+  },
   chat: {
     introTitle: "AI 인터뷰를 시작합니다.",
     introBody: "여러분의 솔직한 감상을 들려주세요.",

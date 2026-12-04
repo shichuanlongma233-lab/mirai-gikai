@@ -60,7 +60,8 @@ export const actionSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("summary"),
-    reason: z.enum(["user_end", "time", "done"]),
+    /** limit=回答者が選んだ質問数に達した */
+    reason: z.enum(["user_end", "time", "done", "limit"]),
   }),
 ]);
 export type Action = z.infer<typeof actionSchema>;
@@ -88,6 +89,10 @@ export const answerMemoSchema = z.object({
   askedTexts: z.array(z.string()).default([]),
   /** 最終チェックで書き直した回数 */
   rewrites: z.number().int().default(0),
+  /** 回答者が選んだ質問数（深掘りを含めてAIが聞く回数の上限）。null なら決めない */
+  questionLimit: z.number().int().min(1).nullable().default(null),
+  /** 質問数が足りないときに優先する点の順（「特に聞きたいこと」に近い順） */
+  priority: z.array(z.string()).default([]),
 });
 export type AnswerMemo = z.infer<typeof answerMemoSchema>;
 
@@ -98,7 +103,8 @@ export function emptyPointMemo(): PointMemo {
 export function createMemo(
   set: PillarSet,
   now: Date,
-  pillarVersion = 1
+  pillarVersion = 1,
+  opts: { questionLimit?: number | null; priority?: string[] } = {}
 ): AnswerMemo {
   const points: Record<string, PointMemo> = {};
   for (const { point } of orderedPoints(set)) {
@@ -108,6 +114,8 @@ export function createMemo(
     pillarVersion,
     startedAt: now.toISOString(),
     points,
+    questionLimit: opts.questionLimit ?? null,
+    priority: opts.priority ?? [],
   });
 }
 
@@ -235,6 +243,11 @@ export function markNotApplicable(set: PillarSet, memo: AnswerMemo): AnswerMemo 
     }
   }
   return next;
+}
+
+/** これまでにAIが質問した回数（深掘り・続きを含む） */
+export function totalAsked(memo: AnswerMemo): number {
+  return Object.values(memo.points).reduce((n, pm) => n + pm.asked, 0);
 }
 
 /** 進み具合（対象外は分母から外す） */

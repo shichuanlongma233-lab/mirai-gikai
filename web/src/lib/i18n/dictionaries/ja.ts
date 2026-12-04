@@ -101,6 +101,13 @@ export const ja = {
     agree: "同意してはじめる",
     decline: "同意せずに戻る",
   },
+  questionCount: {
+    title: "答える質問の数",
+    labels: { 3: "さくっと", 5: "ふつう", 10: "じっくり" },
+    count: (n: number) => `${n}問`,
+    minutes: (n: number) => `約${n}分`,
+    note: "くわしく聞き返す質問も1問に数えます。少ない数を選んだときは、特に大事な質問から伺います。",
+  },
   chat: {
     introTitle: "AIインタビューを開始します。",
     introBody: "あなたの率直な感想をお聞かせください。",

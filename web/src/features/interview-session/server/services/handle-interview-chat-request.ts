@@ -525,7 +525,12 @@ async function handleMemoChatTurn({
   let result: EngineResult;
   const memo = await loadAnswerMemo(session.id, version);
   if (!lastUserText) {
-    result = await startInterview(ctx, engineDeps, { pillarVersion: version });
+    // 作り直しのときも、回答者が選んだ質問数は引き継ぐ
+    result = await startInterview(ctx, engineDeps, {
+      pillarVersion: version,
+      questionLimit: memo?.questionLimit ?? null,
+      focusPoints: interviewConfig.focus_points ?? null,
+    });
   } else {
     const lastAssistant = [...texts]
       .reverse()

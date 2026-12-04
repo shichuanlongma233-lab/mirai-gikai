@@ -101,6 +101,13 @@ export const en: Dictionary = {
     agree: "Agree and start",
     decline: "Go back without agreeing",
   },
+  questionCount: {
+    title: "How many questions would you like to answer?",
+    labels: { 3: "Quick", 5: "Standard", 10: "In depth" },
+    count: (n: number) => `${n} questions`,
+    minutes: (n: number) => `about ${n} min`,
+    note: "Follow-up questions also count. If you choose fewer, we'll ask the most important questions first.",
+  },
   chat: {
     introTitle: "Starting the AI interview.",
     introBody: "Please share your honest impressions.",

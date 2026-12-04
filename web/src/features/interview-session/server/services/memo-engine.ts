@@ -8,6 +8,7 @@ import {
   type PillarSet,
   parseMemo,
   type QuestionForPillars,
+  rankOutputSchema,
   recorderOutputSchema,
   resolveMemoPillars,
   writerOutputSchema,
@@ -103,6 +104,7 @@ export function createEngineDeps({
   return {
     record: (p) => call("interview-memo-recorder", recorderOutputSchema, p),
     write: (p) => call("interview-memo-writer", writerOutputSchema, p),
+    rank: (p) => call("interview-memo-rank", rankOutputSchema, p),
   };
 }
 

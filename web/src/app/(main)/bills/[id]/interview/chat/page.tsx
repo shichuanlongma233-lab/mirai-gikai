@@ -9,6 +9,7 @@ import { InterviewChatClient } from "@/features/interview-session/client/compone
 import { InterviewSessionErrorView } from "@/features/interview-session/client/components/interview-session-error-view";
 import { initializeInterviewChat } from "@/features/interview-session/server/loaders/initialize-interview-chat";
 import { getRequestLocale, hasPassedLanguageGate } from "@/lib/i18n/server";
+import { getChosenQuestionCount } from "@/lib/question-count";
 import { routes } from "@/lib/routes";
 
 interface InterviewChatPageProps {
@@ -49,7 +50,10 @@ export default async function InterviewChatPage({
     const { session, messages } = await initializeInterviewChat(
       billId,
       interviewConfig.id,
-      { locale: await getRequestLocale() }
+      {
+        locale: await getRequestLocale(),
+        questionLimit: await getChosenQuestionCount(),
+      }
     );
 
     return (

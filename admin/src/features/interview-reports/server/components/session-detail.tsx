@@ -70,19 +70,19 @@ export function SessionDetail({
 
   return (
     <div className="space-y-6">
-      {/* セッション情報 */}
+      {/* 回答の情報 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">セッション情報</CardTitle>
+          <CardTitle className="text-lg">回答の情報</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <div className="text-sm text-gray-500">セッションID</div>
+              <div className="text-sm text-gray-500">回答ID</div>
               <div className="font-mono text-sm">{session.id}</div>
             </div>
             <div>
-              <div className="text-sm text-gray-500">ステータス</div>
+              <div className="text-sm text-gray-500">状態</div>
               <div className="mt-1">
                 <SessionStatusBadge status={status} />
               </div>
@@ -97,24 +97,24 @@ export function SessionDetail({
               </div>
             </div>
             <div>
-              <div className="text-sm text-gray-500">所要時間</div>
+              <div className="text-sm text-gray-500">かかった時間</div>
               <div className="text-sm">{duration}</div>
             </div>
             <div>
-              <div className="text-sm text-gray-500">ユーザーID</div>
+              <div className="text-sm text-gray-500">回答者ID</div>
               <div className="font-mono text-sm text-gray-600">
                 {session.user_id}
               </div>
             </div>
             <div>
-              <div className="text-sm text-gray-500">メッセージ数</div>
+              <div className="text-sm text-gray-500">やりとりの回数</div>
               <div className="flex items-center gap-1 text-sm">
                 <MessageCircle className="h-4 w-4 text-gray-400" />
                 {messages.length}
               </div>
             </div>
             <div>
-              <div className="text-sm text-gray-500">ユーザー評価</div>
+              <div className="text-sm text-gray-500">回答者からの評価</div>
               <div className="mt-1">
                 {session.rating ? (
                   <RatingStars rating={session.rating} showLabel />
@@ -125,7 +125,7 @@ export function SessionDetail({
             </div>
             {session.feedback_tags.length > 0 && (
               <div>
-                <div className="text-sm text-gray-500">フィードバック</div>
+                <div className="text-sm text-gray-500">回答者からの感想</div>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {session.feedback_tags.map((tag) => (
                     <Badge key={tag} variant="secondary" className="text-xs">
@@ -170,26 +170,26 @@ export function SessionDetail({
             <div className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <div className="text-sm text-gray-500">スタンス</div>
+                  <div className="text-sm text-gray-500">反応</div>
                   <div className="mt-1">
                     <StanceBadge stance={report.stance} />
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-500">役割</div>
+                  <div className="text-sm text-gray-500">立場</div>
                   <div className="flex items-center gap-1 text-sm">
                     <User className="h-4 w-4 text-gray-400" />
                     {formatRoleLabel(report.role, report.role_title) || "-"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-500">役割の説明</div>
+                  <div className="text-sm text-gray-500">立場の説明</div>
                   <div className="text-sm">
                     {report.role_description || "-"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-500">情報充実度</div>
+                  <div className="text-sm text-gray-500">回答の中身の濃さ</div>
                   <div className="text-sm">
                     {contentRichness &&
                     typeof contentRichness.total === "number"
@@ -238,12 +238,12 @@ export function SessionDetail({
         </CardContent>
       </Card>
 
-      {/* 情報充実度 */}
+      {/* 回答の中身の濃さ */}
       {report && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">情報充実度</CardTitle>
+              <CardTitle className="text-lg">回答の中身の濃さ</CardTitle>
               <RegenerateContentRichnessButton
                 reportId={report.id}
                 sessionId={session.id}
@@ -270,7 +270,9 @@ export function SessionDetail({
                   </div>
                   {typeof contentRichness.reasoning === "string" && (
                     <div className="mt-3">
-                      <div className="text-sm text-gray-500 mb-1">評価根拠</div>
+                      <div className="text-sm text-gray-500 mb-1">
+                        評価の理由
+                      </div>
                       <div className="text-sm bg-gray-50 p-3 rounded-lg">
                         {contentRichness.reasoning}
                       </div>
@@ -279,7 +281,7 @@ export function SessionDetail({
                 </>
               ) : (
                 <div className="text-gray-500 text-sm">
-                  情報充実度評価はまだ実行されていません
+                  中身の濃さはまだ採点していません
                 </div>
               )}
             </CardContent>
@@ -287,10 +289,10 @@ export function SessionDetail({
         </div>
       )}
 
-      {/* チャット履歴 */}
+      {/* 会話の記録 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">チャット履歴</CardTitle>
+          <CardTitle className="text-lg">会話の記録</CardTitle>
         </CardHeader>
         <CardContent>
           {messages.length > 0 ? (

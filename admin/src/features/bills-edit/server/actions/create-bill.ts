@@ -34,7 +34,7 @@ export async function createBill(input: BillCreateInput) {
   } catch (error) {
     console.error("Create bill error:", error);
     throw new Error(
-      getErrorMessage(error, "トピックの作成中にエラーが発生しました")
+      getErrorMessage(error, "調査の作成中にエラーが発生しました")
     );
   }
 

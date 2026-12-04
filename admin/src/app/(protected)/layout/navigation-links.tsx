@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 
 const navigationLinks = [
   // 市場調査の結果を最初に見せる（ログイン後もここが開く）
-  { href: routes.insights(), label: "レポート集計" },
-  { href: routes.bills(), label: "トピック管理" },
+  { href: routes.insights(), label: "結果まとめ" },
+  { href: routes.bills(), label: "調査の一覧" },
   { href: routes.interviews(), label: "インタビュー" },
   { href: routes.admins(), label: "管理者" },
 ];

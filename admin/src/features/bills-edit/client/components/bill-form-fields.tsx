@@ -34,7 +34,7 @@ const ARTICLE_KIND_OPTIONS = Object.entries(ARTICLE_KIND_LABELS).map(
 );
 
 // 法案アプリ由来の項目（審議ステータス・提出院・国会会期・衆議院URL・
-// シェア画像・注目フラグ・レビュー完了など）は市場調査では使わないため画面に出さない。
+// シェア画像・注目フラグ・レビュー完了・Slugなど）は市場調査では使わないため画面に出さない。
 // 値はフォームの既定値のまま保存される（DBの列は残している）。
 interface BillFormFieldsProps {
   control: Control<BillCreateInput>;
@@ -49,12 +49,12 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
         name="name"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>トピック名 *</FormLabel>
+            <FormLabel>調査名 *</FormLabel>
             <FormControl>
               <Input {...field} />
             </FormControl>
             <FormDescription>
-              管理用のトピック名を入力してください（最大200文字）
+              管理用の調査名を入力してください（最大200文字）
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -66,7 +66,7 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
         name="thumbnail_url"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>サムネイル画像</FormLabel>
+            <FormLabel>一覧に出す画像</FormLabel>
             <FormControl>
               <ThumbnailUpload
                 value={field.value}
@@ -75,28 +75,7 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
               />
             </FormControl>
             <FormDescription>
-              トピックのサムネイル画像を設定してください（任意）
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="slug"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Slug</FormLabel>
-            <FormControl>
-              <Input
-                {...field}
-                value={field.value || ""}
-                placeholder="japanese-tableware"
-              />
-            </FormControl>
-            <FormDescription>
-              コンテンツ同期用の識別子です（最大200文字）
+              調査の一覧に出す画像を設定してください（任意）
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -108,11 +87,11 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
         name="article_kind"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>記事の種別</FormLabel>
+            <FormLabel>紹介ページの種類</FormLabel>
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="記事の種別を選択" />
+                  <SelectValue placeholder="種類を選ぶ" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -136,12 +115,12 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
         name="knowledge_source"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>ナレッジソース</FormLabel>
+            <FormLabel>AIへの参考情報</FormLabel>
             <FormControl>
               <Textarea
                 {...field}
                 value={field.value ?? ""}
-                placeholder="トピックの補足情報や、調査で確かめたい仮説などを入力"
+                placeholder="補足情報や、この調査で確かめたいこと（仮説）などを入力"
                 className="min-h-[200px] resize-y"
               />
             </FormControl>
@@ -162,9 +141,9 @@ export function BillFormFields({ control, billId }: BillFormFieldsProps) {
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </FormControl>
             <div className="space-y-1 leading-none">
-              <FormLabel>AIチャットでもナレッジソースを使用する</FormLabel>
+              <FormLabel>AIチャットでもこの参考情報を使う</FormLabel>
               <FormDescription>
-                ONにすると、トピックページのAIチャットのシステムプロンプトに上のナレッジソースが追加されます。AIインタビューでは常に使用されます。
+                ONにすると、紹介ページのAIチャットもこの参考情報を見て答えます。AIインタビューではいつも使います。
               </FormDescription>
             </div>
           </FormItem>

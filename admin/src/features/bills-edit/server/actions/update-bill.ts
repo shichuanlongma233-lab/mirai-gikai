@@ -13,7 +13,7 @@ export async function updateBill(id: string, input: BillUpdateInput) {
   } catch (error) {
     console.error("Update bill error:", error);
     throw new Error(
-      getErrorMessage(error, "トピックの更新中にエラーが発生しました")
+      getErrorMessage(error, "調査の更新中にエラーが発生しました")
     );
   }
 }

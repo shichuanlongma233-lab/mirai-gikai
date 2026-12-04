@@ -277,7 +277,7 @@ export function InterviewQuestionList({
                                   {question.follow_up_guide && (
                                     <div className="text-sm text-gray-600">
                                       <span className="font-medium">
-                                        フォローアップ指針:
+                                        深掘りのしかた:
                                       </span>{" "}
                                       {question.follow_up_guide}
                                     </div>
@@ -286,7 +286,7 @@ export function InterviewQuestionList({
                                     question.quick_replies.length > 0 && (
                                       <div className="text-sm text-gray-600">
                                         <span className="font-medium">
-                                          クイックリプライ:
+                                          選択肢ボタン:
                                         </span>{" "}
                                         {question.quick_replies.join(", ")}
                                       </div>

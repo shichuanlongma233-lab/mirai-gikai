@@ -50,7 +50,7 @@ export function DeleteBillButton({ billId, billName }: DeleteBillButtonProps) {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>トピックを削除しますか？</AlertDialogTitle>
+          <AlertDialogTitle>調査を削除しますか？</AlertDialogTitle>
           <AlertDialogDescription>
             「{billName}」を削除します。この操作は取り消すことができません。
           </AlertDialogDescription>

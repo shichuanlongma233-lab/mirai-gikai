@@ -37,7 +37,7 @@ export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
             AIにおまかせで作る（おすすめ）
           </div>
           <p className="mt-2 text-sm text-gray-700">
-            PDFや文章の資料を入れると、AIがトピックの紹介文とインタビューの質問をまとめて下書きします。
+            PDFや文章の資料を入れると、AIが調査の紹介文とインタビューの質問をまとめて下書きします。
             下書きは作成前に確認・修正でき、作ったあとも編集できます。
           </p>
         </Link>
@@ -50,27 +50,25 @@ export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
             自分で一から作る
           </div>
           <p className="mt-2 text-sm text-gray-700">
-            空のトピックを作り、紹介文・質問などをすべて自分で入力します。
+            空の調査を作り、紹介文・質問などをすべて自分で入力します。
             資料がないときや、細かく決めたいとき向けです。
           </p>
         </Link>
       </div>
 
-      <div className="mb-4 text-sm text-gray-600">
-        {bills.length}件のトピック
-      </div>
+      <div className="mb-4 text-sm text-gray-600">{bills.length}件の調査</div>
 
       <div className="rounded-md border bg-white">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>トピック名</TableHead>
+              <TableHead>調査名</TableHead>
               <SortableTableHead
                 field="publish_status_order"
                 currentField={sortConfig.field}
                 currentOrder={sortConfig.order}
               >
-                公開ステータス
+                公開の状態
               </SortableTableHead>
               <SortableTableHead
                 field="submitted_date"

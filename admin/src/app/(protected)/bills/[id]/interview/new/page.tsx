@@ -46,7 +46,7 @@ export default async function InterviewNewPage({
           インタビュー設定作成
         </h1>
         <p className="text-gray-600 mt-1">
-          トピック「{bill.name}」の新しいインタビュー設定を作成します
+          調査「{bill.name}」の新しいインタビュー設定を作成します
         </p>
       </div>
 

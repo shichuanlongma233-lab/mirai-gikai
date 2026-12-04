@@ -69,7 +69,7 @@ export const interviewConfigSchema = z.object({
     .nullable()
     .optional()
     .refine((val) => !val || isValidChatModel(val), {
-      message: "無効なAIモデルが指定されています",
+      message: "選べないAIが指定されています",
     }),
   estimated_duration: z
     .number()
@@ -88,7 +88,7 @@ export const interviewQuestionSchema = z.object({
     .max(1000, "質問文は1000文字以内で入力してください"),
   follow_up_guide: z
     .string()
-    .max(2000, "フォローアップ指針は2000文字以内で入力してください")
+    .max(2000, "深掘りのしかたは2000文字以内で入力してください")
     .optional(),
   quick_replies: z.array(z.string().min(1)).optional(),
   target_audience: z

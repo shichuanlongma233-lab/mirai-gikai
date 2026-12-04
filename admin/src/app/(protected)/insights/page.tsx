@@ -11,7 +11,7 @@ import {
 import { routes } from "@/lib/routes";
 
 /**
- * レポート集計：トピック（インタビュー）を選んで、市場調査ダッシュボードを開く入口。
+ * 結果まとめ：調査（インタビュー）を選んで、結果まとめを開く入口。
  */
 export default async function InsightsIndexPage() {
   const currentAdmin = await getCurrentAdmin();
@@ -31,9 +31,9 @@ export default async function InsightsIndexPage() {
 
   return (
     <div className="container mx-auto py-8">
-      <h1 className="text-2xl font-bold">レポート集計</h1>
+      <h1 className="text-2xl font-bold">結果まとめ</h1>
       <p className="mt-1 mb-8 text-gray-600">
-        トピックを選ぶと、反応・購入意向・価格の印象・良い点と不満点・言語ごとの違いをまとめた集計が開きます。
+        調査を選ぶと、反応・購入意向・価格の印象・良い点と不満点・言語ごとの違いをまとめた集計が開きます。
       </p>
 
       {sorted.length === 0 ? (

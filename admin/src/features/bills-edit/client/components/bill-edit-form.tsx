@@ -60,7 +60,7 @@ export function BillEditForm({ bill }: BillEditFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>トピック基本情報編集</CardTitle>
+        <CardTitle>調査の基本情報</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>

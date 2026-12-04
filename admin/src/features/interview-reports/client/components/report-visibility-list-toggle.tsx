@@ -47,7 +47,7 @@ export function ReportVisibilityListToggle({
       checked={isPublic}
       onCheckedChange={handleToggle}
       disabled={isDisabled}
-      aria-label="管理者公開設定"
+      aria-label="公開ページに載せるか"
     />
   );
 }

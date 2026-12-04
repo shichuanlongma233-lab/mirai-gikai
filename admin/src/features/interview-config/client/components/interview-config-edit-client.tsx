@@ -80,7 +80,7 @@ export function InterviewConfigEditClient({
         try {
           const formValues = getFormValuesRef.current?.();
           const result = await createInterviewConfig(billId, {
-            name: formValues?.name || "AI生成設定",
+            name: formValues?.name || "AIが作った設定",
             status: "closed",
             mode: (formValues?.mode as InterviewMode) || "loop",
             themes,
@@ -147,7 +147,7 @@ export function InterviewConfigEditClient({
       // create と同じフォールバックを使って、未入力時に name/mode が空で上書きされるのを防ぐ。
       const formValues = getFormValuesRef.current?.();
       const result = await updateInterviewConfig(targetConfigId, {
-        name: formValues?.name || initialConfig?.name || "AI生成設定",
+        name: formValues?.name || initialConfig?.name || "AIが作った設定",
         status: initialConfig?.status || "closed",
         mode:
           (formValues?.mode as InterviewMode) || initialConfig?.mode || "loop",
@@ -247,7 +247,7 @@ function AiQuestionsPreview({
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold">
-              AI生成質問プレビュー ({questions.length}件)
+              AIが作った質問の下書き ({questions.length}件)
             </h3>
           </div>
           <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded mb-4">
@@ -270,14 +270,14 @@ function AiQuestionsPreview({
                     </div>
                     {question.follow_up_guide && (
                       <div className="text-sm text-gray-600">
-                        <span className="font-medium">フォローアップ指針:</span>{" "}
+                        <span className="font-medium">深掘りのしかた:</span>{" "}
                         {question.follow_up_guide}
                       </div>
                     )}
                     {question.quick_replies &&
                       question.quick_replies.length > 0 && (
                         <div className="text-sm text-gray-600">
-                          <span className="font-medium">クイックリプライ:</span>{" "}
+                          <span className="font-medium">選択肢ボタン:</span>{" "}
                           {question.quick_replies.join(", ")}
                         </div>
                       )}

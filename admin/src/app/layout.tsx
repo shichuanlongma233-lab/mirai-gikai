@@ -20,7 +20,7 @@ const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
 
 export const metadata: Metadata = {
   title: "TENJOインタビュー 管理画面",
-  description: "TENJOインタビューの管理者向けダッシュボード",
+  description: "TENJOインタビューの管理画面",
   icons: {
     icon: isDev
       ? "/icons/pwa/icon_dev_192_v3.png"

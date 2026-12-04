@@ -48,7 +48,7 @@ export default async function InterviewEditPage({
           インタビュー設定編集
         </h1>
         <p className="text-gray-600 mt-1">
-          トピック「{bill.name}」のインタビュー設定「{config.name}
+          調査「{bill.name}」のインタビュー設定「{config.name}
           」を編集します
         </p>
       </div>

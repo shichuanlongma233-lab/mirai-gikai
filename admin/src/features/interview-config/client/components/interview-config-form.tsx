@@ -1,11 +1,11 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  parsePromptOverridesByMode,
   type PromptOverridesByMode,
+  parsePromptOverridesByMode,
 } from "@mirai-gikai/shared/interview-prompts/sections";
 import type { InterviewMode } from "@mirai-gikai/shared/interview-prompts/types";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -163,7 +163,7 @@ export function InterviewConfigForm({
   const [isPreviewing, setIsPreviewing] = useState(false);
   const handlePreview = async () => {
     if (!config) {
-      toast.error("プレビューは設定保存後に利用できます");
+      toast.error("保存すると回答者画面を確認できます");
       return;
     }
 
@@ -190,11 +190,11 @@ export function InterviewConfigForm({
       if (result.success && result.url) {
         window.open(result.url, "_blank");
       } else {
-        toast.error(result.error || "プレビューURLの生成に失敗しました");
+        toast.error(result.error || "回答者画面のリンク作成に失敗しました");
       }
     } catch (error) {
       console.error("Preview URL generation failed:", error);
-      toast.error("プレビューURLの生成中にエラーが発生しました");
+      toast.error("回答者画面のリンク作成中にエラーが発生しました");
     } finally {
       setIsPreviewing(false);
     }
@@ -212,7 +212,7 @@ export function InterviewConfigForm({
             disabled={isPreviewing}
           >
             <Eye className="mr-2 h-4 w-4" />
-            {isPreviewing ? "準備中..." : "プレビュー"}
+            {isPreviewing ? "準備中..." : "回答者画面を見る"}
           </Button>
         </div>
       )}
@@ -252,20 +252,24 @@ export function InterviewConfigForm({
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ステータス</FormLabel>
+                    <FormLabel>状態</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="ステータスを選択" />
+                          <SelectValue placeholder="状態を選ぶ" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="public">公開（有効）</SelectItem>
-                        <SelectItem value="closed">非公開（無効）</SelectItem>
+                        <SelectItem value="public">
+                          公開（回答を受け付ける）
+                        </SelectItem>
+                        <SelectItem value="closed">
+                          非公開（回答を受け付けない）
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      インタビュー機能の有効/無効を設定します。公開設定はトピックごとに1つのみ可能です。
+                      インタビュー機能の有効/無効を設定します。公開設定は調査ごとに1つのみ可能です。
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -277,16 +281,20 @@ export function InterviewConfigForm({
                 name="mode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>インタビューモード</FormLabel>
+                    <FormLabel>質問の進め方</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="モードを選択" />
+                          <SelectValue placeholder="進め方を選ぶ" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="loop">逐次深掘り（loop）</SelectItem>
-                        <SelectItem value="bulk">一括深掘り（bulk）</SelectItem>
+                        <SelectItem value="loop">
+                          1問ずつ、その場で詳しく聞く
+                        </SelectItem>
+                        <SelectItem value="bulk">
+                          最初に全部聞いてから、まとめて詳しく聞く
+                        </SelectItem>
                         <SelectItem value="targeted">
                           対象者指定（targeted）
                         </SelectItem>
@@ -307,7 +315,7 @@ export function InterviewConfigForm({
                 name="chat_model"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>AIモデル</FormLabel>
+                    <FormLabel>使うAIの種類</FormLabel>
                     <Select
                       onValueChange={(value) =>
                         field.onChange(value === "__default__" ? null : value)
@@ -316,7 +324,7 @@ export function InterviewConfigForm({
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="モデルを選択" />
+                          <SelectValue placeholder="AIを選ぶ" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -349,7 +357,7 @@ export function InterviewConfigForm({
                       のモデル）で動きます。表示の料金はそのモデルを使った場合の目安です。
                     </FormDescription>
                     <FormDescription>
-                      インタビュー対話に使用するAIモデルを選択します。コストは1インタビューあたりの推定値です。
+                      インタビューで使うAIを選びます。料金は1人あたりの目安です。
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -361,7 +369,7 @@ export function InterviewConfigForm({
                 name="estimated_duration"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>目安時間（分）</FormLabel>
+                    <FormLabel>回答にかかる時間の目安（分）</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -390,10 +398,10 @@ export function InterviewConfigForm({
                 name="themes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>質問テーマ</FormLabel>
+                    <FormLabel>聞きたいテーマ</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="質問テーマを改行区切りで入力"
+                        placeholder="聞きたいテーマを1行に1つ入力"
                         className="min-h-[100px] resize-y"
                         value={arrayToText(field.value)}
                         onChange={(e) => {
@@ -402,7 +410,7 @@ export function InterviewConfigForm({
                       />
                     </FormControl>
                     <FormDescription>
-                      質問テーマを1行ずつ入力してください
+                      聞きたいテーマを1行ずつ入力してください
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

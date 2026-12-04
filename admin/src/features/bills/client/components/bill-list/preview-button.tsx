@@ -21,11 +21,11 @@ export function PreviewButton({ billId }: PreviewButtonProps) {
         // 新しいタブでプレビューURLを開く
         window.open(result.url, "_blank");
       } else {
-        alert(result.error || "プレビューURLの生成に失敗しました");
+        alert(result.error || "回答者画面のリンク作成に失敗しました");
       }
     } catch (error) {
       console.error("Preview URL generation failed:", error);
-      alert("プレビューURLの生成中にエラーが発生しました");
+      alert("回答者画面のリンク作成中にエラーが発生しました");
     } finally {
       setIsLoading(false);
     }
@@ -39,7 +39,7 @@ export function PreviewButton({ billId }: PreviewButtonProps) {
       disabled={isLoading}
     >
       <Eye className="h-4 w-4" />
-      {isLoading ? "プレビュー準備中..." : "プレビュー"}
+      {isLoading ? "準備中..." : "回答者画面を見る"}
     </Button>
   );
 }

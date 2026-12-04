@@ -101,7 +101,7 @@ export function SessionList({
 
       {sessions.length === 0 ? (
         <div className="rounded-lg border p-8 text-center text-gray-500">
-          条件に一致するセッションがありません
+          条件に一致する回答がありません
         </div>
       ) : (
         <div className="mb-4 flex items-center justify-end">
@@ -116,19 +116,21 @@ export function SessionList({
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className="w-32">セッションID</TableHead>
-                <TableHead className="w-24">ステータス</TableHead>
-                <TableHead className="w-24 text-center">ユーザー公開</TableHead>
-                <TableHead className="w-24 text-center">管理者公開</TableHead>
-                <TableHead className="w-28">スタンス</TableHead>
-                <TableHead className="w-40">役割名</TableHead>
+                <TableHead className="w-32">回答ID</TableHead>
+                <TableHead className="w-24">状態</TableHead>
+                <TableHead className="w-24 text-center">本人の公開OK</TableHead>
+                <TableHead className="w-24 text-center">
+                  公開ページに載せる
+                </TableHead>
+                <TableHead className="w-28">反応</TableHead>
+                <TableHead className="w-40">立場</TableHead>
                 <SortableTableHead
                   field="total_content_richness"
                   currentField={sort.field}
                   currentOrder={sort.order}
                   className="w-20 text-right"
                 >
-                  充実度
+                  中身の濃さ
                 </SortableTableHead>
                 <TableHead className="w-24 text-center">満足度</TableHead>
                 <SortableTableHead
@@ -146,7 +148,7 @@ export function SessionList({
                   currentOrder={sort.order}
                   className="w-24 text-right"
                 >
-                  メッセージ数
+                  やりとりの回数
                 </SortableTableHead>
                 <SortableTableHead
                   field="helpful_count"

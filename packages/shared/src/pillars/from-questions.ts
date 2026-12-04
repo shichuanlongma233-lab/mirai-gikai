@@ -44,6 +44,30 @@ const MAX_POINTS_PER_PILLAR = 4;
 export const MAX_DERIVED_POINTS = MAX_PILLARS * MAX_POINTS_PER_PILLAR;
 const NAME_LENGTH = 24;
 
+/** 深掘りの質問として使える文の長さの上限 */
+const FOLLOW_UP_QUESTION_MAX = 120;
+
+/**
+ * follow_up_guide から、回答者にそのまま聞ける質問文を1つ取り出す。
+ * 「何を引き出すか」などAI向けの説明文しかなければ undefined
+ * （説明文を「聞き方の例」として渡すと、答えと関係ない深掘りになるため）。
+ */
+export function followUpQuestionFrom(
+  guide?: string | null
+): string | undefined {
+  if (!guide) return undefined;
+  const sentences = guide
+    .replace(/\s+/g, " ")
+    .split(/(?<=[。！!？?])/)
+    .map((s) => s.trim().replace(/^[「『"]+|[」』"]+$/g, "").trim());
+  return sentences.find(
+    (s) =>
+      /[？?]$/.test(s) &&
+      s.length >= 4 &&
+      s.length <= FOLLOW_UP_QUESTION_MAX
+  );
+}
+
 function shorten(text: string, max = NAME_LENGTH): string {
   const oneLine = text.replace(/\s+/g, " ").trim();
   return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
@@ -82,7 +106,10 @@ export function pillarSetFromQuestions(
     const choices = [
       ...new Set((q.quick_replies ?? []).map((c) => c.trim())),
     ].filter((c) => c.length > 0);
-    const ask = q.follow_up_guide?.trim();
+    const ask = followUpQuestionFrom(q.follow_up_guide);
+    // 選択式は、深掘りの質問が書かれているときだけ深掘りする
+    // （ボタンを押しただけの答えに毎回「なぜ？」と聞き返さないため）
+    const followUpMax = choices.length > 0 && !ask ? 0 : 1;
     return {
       // 質問の行idを使う（並べ替えても回答メモがずれないように）
       id: `q-${q.id}`,
@@ -92,7 +119,7 @@ export function pillarSetFromQuestions(
       notAnsweredExamples: ["あいづちだけ（はい・そうですね など）"],
       answerType: "free" as const,
       choices,
-      followUp: { max: 1, ...(ask ? { ask } : {}) },
+      followUp: { max: followUpMax, ...(ask ? { ask } : {}) },
     };
   });
 

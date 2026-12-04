@@ -164,6 +164,8 @@ export interface WriterPromptInput {
 }
 
 const MATERIAL_MAX = 300;
+/** 深掘りのときに渡す、回答者の直前の発言の長さの上限 */
+const LAST_MESSAGE_MAX = 600;
 
 /**
  * 聞き手のプロンプト。何を聞くかは決まっているので、言い方だけを作る。
@@ -187,17 +189,28 @@ export function buildWriterPrompt({
   const pm = pointMemoOf(memo, point.id);
   const choices = action.mode === "first" ? choicesOf(point) : [];
 
+  const isFollowUp = action.mode !== "first";
   const task =
     action.mode === "first"
       ? `次の点を聞く。質問文の例: 「${point.question}」`
       : action.mode === "missing"
         ? `「${point.name}」について、まだ答えていない部分だけを聞く。足りない部分: ${pm.missing ?? "（具体的な中身）"}。すでに答えた部分は聞き直さない。`
-        : `「${point.name}」の答えについて、理由や具体例を1つだけ聞く。${point.followUp.ask ? `聞き方の例: 「${point.followUp.ask}」` : ""}`;
+        : `「${point.name}」の答えについて、理由や具体例を1つだけ聞く。${point.followUp.ask ? `聞き方の例: 「${point.followUp.ask}」（回答者の答えに合わなければ使わない）` : ""}`;
 
-  const quoteLine =
-    action.mode !== "first" && pm.quote
-      ? `\n- 回答者の答え（引用してよいのはこれだけ）: 「${pm.quote}」`
-      : "";
+  // 深掘りは「何を聞いて、何と返ってきたか」を全部見て作る
+  // （見出しや短い引用だけだと、答えとかみ合わない深掘りになるため）
+  const lastUserMessage = [...recent]
+    .reverse()
+    .find((m) => m.role === "user")?.content;
+  const followUpLines = isFollowUp
+    ? [
+        `\n- 元の質問: 「${point.question}」`,
+        pm.quote ? `\n- 回答者の答え（記録）: 「${pm.quote}」` : "",
+        lastUserMessage
+          ? `\n- 回答者の直前の発言:\n${wrapUntrusted(lastUserMessage.slice(0, LAST_MESSAGE_MAX))}`
+          : "",
+      ].join("")
+    : "";
 
   const system = `あなたは海外の人に日本の文化や商品の感想を聞くインタビュアーです。何を聞くかは決まっています。あなたは言い方だけを作ります。
 
@@ -205,7 +218,8 @@ export function buildWriterPrompt({
 - 必ず${languageName}だけで書く。質問文の例・資料・直近のやりとりが日本語や別の言語でも、回答者が別の言語で書いてきても、${languageName}以外の言語に切り替えない（quick_replies も同じ）。
 - 質問は1つだけ。全体で3文以内、300字以内。
 - 前置きのほめ言葉や要約はしない。相づちは短く1つまで。
-- 渡された引用以外の回答者の発言を、答えとして持ち出さない。
+- 回答者の直前の発言と渡された引用以外の発言を、答えとして持ち出さない。
+- 深掘り（理由を聞く・足りない部分を聞く）では、回答者の直前の発言の中の具体的な言葉や内容を1つ拾い、それについて聞く。元の質問の話題から外れない。回答者がすでに言ったことは聞き直さない。
 - 選択肢が渡されたら、訳して quick_replies に入れる。新しい選択肢は作らない。
 - 避けること: ${set.avoid.length > 0 ? set.avoid.join(" / ") : "誘導・決めつけ"}
 ${guardLine(nonce)}`;
@@ -222,7 +236,7 @@ ${wrapUntrusted(material.slice(0, MATERIAL_MAX) || "（なし）")}
 
 ## 今回すること
 - 柱: ${pillar.name}（${pillar.intent}）
-- ${task}${quoteLine}
+- ${task}${followUpLines}
 ${choices.length > 0 ? `- 選択肢: ${choices.map((c) => c.label).join(" / ")}` : "- 選択肢: なし"}
 ${isOpening ? "- これがインタビューの最初です。短くあいさつしてから聞く（2文まで）。" : ""}
 ${respondTo === "question" ? "- 回答者から質問がありました。資料の範囲で1文で答えてから聞く。わからなければそう言う。" : ""}

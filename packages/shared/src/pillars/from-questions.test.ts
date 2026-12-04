@@ -3,6 +3,7 @@ import {
   appendFocusPoints,
   DERIVED_PILLARS_VERSION,
   MAX_DERIVED_POINTS,
+  followUpQuestionFrom,
   pillarSetFromQuestions,
   type QuestionForPillars,
   resolveMemoPillars,
@@ -34,6 +35,27 @@ const SAVED = {
   ],
 };
 
+describe("followUpQuestionFrom", () => {
+  it("回答者にそのまま聞ける質問文だけを取り出す", () => {
+    expect(followUpQuestionFrom("なぜそう思いましたか？")).toBe(
+      "なぜそう思いましたか？"
+    );
+    expect(
+      followUpQuestionFrom("場面を引き出す。「どこで飲みましたか?」と聞く。")
+    ).toBe("どこで飲みましたか?");
+  });
+
+  it("AI向けの説明文しかなければ undefined", () => {
+    expect(
+      followUpQuestionFrom(
+        "理由・具体的な場面・自国での比較対象を引き出す。具体的な回答が得られたら次へ進む。"
+      )
+    ).toBeUndefined();
+    expect(followUpQuestionFrom("")).toBeUndefined();
+    expect(followUpQuestionFrom(null)).toBeUndefined();
+  });
+});
+
 describe("pillarSetFromQuestions", () => {
   it("質問がなければ null", () => {
     expect(pillarSetFromQuestions([])).toBeNull();
@@ -45,7 +67,7 @@ describe("pillarSetFromQuestions", () => {
       [
         q(2),
         q(1, {
-          follow_up_guide: "理由を聞く",
+          follow_up_guide: "理由を引き出す。「それはどんな場面でしたか？」と聞く。",
           quick_replies: ["はい", "はい", " いいえ ", ""],
         }),
       ],
@@ -57,11 +79,28 @@ describe("pillarSetFromQuestions", () => {
     expect(set.pillars).toHaveLength(2);
     const points = orderedPoints(set).map(({ point }) => point);
     expect(points.map((p) => p.id)).toEqual(["q-id-1", "q-id-2"]);
-    expect(points[0].followUp).toEqual({ max: 1, ask: "理由を聞く" });
+    expect(points[0].followUp).toEqual({
+      max: 1,
+      ask: "それはどんな場面でしたか？",
+    });
     expect(points[0].choices).toEqual(["はい", "いいえ"]);
     expect(points[0].answerType).toBe("free");
     expect(set.goal).toContain("抹茶");
     expect(set.goal).toContain("味");
+  });
+
+  it("選択式は、深掘りの質問がなければ深掘りしない", () => {
+    const set = pillarSetFromQuestions([
+      q(1, { quick_replies: ["A", "B"], follow_up_guide: "理由を引き出す" }),
+      q(2, { quick_replies: ["A", "B"], follow_up_guide: "なぜですか？" }),
+      q(3, { follow_up_guide: "理由を引き出す" }),
+    ]);
+    const points = set ? orderedPoints(set).map(({ point }) => point) : [];
+    expect(points.map((p) => p.followUp)).toEqual([
+      { max: 0 },
+      { max: 1, ask: "なぜですか？" },
+      { max: 1 },
+    ]);
   });
 
   it("6問以上は柱5本までにまとめ、20問を超えた分は使わない", () => {

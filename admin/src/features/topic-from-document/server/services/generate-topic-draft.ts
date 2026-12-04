@@ -15,6 +15,7 @@ export async function generateTopicDraft(params: {
   documentText: string;
   instructions?: string;
   focusPoints?: string;
+  brief?: string;
 }): Promise<TopicDraft> {
   const { system, user } = buildTopicDraftPrompt(params);
 

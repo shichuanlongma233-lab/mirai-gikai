@@ -19,6 +19,7 @@ describe("calcInterviewProgress", () => {
         percentage: 100,
         currentTopic: null,
         showSkip: false,
+        remainingQuestions: null,
       });
     });
 
@@ -32,6 +33,7 @@ describe("calcInterviewProgress", () => {
         percentage: 100,
         currentTopic: "経済",
         showSkip: false,
+        remainingQuestions: null,
       });
     });
   });
@@ -43,6 +45,7 @@ describe("calcInterviewProgress", () => {
         percentage: 90,
         currentTopic: null,
         showSkip: false,
+        remainingQuestions: null,
       });
     });
 
@@ -59,6 +62,7 @@ describe("calcInterviewProgress", () => {
         percentage: 90,
         currentTopic: "社会保障",
         showSkip: false,
+        remainingQuestions: null,
       });
     });
   });
@@ -70,6 +74,7 @@ describe("calcInterviewProgress", () => {
         percentage: 0,
         currentTopic: null,
         showSkip: true,
+        remainingQuestions: null,
       });
     });
 
@@ -82,6 +87,7 @@ describe("calcInterviewProgress", () => {
         percentage: 0,
         currentTopic: "経済",
         showSkip: true,
+        remainingQuestions: null,
       });
     });
 
@@ -100,6 +106,7 @@ describe("calcInterviewProgress", () => {
         percentage: 16,
         currentTopic: "社会保障",
         showSkip: true,
+        remainingQuestions: null,
       });
     });
 
@@ -120,6 +127,7 @@ describe("calcInterviewProgress", () => {
         percentage: 64,
         currentTopic: "テーマ5",
         showSkip: true,
+        remainingQuestions: null,
       });
     });
 
@@ -137,6 +145,7 @@ describe("calcInterviewProgress", () => {
         percentage: 20, // 1/4 × 80 = 20
         currentTopic: "教育",
         showSkip: true,
+        remainingQuestions: null,
       });
     });
 
@@ -164,5 +173,38 @@ describe("calcInterviewProgress", () => {
       const result = calcInterviewProgress(2, "chat", messages);
       expect(result?.percentage).toBe(80);
     });
+  });
+});
+
+describe("calcInterviewProgress（質問数を選んだとき）", () => {
+  const counted = (remaining: number, limit = 5) => ({
+    role: "assistant" as const,
+    questionId: "p.1",
+    topicTitle: "印象",
+    remainingQuestions: remaining,
+    questionLimit: limit,
+  });
+
+  it("最後のAIの発言の残り数を「あと○問」用に返す（質問一覧がなくても出す）", () => {
+    const result = calcInterviewProgress(0, "chat", [
+      counted(5),
+      { role: "user" as const },
+      counted(4),
+    ]);
+    expect(result).toEqual({
+      percentage: 16, // 1/5 × 80
+      currentTopic: "印象",
+      showSkip: true,
+      remainingQuestions: 4,
+    });
+  });
+
+  it("まとめに入ったら残り数は出さない", () => {
+    expect(
+      calcInterviewProgress(0, "summary", [counted(1)])?.remainingQuestions
+    ).toBeNull();
+    expect(
+      calcInterviewProgress(0, "chat", [counted(0)])?.remainingQuestions
+    ).toBeNull();
   });
 });

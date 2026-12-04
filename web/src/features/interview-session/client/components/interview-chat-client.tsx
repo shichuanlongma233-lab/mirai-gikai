@@ -97,7 +97,10 @@ export function InterviewChatClient({
 
   const billDetailLink = getInterviewLPLink(billId, previewToken);
 
-  const showProgressBar = isLoopFamilyMode(mode) && progress !== null;
+  // 質問数を選んだインタビューは、方式に関係なく「あと○問」を出す
+  const showProgressBar =
+    progress !== null &&
+    (isLoopFamilyMode(mode) || progress.remainingQuestions != null);
   const timerMinutes =
     remainingMinutes !== null && stage === "chat" && !timeUpDismissed
       ? remainingMinutes
@@ -170,6 +173,7 @@ export function InterviewChatClient({
               percentage={progress.percentage}
               currentTopic={progress.currentTopic}
               remainingMinutes={timerMinutes}
+              remainingQuestions={progress.remainingQuestions}
             />
           </div>
         )}

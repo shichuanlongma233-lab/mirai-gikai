@@ -109,6 +109,7 @@ export const ja = {
     note: "くわしく聞き返す質問も1問に数えます。少ない数を選んだときは、特に大事な質問から伺います。",
   },
   chat: {
+    remainingQuestions: (n: number) => `あと${n}問`,
     introTitle: "AIインタビューを開始します。",
     introBody: "あなたの率直な感想をお聞かせください。",
     thinking: "考え中...",

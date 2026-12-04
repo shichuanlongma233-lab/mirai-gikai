@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type EngineDeps, startInterview } from "./engine";
+import {
+  type EngineDeps,
+  remainingQuestionsOf,
+  startInterview,
+} from "./engine";
 import { applyUpdates, createMemo, type AnswerMemo } from "./memo";
 import { planNextAction, recordAction } from "./planner";
 import {
@@ -192,5 +196,19 @@ describe("特に聞きたいことに近い順", () => {
     );
     expect(called).toBe(false);
     expect(r.memo.priority).toEqual([]);
+  });
+});
+
+describe("残りの質問数", () => {
+  it("今の質問を含めて数え、まとめなら0、決めていなければ null", () => {
+    const s = set();
+    const memo = recordAction(createMemo(s, T0, 1, { questionLimit: 5 }), {
+      kind: "ask",
+      pointId: "a.look",
+      mode: "first",
+    });
+    expect(remainingQuestionsOf(memo, false)).toBe(5);
+    expect(remainingQuestionsOf(memo, true)).toBe(0);
+    expect(remainingQuestionsOf(createMemo(s, T0), false)).toBeNull();
   });
 });

@@ -74,6 +74,8 @@ describe("engineResultToContent", () => {
         pillarName: "柱",
         utterance: null,
         updates: [],
+        remainingQuestions: 4,
+        questionLimit: 5,
       })
     );
     expect(json).toMatchObject({
@@ -82,6 +84,8 @@ describe("engineResultToContent", () => {
       question_id: "p.1",
       topic_title: "柱",
       next_stage: "chat",
+      remaining_questions: 4,
+      question_limit: 5,
     });
     expect(json.memo).toBeUndefined();
   });

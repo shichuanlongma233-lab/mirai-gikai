@@ -12,6 +12,7 @@ import {
   createMemo,
   markNotApplicable,
   matchShownChoice,
+  totalAsked,
   type PointUpdate,
   type ShownChoice,
 } from "./memo";
@@ -93,6 +94,23 @@ export interface EngineResult {
   utterance: UtteranceKind | null;
   /** 今回メモに入った更新（管理画面・ログ用） */
   updates: PointUpdate[];
+  /**
+   * 回答者が選んだ質問数のうち、今の質問を含めて残りいくつか（まとめなら 0）。
+   * 質問数を決めていなければ null
+   */
+  remainingQuestions: number | null;
+  /** 回答者が選んだ質問数（決めていなければ null） */
+  questionLimit: number | null;
+}
+
+/** 今の質問を含めた残りの質問数。メモはこの質問を記録した後のもの */
+export function remainingQuestionsOf(
+  memo: AnswerMemo,
+  isSummary: boolean
+): number | null {
+  if (memo.questionLimit == null) return null;
+  if (isSummary) return 0;
+  return Math.max(1, memo.questionLimit - totalAsked(memo) + 1);
 }
 
 export interface StartOptions {
@@ -248,6 +266,8 @@ async function askOrClose(
       pillarName: null,
       utterance: opts.utterance,
       updates: opts.updates,
+      remainingQuestions: remainingQuestionsOf(memo, true),
+      questionLimit: memo.questionLimit,
     };
   }
 
@@ -335,5 +355,7 @@ async function askOrClose(
     pillarName: found.pillar.name,
     utterance: opts.utterance,
     updates: opts.updates,
+    remainingQuestions: remainingQuestionsOf(memo, false),
+    questionLimit: memo.questionLimit,
   };
 }

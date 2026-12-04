@@ -109,6 +109,8 @@ export const en: Dictionary = {
     note: "Follow-up questions also count. If you choose fewer, we'll ask the most important questions first.",
   },
   chat: {
+    remainingQuestions: (n: number) =>
+      n === 1 ? "1 question left" : `${n} questions left`,
     introTitle: "Starting the AI interview.",
     introBody: "Please share your honest impressions.",
     thinking: "Thinking...",

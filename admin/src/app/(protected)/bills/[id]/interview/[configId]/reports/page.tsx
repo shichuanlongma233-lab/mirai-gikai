@@ -1,12 +1,10 @@
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { getBillById } from "@/features/bills-edit/server/loaders/get-bill-by-id";
-import { BatchModerationButton } from "@/features/interview-reports/client/components/batch-moderation-button";
-import { BatchPublishButton } from "@/features/interview-reports/client/components/batch-publish-button";
 import { CopyTsvButton } from "@/features/interview-reports/client/components/copy-tsv-button";
 import { InterviewStatistics } from "@/features/interview-reports/server/components/interview-statistics";
 import { QuestionAnswerCounts } from "@/features/interview-reports/server/components/question-answer-counts";
@@ -85,18 +83,22 @@ export default async function ReportsPage({
           <h1 className="text-2xl font-bold text-gray-900">
             インタビューレポート一覧
           </h1>
-          <p className="text-gray-600 mt-1">議案「{bill.name}」のレポート</p>
+          <p className="text-gray-600 mt-1">調査「{bill.name}」のレポート</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button asChild>
+            <Link href={routes.billInsights(id, configId) as Route}>
+              <LayoutDashboard className="h-4 w-4" />
+              結果まとめを見る
+            </Link>
+          </Button>
           <Button asChild variant="outline">
             <Link href={routes.billReportsSearch(id, configId) as Route}>
               <Search className="h-4 w-4" />
-              発言検索
+              言葉で探す
             </Link>
           </Button>
           <CopyTsvButton billId={id} configId={configId} />
-          <BatchPublishButton billId={id} configId={configId} />
-          <BatchModerationButton />
         </div>
       </div>
 

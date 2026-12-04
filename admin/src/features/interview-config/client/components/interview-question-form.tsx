@@ -93,42 +93,44 @@ export function InterviewQuestionForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={followUpGuideId}>フォローアップ指針（任意）</Label>
+        <Label htmlFor={followUpGuideId}>
+          深掘りのしかた（AIへのメモ・任意）
+        </Label>
         <Textarea
           id={followUpGuideId}
           value={followUpGuide}
           onChange={(e) => setFollowUpGuide(e.target.value)}
-          placeholder="回答後の深掘り方法などの指針を入力"
+          placeholder="答えをもらった後、どう詳しく聞くかをAIへのメモとして入力"
           className="min-h-[80px] resize-y"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={quickRepliesId}>クイックリプライ（任意）</Label>
+        <Label htmlFor={quickRepliesId}>選択肢ボタン（任意）</Label>
         <Textarea
           id={quickRepliesId}
           value={quickRepliesText}
           onChange={(e) => setQuickRepliesText(e.target.value)}
-          placeholder="クイックリプライを改行区切りで入力（例：&#10;賛成&#10;反対&#10;どちらとも言えない）"
+          placeholder="選択肢ボタンの文字を1行に1つ入力（例：&#10;ぜひ買いたい&#10;少し興味がある&#10;あまり興味がない）"
           className="min-h-[80px] resize-y"
         />
         <p className="text-sm text-gray-500">
-          各クイックリプライを1行ずつ入力してください
+          各選択肢ボタンを1行ずつ入力してください
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={targetAudienceId}>対象者条件（任意）</Label>
+        <Label htmlFor={targetAudienceId}>この質問をする相手（任意）</Label>
         <Textarea
           id={targetAudienceId}
           value={targetAudience}
           onChange={(e) => setTargetAudience(e.target.value)}
-          placeholder="例: 当該法案分野の専門家、業界従事者"
+          placeholder="例: この分野の仕事をしている人"
           className="min-h-[60px] resize-y"
           maxLength={500}
         />
         <p className="text-sm text-gray-500">
-          targetedモード時、指定された対象者にのみ質問を行います（未指定なら全員）。LLMが会話文脈から該当性を判定します。
+          ここに書いた人にだけ、この質問をします（空欄なら全員に聞きます）。当てはまるかどうかはAIが会話から判断します。
         </p>
       </div>
 

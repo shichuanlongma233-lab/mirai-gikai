@@ -1,41 +1,35 @@
 "use client";
 
-import { ArrowRight, Loader2 } from "lucide-react";
-import type { Route } from "next";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getInterviewChatLink } from "@/features/interview-config/shared/utils/interview-links";
+import { InterviewConsentModal } from "@/features/interview-config/client/components/interview-consent-modal";
+import { useI18n } from "@/lib/i18n/i18n-provider";
 
 interface NewInterviewButtonProps {
   billId: string;
   previewToken?: string;
 }
 
+/**
+ * 回答済みのトピックにもう一度答えるボタン。
+ * 始める前に質問の数を選べるよう、同意画面（質問数の選択つき）を出す。
+ */
 export function NewInterviewButton({
   billId,
   previewToken,
 }: NewInterviewButtonProps) {
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleClick = () => {
-    setIsLoading(true);
-    const chatLink = getInterviewChatLink(billId, previewToken);
-    router.push(chatLink as Route);
-  };
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
 
   return (
-    <Button
-      variant="outline"
-      onClick={handleClick}
-      disabled={isLoading}
-      className="w-full bg-white border border-black rounded-[100px] h-[48px] px-6 font-bold text-[15px] hover:opacity-90 transition-opacity flex items-center justify-center gap-4"
-    >
-      {isLoading ? (
-        <Loader2 className="size-5 animate-spin" />
-      ) : (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => setOpen(true)}
+        className="w-full bg-white border border-black rounded-[100px] h-[48px] px-6 font-bold text-[15px] hover:opacity-90 transition-opacity flex items-center justify-center gap-4"
+      >
         <Image
           src="/icons/messages-square-icon.svg"
           alt=""
@@ -43,9 +37,15 @@ export function NewInterviewButton({
           height={24}
           className="object-contain"
         />
-      )}
-      <span>{isLoading ? "処理中..." : "もう一度新たに回答する"}</span>
-      {!isLoading && <ArrowRight className="size-4" />}
-    </Button>
+        <span>{t.lp.newAnswer}</span>
+        <ArrowRight className="size-4" />
+      </Button>
+      <InterviewConsentModal
+        open={open}
+        onOpenChange={setOpen}
+        billId={billId}
+        previewToken={previewToken}
+      />
+    </>
   );
 }

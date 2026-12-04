@@ -24,6 +24,8 @@ interface UseConfigGenerationChatProps {
   existingQuestions?: InterviewQuestionInput[];
   onThemesConfirmed: (themes: string[]) => void;
   onQuestionsConfirmed: (questions: InterviewQuestionInput[]) => void;
+  /** フォームに書いた「特に聞きたいこと」（保存前の値も使う） */
+  getFocusPoints?: () => string | null | undefined;
 }
 
 /** サーバー側に送る stage（クライアント内部の確定状態は送らない） */
@@ -36,6 +38,7 @@ export function useConfigGenerationChat({
   existingQuestions,
   onThemesConfirmed,
   onQuestionsConfirmed,
+  getFocusPoints,
 }: UseConfigGenerationChatProps) {
   const hasExistingThemes = (existingThemes?.length ?? 0) > 0;
   const hasExistingQuestions = (existingQuestions?.length ?? 0) > 0;
@@ -159,6 +162,7 @@ export function useConfigGenerationChat({
         messages: apiMessages,
         billId,
         configId,
+        focusPoints: getFocusPoints?.() || undefined,
         stage: serverStage,
         existingThemes:
           serverStage === "theme_proposal" && hasExistingThemes
@@ -176,6 +180,7 @@ export function useConfigGenerationChat({
       messages,
       billId,
       configId,
+      getFocusPoints,
       stage,
       isLoading,
       submit,
@@ -224,18 +229,20 @@ export function useConfigGenerationChat({
         id: "greeting",
         role: "assistant",
         content:
-          "インタビュー設定アシスタントです。法案内容を分析して、デフォルトの質問セットを準備します。",
+          "インタビュー設定アシスタントです。トピック内容を分析して、デフォルトの質問セットを準備します。",
       },
     ]);
     submit({
       messages: [],
       billId,
       configId,
+      focusPoints: getFocusPoints?.() || undefined,
       stage: "default_questions",
     });
   }, [
     billId,
     configId,
+    getFocusPoints,
     submit,
     hasExistingThemes,
     hasExistingQuestions,
@@ -265,6 +272,7 @@ export function useConfigGenerationChat({
         messages: [],
         billId,
         configId,
+        focusPoints: getFocusPoints?.() || undefined,
         stage: "theme_proposal",
         confirmedQuestions: questions,
         existingThemes: hasExistingThemes ? existingThemes : undefined,
@@ -273,6 +281,7 @@ export function useConfigGenerationChat({
     [
       billId,
       configId,
+      getFocusPoints,
       isLoading,
       stop,
       submit,
@@ -335,6 +344,7 @@ export function useConfigGenerationChat({
       messages: [],
       billId,
       configId,
+      focusPoints: getFocusPoints?.() || undefined,
       stage: "theme_proposal",
       confirmedQuestions:
         questionsToUse.length > 0 ? questionsToUse : undefined,
@@ -343,6 +353,7 @@ export function useConfigGenerationChat({
   }, [
     billId,
     configId,
+    getFocusPoints,
     isLoading,
     stop,
     submit,

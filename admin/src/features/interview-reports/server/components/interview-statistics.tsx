@@ -91,7 +91,7 @@ function StanceBar({
       <div className="flex justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full bg-stance-for" />
-          賛成 {forCount}件 ({forPct}%)
+          好意的 {forCount}件 ({forPct}%)
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full bg-stance-neutral" />
@@ -99,7 +99,7 @@ function StanceBar({
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full bg-stance-against" />
-          反対 {againstCount}件 ({againstPct}%)
+          否定的 {againstCount}件 ({againstPct}%)
         </span>
       </div>
     </div>
@@ -224,7 +224,7 @@ export function InterviewStatistics({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard
           icon={<Users className="h-5 w-5" />}
-          label="総セッション数"
+          label="回答の数（合計）"
           value={stats.totalSessions}
         />
         <StatCard
@@ -241,7 +241,7 @@ export function InterviewStatistics({
         />
         <StatCard
           icon={<Target className="h-5 w-5" />}
-          label="平均充実度"
+          label="回答の中身の濃さ（平均）"
           value={
             stats.avgTotalContentRichness != null
               ? stats.avgTotalContentRichness.toFixed(1)
@@ -254,49 +254,49 @@ export function InterviewStatistics({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         <StatCard
           icon={<MessageSquare className="h-5 w-5" />}
-          label="平均メッセージ数"
+          label="やりとりの回数（平均）"
           value={
             stats.avgMessageCount != null
               ? stats.avgMessageCount.toFixed(1)
               : "-"
           }
-          sub="セッションあたり"
+          sub="1回答あたり"
         />
         <StatCard
           icon={<Clock className="h-5 w-5" />}
-          label="所要時間（中央値）"
+          label="かかった時間（真ん中の人）"
           value={formatDurationSeconds(stats.medianDurationSeconds)}
         />
         <StatCard
           icon={<Hourglass className="h-5 w-5" />}
-          label="総所要時間"
+          label="かかった時間の合計"
           value={formatTotalDurationSeconds(stats.totalDurationSeconds)}
-          sub="途中離脱を含む"
+          sub="途中でやめた人も含む"
         />
         <StatCard
           icon={<Timer className="h-5 w-5" />}
-          label="総所要時間（1時間未満）"
+          label="かかった時間の合計（1時間未満の回答のみ）"
           value={formatTotalDurationSeconds(stats.totalDurationSecondsUnder1h)}
-          sub="1時間以上のセッションを除外"
+          sub="1時間以上かかった回答は除く"
         />
         <StatCard
           icon={<Eye className="h-5 w-5" />}
-          label="公開許可"
+          label="本人の公開OK"
           value={stats.publicByUserCount}
           sub={`公開率 ${stats.publicRate.toFixed(0)}%`}
         />
         <StatCard
           icon={<DollarSign className="h-5 w-5" />}
-          label="トータルコスト"
+          label="AIの利用料（合計）"
           value={`$${stats.totalCostUsd.toFixed(2)}`}
-          sub={`平均 $${stats.avgCostUsd.toFixed(4)}/セッション`}
+          sub={`平均 $${stats.avgCostUsd.toFixed(4)}/回答`}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card className="py-4">
           <CardContent className="space-y-3">
-            <p className="text-sm font-semibold">スタンス分布</p>
+            <p className="text-sm font-semibold">反応の内訳</p>
             <StanceBar
               forCount={stats.stanceFor}
               againstCount={stats.stanceAgainst}
@@ -307,7 +307,7 @@ export function InterviewStatistics({
 
         <Card className="py-4">
           <CardContent className="space-y-3">
-            <p className="text-sm font-semibold">役割分布</p>
+            <p className="text-sm font-semibold">立場の内訳</p>
             <RoleDistribution
               subjectExpert={stats.roleSubjectExpert}
               workRelated={stats.roleWorkRelated}
@@ -321,7 +321,7 @@ export function InterviewStatistics({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card className="py-4">
           <CardContent className="space-y-3">
-            <p className="text-sm font-semibold">低評価フィードバック分布</p>
+            <p className="text-sm font-semibold">回答者が感じた不満の内訳</p>
             <FeedbackDistribution
               irrelevantQuestions={stats.feedbackIrrelevantQuestions}
               notAligned={stats.feedbackNotAligned}

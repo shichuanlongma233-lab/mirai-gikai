@@ -2,6 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
+
 import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id-admin";
 import { validatePreviewToken } from "@/features/bills/server/loaders/validate-preview-token";
 import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
@@ -10,6 +11,8 @@ import { InterviewChatClient } from "@/features/interview-session/client/compone
 import { InterviewSessionErrorView } from "@/features/interview-session/client/components/interview-session-error-view";
 import { initializeInterviewChat } from "@/features/interview-session/server/loaders/initialize-interview-chat";
 import { env } from "@/lib/env";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { getChosenQuestionCount } from "@/lib/question-count";
 
 interface InterviewPreviewChatPageProps {
   params: Promise<{
@@ -77,7 +80,11 @@ export default async function InterviewPreviewChatPage({
   try {
     const { session, messages } = await initializeInterviewChat(
       billId,
-      interviewConfig.id
+      interviewConfig.id,
+      {
+        locale: await getRequestLocale(),
+        questionLimit: await getChosenQuestionCount(),
+      }
     );
 
     return (

@@ -1,3 +1,4 @@
+import { BarChart3, LayoutDashboard } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { routes } from "@/lib/routes";
-import { BarChart3, Sparkles } from "lucide-react";
 import type { InterviewConfigWithBill } from "@/features/interview-config/server/repositories/interview-config-repository";
 import { getModeLabel } from "@/features/interview-config/shared/utils/get-mode-label";
+import { routes } from "@/lib/routes";
 
 interface AllInterviewConfigListProps {
   configs: InterviewConfigWithBill[];
@@ -40,10 +40,10 @@ export function AllInterviewConfigList({
             <TableHeader>
               <TableRow>
                 <TableHead>設定名</TableHead>
-                <TableHead>議案</TableHead>
-                <TableHead>モード</TableHead>
-                <TableHead>ステータス</TableHead>
-                <TableHead>セッション数</TableHead>
+                <TableHead>調査</TableHead>
+                <TableHead>進め方</TableHead>
+                <TableHead>状態</TableHead>
+                <TableHead>回答の数</TableHead>
                 <TableHead>作成日</TableHead>
                 <TableHead>リンク</TableHead>
               </TableRow>
@@ -101,14 +101,14 @@ export function AllInterviewConfigList({
                       >
                         <Link
                           href={
-                            routes.billReports(
+                            routes.billInsights(
                               config.bill_id,
                               config.id
                             ) as Route
                           }
                         >
-                          <BarChart3 className="h-4 w-4" />
-                          レポート
+                          <LayoutDashboard className="h-4 w-4" />
+                          集計
                         </Link>
                       </Button>
                       <Button
@@ -119,14 +119,14 @@ export function AllInterviewConfigList({
                       >
                         <Link
                           href={
-                            routes.billTopicAnalysis(
+                            routes.billReports(
                               config.bill_id,
                               config.id
                             ) as Route
                           }
                         >
-                          <Sparkles className="h-4 w-4" />
-                          トピック解析
+                          <BarChart3 className="h-4 w-4" />
+                          レポート
                         </Link>
                       </Button>
                     </div>

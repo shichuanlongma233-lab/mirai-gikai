@@ -115,7 +115,7 @@ function SessionResultCard({
 
         {hiddenCount > 0 && (
           <div className="mt-2 text-sm text-gray-500">
-            他 {hiddenCount} 件の発言がヒット
+            他 {hiddenCount} 件の発言が見つかりました
           </div>
         )}
       </CardContent>
@@ -146,7 +146,8 @@ export function MessageSearchResults({
   return (
     <div>
       <div className="mb-4 text-sm text-gray-600">
-        {totalSessionCount} セッション / {matchedMessageCount} 件の発言がヒット
+        {totalSessionCount} 回答 / {matchedMessageCount}{" "}
+        件の発言が見つかりました
         {isTruncated && (
           <span className="ml-2 text-amber-600">
             （結果が多いため最新 {matchedMessageCount}

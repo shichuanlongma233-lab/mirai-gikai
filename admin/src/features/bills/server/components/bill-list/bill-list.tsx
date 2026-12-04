@@ -1,9 +1,7 @@
+import { PencilLine, Sparkles } from "lucide-react";
 import type { Route } from "next";
-import { FileUp, Plus } from "lucide-react";
 import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
-import { routes } from "@/lib/routes";
+import { SortableTableHead } from "@/components/ui/sortable-table-head";
 import {
   Table,
   TableBody,
@@ -12,87 +10,72 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { routes } from "@/lib/routes";
 import { BillActionsMenu } from "../../../client/components/bill-actions-menu/bill-actions-menu";
 import { PreviewButton } from "../../../client/components/bill-list/preview-button";
 import { PublishStatusBadge } from "../../../client/components/bill-list/publish-status-badge";
-import { SortableTableHead } from "@/components/ui/sortable-table-head";
 import { ViewButton } from "../../../client/components/bill-list/view-button";
-import { BILL_STATUS_CONFIG } from "../../../shared/constants/bill-config";
 import type {
   BillSortConfig,
-  BillStatus,
   BillWithDietSession,
 } from "../../../shared/types";
-import { getBillStatusLabel } from "../../../shared/types";
 import { getBills } from "../../loaders/get-bills";
-
-function StatusBadge({
-  status,
-  originatingHouse,
-}: {
-  status: BillStatus;
-  originatingHouse: BillWithDietSession["originating_house"];
-}) {
-  const config = BILL_STATUS_CONFIG[status];
-  const Icon = config.icon;
-
-  return (
-    <div className="inline-flex items-center gap-1.5 py-1 rounded-full text-sm font-bold">
-      <Icon className="h-4 w-4" />
-      <span>{getBillStatusLabel(status, originatingHouse)}</span>
-    </div>
-  );
-}
 
 export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
   const bills = await getBills(sortConfig);
 
   return (
     <div>
-      <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="text-sm text-gray-600">{bills.length}件の議案</div>
-        <div className="flex gap-2">
-          <Link href={routes.billNewFromDocument()}>
-            <Button variant="outline">
-              <FileUp className="h-4 w-4 mr-1" />
-              資料から作成
-            </Button>
-          </Link>
-          <Link href={routes.billNew()}>
-            <Button>
-              <Plus className="h-4 w-4 mr-1" />
-              新規作成
-            </Button>
-          </Link>
-        </div>
+      {/* 作り方の違い（AIに任せるか、自分で入力するか）が一目でわかるように並べる */}
+      <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Link
+          href={routes.billNewFromDocument()}
+          className="block rounded-lg border-2 border-blue-200 bg-blue-50 p-4 hover:border-blue-400 transition-colors"
+        >
+          <div className="flex items-center gap-2 font-semibold text-blue-900">
+            <Sparkles className="h-5 w-5" />
+            AIにおまかせで作る（おすすめ）
+          </div>
+          <p className="mt-2 text-sm text-gray-700">
+            PDFや文章の資料を入れると、AIが調査の紹介文とインタビューの質問をまとめて下書きします。
+            下書きは作成前に確認・修正でき、作ったあとも編集できます。
+          </p>
+        </Link>
+        <Link
+          href={routes.billNew()}
+          className="block rounded-lg border-2 border-gray-200 bg-white p-4 hover:border-gray-400 transition-colors"
+        >
+          <div className="flex items-center gap-2 font-semibold text-gray-900">
+            <PencilLine className="h-5 w-5" />
+            自分で一から作る
+          </div>
+          <p className="mt-2 text-sm text-gray-700">
+            空の調査を作り、紹介文・質問などをすべて自分で入力します。
+            資料がないときや、細かく決めたいとき向けです。
+          </p>
+        </Link>
       </div>
+
+      <div className="mb-4 text-sm text-gray-600">{bills.length}件の調査</div>
 
       <div className="rounded-md border bg-white">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>議案名</TableHead>
-              <TableHead>国会会期</TableHead>
+              <TableHead>調査名</TableHead>
               <SortableTableHead
                 field="publish_status_order"
                 currentField={sortConfig.field}
                 currentOrder={sortConfig.order}
               >
-                公開ステータス
-              </SortableTableHead>
-              <SortableTableHead
-                field="status_order"
-                currentField={sortConfig.field}
-                currentOrder={sortConfig.order}
-              >
-                審議ステータス
+                公開の状態
               </SortableTableHead>
               <SortableTableHead
                 field="submitted_date"
                 currentField={sortConfig.field}
                 currentOrder={sortConfig.order}
               >
-                法案提出日
+                登録日
               </SortableTableHead>
               <TableHead className="w-[50px]" />
             </TableRow>
@@ -119,9 +102,6 @@ function BillRow({ bill }: { bill: BillWithDietSession }) {
           {bill.name}
         </Link>
       </TableCell>
-      <TableCell className="text-gray-600">
-        {bill.diet_sessions?.name ?? "-"}
-      </TableCell>
       <TableCell>
         <div className="flex items-center gap-2">
           <PublishStatusBadge
@@ -136,12 +116,6 @@ function BillRow({ bill }: { bill: BillWithDietSession }) {
             <ViewButton billId={bill.id} />
           )}
         </div>
-      </TableCell>
-      <TableCell>
-        <StatusBadge
-          status={bill.status}
-          originatingHouse={bill.originating_house}
-        />
       </TableCell>
       <TableCell className="text-gray-600">
         {bill.submitted_date

@@ -26,6 +26,7 @@ interface ConfigGenerationChatProps {
   existingQuestions?: InterviewQuestionInput[];
   onThemesConfirmed: (themes: string[]) => void;
   onQuestionsConfirmed: (questions: InterviewQuestionInput[]) => void;
+  getFocusPoints?: () => string | null | undefined;
 }
 
 export function ConfigGenerationChat({
@@ -35,6 +36,7 @@ export function ConfigGenerationChat({
   existingQuestions,
   onThemesConfirmed,
   onQuestionsConfirmed,
+  getFocusPoints,
 }: ConfigGenerationChatProps) {
   const {
     input,
@@ -60,6 +62,7 @@ export function ConfigGenerationChat({
     existingQuestions,
     onThemesConfirmed,
     onQuestionsConfirmed,
+    getFocusPoints,
   });
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -112,12 +115,12 @@ export function ConfigGenerationChat({
           AIで設定を生成
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          法案内容に合わせて質問とテーマを提案します
+          調査内容に合わせて質問とテーマを提案します
         </p>
         {/* ステージステッパー（クリックで切替可能） */}
         <div className="flex items-center gap-1 pt-2">
           <StageStep
-            label="質問提案"
+            label="質問をAIに考えてもらう"
             step={1}
             active={isQuestionStage}
             completed={isThemeStage}
@@ -125,7 +128,7 @@ export function ConfigGenerationChat({
           />
           <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
           <StageStep
-            label="テーマ提案"
+            label="テーマをAIに考えてもらう"
             step={2}
             active={isThemeStage}
             completed={stage === "theme_confirmed"}
@@ -179,14 +182,14 @@ export function ConfigGenerationChat({
       {!isLoading && proposedQuestions.length > 0 && isQuestionStage && (
         <div className="px-6 py-3 border-t space-y-2">
           <p className="text-sm text-gray-600">
-            提案された質問を確定してテーマ提案に進みますか？
+            提案された質問をこれで決めて、次にテーマをAIに考えてもらいますか？
           </p>
           <Button
             onClick={() => confirmQuestions(proposedQuestions)}
             className="w-full"
           >
             <Check className="mr-2 h-4 w-4" />
-            質問を確定してテーマ提案へ
+            質問を決めて、テーマを考えてもらう
           </Button>
         </div>
       )}
@@ -200,7 +203,7 @@ export function ConfigGenerationChat({
           (existingThemes?.length ?? 0) > 0) && (
           <div className="px-6 py-3 border-t">
             <Button variant="outline" onClick={skipToThemes} className="w-full">
-              テーマ提案を実行
+              テーマをAIに考えてもらう
             </Button>
           </div>
         )}
@@ -242,8 +245,8 @@ export function ConfigGenerationChat({
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             isThemeStage
-              ? "テーマへの修正要望を入力..."
-              : "質問への修正要望を入力..."
+              ? "テーマをどう直してほしいか入力..."
+              : "質問をどう直してほしいか入力..."
           }
           disabled={isLoading}
         />
@@ -253,7 +256,7 @@ export function ConfigGenerationChat({
             size="icon"
             variant="outline"
             onClick={stopGeneration}
-            aria-label="生成を停止"
+            aria-label="AIを止める"
           >
             <Square className="h-4 w-4" />
           </Button>
@@ -380,7 +383,7 @@ function AssistantMessage({
                     </p>
                     {q.follow_up_guide && (
                       <p className="text-xs text-gray-500 ml-4">
-                        フォローアップ指針: {q.follow_up_guide}
+                        深掘りのしかた: {q.follow_up_guide}
                       </p>
                     )}
                     {q.quick_replies && q.quick_replies.length > 0 && (

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * 資料から生成するトピック（議案）とインタビュー設定の下書き。
+ * 資料から生成するトピック（トピック）とインタビュー設定の下書き。
  *
  * LLM の出力スキーマ兼、画面で編集する下書きの形。
  * 構造化出力は任意項目を扱いにくいため、項目はすべて必須にし、
@@ -19,20 +19,24 @@ export const topicDraftSchema = z.object({
     ),
   summary: z
     .string()
-    .describe("記事の要約。200〜300文字程度。資料の要点を中立的にまとめる"),
+    .describe(
+      "記事の要約。200〜300文字程度。それが何か・どう使うか・値段の目安を含める（インタビュー中のAIもこれを見る）"
+    ),
   content: z
     .string()
     .describe(
-      "記事本文（Markdown）。見出し（##）と箇条書きを使い、資料の背景・ポイント・論点・影響を受ける人を中立的に解説する。2,000〜5,000文字程度"
+      "記事本文（Markdown）。見出し（##）と箇条書きを使い、それが何か・どう使う／楽しむか・値段の目安・どこで手に入るかを、初めて知る海外の人向けに短く紹介する。800〜1,500文字程度"
     ),
   config_name: z
     .string()
     .describe(
-      "インタビュー設定名。例:『〇〇についての意見募集』（30文字程度まで）"
+      "インタビュー設定名。例:『〇〇についての海外の人へのインタビュー』（30文字程度まで）"
     ),
   themes: z
     .array(z.string())
-    .describe("インタビューで深掘りしたいテーマ（論点）を3〜6件"),
+    .describe(
+      "回答者が感想を言う観点を短い言葉で3〜5件（例: 味、値段、使う場面）"
+    ),
   questions: z
     .array(
       z.object({
@@ -40,7 +44,7 @@ export const topicDraftSchema = z.object({
         follow_up_guide: z
           .string()
           .describe(
-            "AIインタビュアー向けの深掘り指針。何を引き出したいか、どこで次の質問に進むか"
+            "答えのあとにAIがそのまま聞く深掘りの質問を1文（例:「それはどんな場面でしたか？」）。選択式で深掘りが要らなければ空文字"
           ),
         quick_replies: z
           .array(z.string())
@@ -49,7 +53,7 @@ export const topicDraftSchema = z.object({
           ),
       })
     )
-    .describe("インタビュー質問を5〜8問。答えやすい質問から順に並べる"),
+    .describe("インタビュー質問を4〜7問。大事な質問ほど前に並べる"),
 });
 
 export type TopicDraft = z.infer<typeof topicDraftSchema>;
@@ -91,8 +95,48 @@ export const createTopicFromDraftSchema = z.object({
   knowledge_source: z
     .string()
     .max(40_000, "ナレッジソースは40,000文字以内で入力してください"),
+  focus_points: z
+    .string()
+    .max(1000, "特に聞きたいことは1000文字以内で入力してください")
+    .optional(),
 });
 
 export type CreateTopicFromDraftInput = z.input<
   typeof createTopicFromDraftSchema
 >;
+
+/**
+ * 資料を読んだAIが、下書きを作る前に管理者へたずねる質問（調査の方針を決めるため）。
+ * 操作に慣れていない人でも答えられるよう、1問ずつ選択肢で答える。
+ */
+export const BRIEF_QUESTION_KINDS = [
+  "goal",
+  "audience",
+  "focus",
+  "skip",
+] as const;
+export type BriefQuestionKind = (typeof BRIEF_QUESTION_KINDS)[number];
+
+export const briefQuestionsSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        kind: z
+          .enum(BRIEF_QUESTION_KINDS)
+          .describe(
+            "goal=この調査で決めたいこと / audience=誰に聞きたいか / focus=回答者に特に聞きたいこと / skip=聞かなくていいこと"
+          ),
+        question: z
+          .string()
+          .describe("管理者への質問文。やさしい日本語で1文、40文字程度まで"),
+        choices: z
+          .array(z.string())
+          .describe(
+            "選択肢を3〜6件。資料の中身に合わせた具体的な言葉で、1件20文字程度まで"
+          ),
+      })
+    )
+    .describe("goal, audience, focus, skip の順に1問ずつ、合わせて4問"),
+});
+export type BriefQuestions = z.infer<typeof briefQuestionsSchema>;
+export type BriefQuestion = BriefQuestions["questions"][number];

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  BILL_PROPOSAL_TYPE_LABELS,
-  type BillProposalType,
-} from "@mirai-gikai/shared/bill-proposal-type/labels";
-import { AlertTriangle } from "lucide-react";
 import type { Control } from "react-hook-form";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   FormControl,
   FormDescription,
@@ -28,41 +22,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   ARTICLE_KIND_LABELS,
   type BillArticleKind,
-  type BillStatus,
-  HOUSE_LABELS,
-  type OriginatingHouse,
 } from "@/features/bills/shared/types";
-import type { DietSession } from "@/features/diet-sessions/shared/types";
 import type { BillCreateInput } from "../../shared/types";
-import { shouldAutoCloseInterviewOnBillStatus } from "../../shared/utils/should-auto-close-interview";
-import { ShareImageGenerator } from "./share-image-generator";
 import { ThumbnailUpload } from "./thumbnail-upload";
-
-const BILL_STATUS_OPTIONS: Array<{ value: BillStatus; label: string }> = [
-  { value: "preparing", label: "準備中" },
-  { value: "introduced", label: "提出済み" },
-  { value: "in_originating_house", label: "審議中（提出院）" },
-  { value: "in_receiving_house", label: "審議中（送付院）" },
-  { value: "enacted", label: "成立" },
-  { value: "rejected", label: "否決" },
-];
-
-const ORIGINATING_HOUSE_OPTIONS = Object.entries(HOUSE_LABELS).map(
-  ([value, label]) => ({
-    value: value as OriginatingHouse,
-    label,
-  })
-);
-
-// Select は空文字を値にできないため、未設定はこの値で表す
-const PROPOSAL_TYPE_UNSET_VALUE = "unset";
-
-const PROPOSAL_TYPE_OPTIONS = Object.entries(BILL_PROPOSAL_TYPE_LABELS).map(
-  ([value, label]) => ({
-    value: value as BillProposalType,
-    label,
-  })
-);
 
 const ARTICLE_KIND_OPTIONS = Object.entries(ARTICLE_KIND_LABELS).map(
   ([value, label]) => ({
@@ -71,19 +33,15 @@ const ARTICLE_KIND_OPTIONS = Object.entries(ARTICLE_KIND_LABELS).map(
   })
 );
 
+// 法案アプリ由来の項目（審議ステータス・提出院・国会会期・衆議院URL・
+// シェア画像・注目フラグ・レビュー完了・Slugなど）は市場調査では使わないため画面に出さない。
+// 値はフォームの既定値のまま保存される（DBの列は残している）。
 interface BillFormFieldsProps {
   control: Control<BillCreateInput>;
   billId?: string;
-  dietSessions: DietSession[];
-  shareImageDefaultTitle?: string;
 }
 
-export function BillFormFields({
-  control,
-  billId,
-  dietSessions,
-  shareImageDefaultTitle,
-}: BillFormFieldsProps) {
+export function BillFormFields({ control, billId }: BillFormFieldsProps) {
   return (
     <>
       <FormField
@@ -91,154 +49,13 @@ export function BillFormFields({
         name="name"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>議案名 *</FormLabel>
+            <FormLabel>調査名 *</FormLabel>
             <FormControl>
               <Input {...field} />
             </FormControl>
             <FormDescription>
-              議案の正式名称を入力してください（最大200文字）
+              管理用の調査名を入力してください（最大200文字）
             </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField
-          control={control}
-          name="status"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>ステータス *</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="ステータスを選択" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {BILL_STATUS_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                現在の審議状況を選択してください
-              </FormDescription>
-              {shouldAutoCloseInterviewOnBillStatus(field.value) && (
-                <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded flex items-start gap-2">
-                  <AlertTriangle className="size-4 mt-0.5 shrink-0" />
-                  <span>
-                    保存すると、この議案に紐づく公開中のインタビューは自動でクローズされます。
-                  </span>
-                </p>
-              )}
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="originating_house"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>提出院 *</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="提出院を選択" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {ORIGINATING_HOUSE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                議案を提出した議院を選択してください
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="proposal_type"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>法案の種類</FormLabel>
-              <Select
-                onValueChange={(value) =>
-                  field.onChange(
-                    PROPOSAL_TYPE_OPTIONS.find((o) => o.value === value)
-                      ?.value ?? null
-                  )
-                }
-                value={field.value ?? PROPOSAL_TYPE_UNSET_VALUE}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value={PROPOSAL_TYPE_UNSET_VALUE}>
-                    未設定
-                  </SelectItem>
-                  {PROPOSAL_TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                内閣が提出した閣法か、議員が提出した議員立法かを選択してください。未設定の場合は公開サイトや速報画像に表示しません
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
-
-      <FormField
-        control={control}
-        name="status_note"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>ステータス備考</FormLabel>
-            <FormControl>
-              <Textarea
-                {...field}
-                value={field.value || ""}
-                className="min-h-[100px]"
-              />
-            </FormControl>
-            <FormDescription>
-              審議状況の詳細や補足情報を入力してください（最大500文字）
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="submitted_date"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>法案提出日 *</FormLabel>
-            <FormControl>
-              <Input type="date" {...field} />
-            </FormControl>
-            <FormDescription>法案の提出日を設定してください</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -249,7 +66,7 @@ export function BillFormFields({
         name="thumbnail_url"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>サムネイル画像</FormLabel>
+            <FormLabel>一覧に出す画像</FormLabel>
             <FormControl>
               <ThumbnailUpload
                 value={field.value}
@@ -258,153 +75,9 @@ export function BillFormFields({
               />
             </FormControl>
             <FormDescription>
-              議案のサムネイル画像を設定してください（任意）
+              調査の一覧に出す画像を設定してください（任意）
             </FormDescription>
             <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="share_thumbnail_url"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>シェア用OGP画像</FormLabel>
-            <FormControl>
-              <ThumbnailUpload
-                value={field.value}
-                onChange={field.onChange}
-                billId={billId}
-                storagePrefix="share"
-              />
-            </FormControl>
-            <FormDescription>
-              Twitter等のSNSでシェアされた際に表示される画像を設定してください（任意）。設定しない場合はサムネイル画像が使用されます。
-            </FormDescription>
-            <FormMessage />
-            {billId && shareImageDefaultTitle !== undefined && (
-              <ShareImageGenerator
-                billId={billId}
-                defaultTitle={shareImageDefaultTitle}
-                onGenerated={field.onChange}
-              />
-            )}
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="shugiin_url"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>衆議院URL</FormLabel>
-            <FormControl>
-              <Input
-                {...field}
-                value={field.value || ""}
-                placeholder="https://www.shugiin.go.jp/..."
-              />
-            </FormControl>
-            <FormDescription>
-              衆議院の議案ページURLを入力してください（「これから掲載される法案」表示時に外部リンクとして使用）
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="slug"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Slug</FormLabel>
-            <FormControl>
-              <Input
-                {...field}
-                value={field.value || ""}
-                placeholder="221-kaku-1-mof-法案名"
-              />
-            </FormControl>
-            <FormDescription>
-              コンテンツ同期用の識別子です（最大200文字）
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="diet_session_id"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>国会会期</FormLabel>
-            <Select
-              onValueChange={field.onChange}
-              value={field.value ?? undefined}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="国会会期を選択" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {dietSessions.map((session) => (
-                  <SelectItem key={session.id} value={session.id}>
-                    {session.name}（{session.start_date}〜{session.end_date}）
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FormDescription>
-              議案が提出された国会会期を選択してください
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="is_featured"
-        render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-            <FormControl>
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </FormControl>
-            <div className="space-y-1 leading-none">
-              <FormLabel>注目の議案</FormLabel>
-              <FormDescription>
-                トップページなどで優先的に表示されます
-              </FormDescription>
-            </div>
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="is_review_completed"
-        render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-            <FormControl>
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </FormControl>
-            <div className="space-y-1 leading-none">
-              <FormLabel>記事レビュー完了</FormLabel>
-              <FormDescription>
-                未完了の場合、記事にレビュー中バナーが表示されます
-              </FormDescription>
-            </div>
           </FormItem>
         )}
       />
@@ -414,11 +87,11 @@ export function BillFormFields({
         name="article_kind"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>記事の種別</FormLabel>
+            <FormLabel>紹介ページの種類</FormLabel>
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="記事の種別を選択" />
+                  <SelectValue placeholder="種類を選ぶ" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -442,12 +115,12 @@ export function BillFormFields({
         name="knowledge_source"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>ナレッジソース</FormLabel>
+            <FormLabel>AIへの参考情報</FormLabel>
             <FormControl>
               <Textarea
                 {...field}
                 value={field.value ?? ""}
-                placeholder="議案の補足情報やチームみらいの仮説などを入力"
+                placeholder="補足情報や、この調査で確かめたいこと（仮説）などを入力"
                 className="min-h-[200px] resize-y"
               />
             </FormControl>
@@ -468,9 +141,9 @@ export function BillFormFields({
               <Switch checked={field.value} onCheckedChange={field.onChange} />
             </FormControl>
             <div className="space-y-1 leading-none">
-              <FormLabel>AIチャットでもナレッジソースを使用する</FormLabel>
+              <FormLabel>AIチャットでもこの参考情報を使う</FormLabel>
               <FormDescription>
-                ONにすると、議案ページのAIチャットのシステムプロンプトに上のナレッジソースが追加されます。AIインタビューでは常に使用されます。
+                ONにすると、紹介ページのAIチャットもこの参考情報を見て答えます。AIインタビューではいつも使います。
               </FormDescription>
             </div>
           </FormItem>

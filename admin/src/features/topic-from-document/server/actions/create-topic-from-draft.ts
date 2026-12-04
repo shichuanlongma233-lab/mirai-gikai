@@ -1,11 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+import { deleteBillById } from "@/features/bills/server/repositories/bill-repository";
 import {
   createBillRecord,
   upsertBillContent,
 } from "@/features/bills-edit/server/repositories/bill-edit-repository";
-import { deleteBillById } from "@/features/bills/server/repositories/bill-repository";
-import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { createInterviewConfigWithQuestions } from "@/features/interview-config/server/services/create-interview-config-with-questions";
 import { prepareQuestionsForInsert } from "@/features/interview-config/shared/utils/prepare-questions-for-insert";
 import {
@@ -26,8 +26,8 @@ export type CreateTopicFromDraftResult =
 const DEFAULT_ESTIMATED_DURATION = 10;
 
 /**
- * 資料から生成した下書きを、議案（非公開の下書き）・記事・インタビュー設定（非公開）として保存する。
- * 途中で失敗したら、作成した議案ごと削除して元に戻す。
+ * 資料から生成した下書きを、トピック（非公開の下書き）・記事・インタビュー設定（非公開）として保存する。
+ * 途中で失敗したら、作成したトピックごと削除して元に戻す。
  */
 export async function createTopicFromDraft(
   input: CreateTopicFromDraftInput
@@ -60,12 +60,15 @@ export async function createTopicFromDraft(
       {
         bill_id: bill.id,
         name: draft.config_name,
-        status: "closed",
+        // トピックは下書きで作るので、インタビューを公開にしても回答者には見えない。
+        // トピックを「公開中」にするだけで回答を受け付けられるようにする。
+        status: "public",
         mode: "loop",
         themes: draft.themes.length > 0 ? draft.themes : null,
         chat_model: null,
         estimated_duration: DEFAULT_ESTIMATED_DURATION,
         prompt_overrides: null,
+        focus_points: draft.focus_points?.trim() || null,
       },
       (configId) =>
         prepareQuestionsForInsert(
@@ -94,7 +97,7 @@ export async function createTopicFromDraft(
     }
     return {
       success: false,
-      error: getErrorMessage(error, "トピックの作成中にエラーが発生しました"),
+      error: getErrorMessage(error, "調査の作成中にエラーが発生しました"),
     };
   }
 }

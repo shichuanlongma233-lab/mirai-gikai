@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildConfigGenerationPrompt } from "./build-config-generation-prompt";
+import {
+  buildConfigGenerationPrompt,
+  buildFocusPointsSection,
+} from "./build-config-generation-prompt";
 
 const baseParams = {
-  billName: "テスト法案",
+  billName: "テストトピック",
   billTitle: "テストタイトル",
   billSummary: "テスト要約",
   billContent: "テスト内容の詳細",
@@ -16,10 +19,10 @@ describe("buildConfigGenerationPrompt", () => {
       expect(result).toContain("市民インタビューの設計を支援する専門家です");
     });
 
-    it("法案情報セクションを含む", () => {
+    it("トピック情報セクションを含む", () => {
       const result = buildConfigGenerationPrompt(baseParams);
-      expect(result).toContain("## 法案情報");
-      expect(result).toContain("法案名: テスト法案");
+      expect(result).toContain("## トピック情報");
+      expect(result).toContain("トピック名: テストトピック");
       expect(result).toContain("タイトル: テストタイトル");
       expect(result).toContain("要約: テスト要約");
       expect(result).toContain("テスト内容の詳細");
@@ -196,5 +199,22 @@ describe("buildConfigGenerationPrompt", () => {
       expect(result).not.toContain("テーマ提案のガイドライン");
       expect(result).not.toContain("質問提案のガイドライン");
     });
+  });
+});
+
+describe("特に聞きたいこと", () => {
+  it("書いてあればプロンプトに入る", () => {
+    const prompt = buildConfigGenerationPrompt({
+      ...baseParams,
+      stage: "question_proposal",
+      focusPoints: "価格が高いと感じるか",
+    });
+    expect(prompt).toContain("## 管理者が特に聞きたいこと");
+    expect(prompt).toContain("価格が高いと感じるか");
+  });
+
+  it("空なら何も足さない", () => {
+    expect(buildFocusPointsSection("  ")).toBe("");
+    expect(buildFocusPointsSection(undefined)).toBe("");
   });
 });

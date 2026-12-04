@@ -2,12 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
 
-import type { DietSession } from "@/features/diet-sessions/shared/types";
 import { updateBill } from "../../server/actions/update-bill";
 import {
   type Bill,
@@ -19,21 +19,10 @@ import { BillFormFields } from "./bill-form-fields";
 
 interface BillEditFormProps {
   bill: Bill;
-  dietSessions: DietSession[];
-  shareImageDefaultTitle: string;
 }
 
-export function BillEditForm({
-  bill,
-  dietSessions,
-  shareImageDefaultTitle,
-}: BillEditFormProps) {
+export function BillEditForm({ bill }: BillEditFormProps) {
   const { isSubmitting, error, handleSubmit, handleCancel } = useBillForm();
-
-  // If bill has no diet_session_id, default to the latest session (first in the list)
-  const defaultDietSessionId =
-    bill.diet_session_id ??
-    (dietSessions.length > 0 ? dietSessions[0].id : null);
 
   const form = useForm<BillUpdateInput>({
     resolver: zodResolver(billUpdateSchema),
@@ -55,7 +44,7 @@ export function BillEditForm({
       is_featured: bill.is_featured,
       is_review_completed: bill.is_review_completed,
       article_kind: bill.article_kind,
-      diet_session_id: defaultDietSessionId,
+      diet_session_id: bill.diet_session_id,
       knowledge_source: bill.knowledge_source ?? "",
       use_knowledge_source_in_chat: bill.use_knowledge_source_in_chat,
     },
@@ -71,17 +60,15 @@ export function BillEditForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>議案基本情報編集</CardTitle>
+        <CardTitle>調査の基本情報</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <BillFormFields
-              control={form.control}
-              billId={bill.id}
-              dietSessions={dietSessions}
-              shareImageDefaultTitle={shareImageDefaultTitle}
-            />
+          <form
+            onSubmit={form.handleSubmit(onSubmit, notifyInvalidFields)}
+            className="space-y-6"
+          >
+            <BillFormFields control={form.control} billId={bill.id} />
 
             {error && (
               <div className="rounded-md bg-red-50 p-4 text-sm text-red-800">
@@ -107,4 +94,17 @@ export function BillEditForm({
       </CardContent>
     </Card>
   );
+}
+
+/**
+ * 入力エラーがあると保存されないが、非表示の項目のエラーは画面に出ないため、
+ * どの項目が原因かをトーストで知らせる。
+ */
+function notifyInvalidFields(
+  errors: Record<string, { message?: string } | undefined>
+) {
+  const messages = Object.entries(errors).map(
+    ([field, error]) => error?.message || field
+  );
+  toast.error(`保存できませんでした: ${messages.join(" / ")}`);
 }

@@ -520,10 +520,14 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           estimated_duration: number | null
+          focus_points: string | null
           id: string
           mode: Database["public"]["Enums"]["interview_mode_enum"]
           name: string
+          pillars: Json | null
+          pillars_version: number
           prompt_overrides: Json | null
+          question_engine: string
           published_at: string | null
           status: Database["public"]["Enums"]["interview_config_status_enum"]
           themes: string[] | null
@@ -535,10 +539,14 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           estimated_duration?: number | null
+          focus_points?: string | null
           id?: string
           mode?: Database["public"]["Enums"]["interview_mode_enum"]
           name: string
+          pillars?: Json | null
+          pillars_version?: number
           prompt_overrides?: Json | null
+          question_engine?: string
           published_at?: string | null
           status?: Database["public"]["Enums"]["interview_config_status_enum"]
           themes?: string[] | null
@@ -550,10 +558,14 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           estimated_duration?: number | null
+          focus_points?: string | null
           id?: string
           mode?: Database["public"]["Enums"]["interview_mode_enum"]
           name?: string
+          pillars?: Json | null
+          pillars_version?: number
           prompt_overrides?: Json | null
+          question_engine?: string
           published_at?: string | null
           status?: Database["public"]["Enums"]["interview_config_status_enum"]
           themes?: string[] | null
@@ -825,6 +837,7 @@ export type Database = {
       }
       interview_sessions: {
         Row: {
+          answer_memo: Json | null
           archived_at: string | null
           completed_at: string | null
           created_at: string
@@ -832,11 +845,14 @@ export type Database = {
           interview_config_id: string
           langfuse_session_id: string | null
           rating: number | null
+          respondent_age_range: string | null
+          respondent_country: string | null
           started_at: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          answer_memo?: Json | null
           archived_at?: string | null
           completed_at?: string | null
           created_at?: string
@@ -844,11 +860,14 @@ export type Database = {
           interview_config_id: string
           langfuse_session_id?: string | null
           rating?: number | null
+          respondent_age_range?: string | null
+          respondent_country?: string | null
           started_at?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          answer_memo?: Json | null
           archived_at?: string | null
           completed_at?: string | null
           created_at?: string
@@ -856,6 +875,8 @@ export type Database = {
           interview_config_id?: string
           langfuse_session_id?: string | null
           rating?: number | null
+          respondent_age_range?: string | null
+          respondent_country?: string | null
           started_at?: string
           updated_at?: string
           user_id?: string

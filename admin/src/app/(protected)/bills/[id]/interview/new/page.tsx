@@ -2,9 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
-import { getBillById } from "@/features/bills-edit/server/loaders/get-bill-by-id";
 import { getCurrentAdmin } from "@/features/auth/server/lib/auth-server";
+import { getBillById } from "@/features/bills-edit/server/loaders/get-bill-by-id";
 import { InterviewConfigEditClient } from "@/features/interview-config/client/components/interview-config-edit-client";
 import { generateDefaultConfigName } from "@/features/interview-config/shared/utils/default-config-name";
 import { routes } from "@/lib/routes";
@@ -47,7 +46,7 @@ export default async function InterviewNewPage({
           インタビュー設定作成
         </h1>
         <p className="text-gray-600 mt-1">
-          議案「{bill.name}」の新しいインタビュー設定を作成します
+          調査「{bill.name}」の新しいインタビュー設定を作成します
         </p>
       </div>
 
@@ -55,7 +54,6 @@ export default async function InterviewNewPage({
         billId={bill.id}
         config={null}
         questions={[]}
-        completedReports={[]}
         initialName={initialName}
       />
     </div>

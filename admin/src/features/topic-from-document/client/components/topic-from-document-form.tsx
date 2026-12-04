@@ -22,13 +22,20 @@ import {
   textToArray,
 } from "@/features/interview-config/shared/utils/array-text-conversion";
 import { routes } from "@/lib/routes";
-import type { TopicDraftGenerationResponse } from "../../server/services/handle-topic-draft-generation";
 import { createTopicFromDraft } from "../../server/actions/create-topic-from-draft";
-import type { TopicDraft } from "../../shared/schemas";
+import type { BriefQuestionsResponse } from "../../server/services/handle-brief-questions";
+import type { TopicDraftGenerationResponse } from "../../server/services/handle-topic-draft-generation";
+import type { BriefQuestion, TopicDraft } from "../../shared/schemas";
+import {
+  type BriefAnswer,
+  focusPointsFromBrief,
+  formatBriefAnswers,
+} from "../../shared/utils/brief-answers";
 import {
   DOCUMENT_ACCEPT,
   MAX_DOCUMENT_FILE_SIZE,
 } from "../../shared/utils/document-file";
+import { BriefInterview } from "./brief-interview";
 
 const MAX_FILES = 5;
 
@@ -75,24 +82,78 @@ export function TopicFromDocumentForm() {
   const [files, setFiles] = useState<File[]>([]);
   const [pastedText, setPastedText] = useState("");
   const [instructions, setInstructions] = useState("");
+  const [focusPoints, setFocusPoints] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isReading, setIsReading] = useState(false);
+  const [briefQuestions, setBriefQuestions] = useState<BriefQuestion[] | null>(
+    null
+  );
   const [isSaving, startSaving] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditableDraft | null>(null);
   const [knowledgeSource, setKnowledgeSource] = useState("");
   const [truncated, setTruncated] = useState(false);
 
+  const isBusy = isGenerating || isReading;
   const canGenerate =
-    !isGenerating && (files.length > 0 || pastedText.trim().length > 0);
+    !isBusy && (files.length > 0 || pastedText.trim().length > 0);
 
-  const handleGenerate = async () => {
+  const documentFormData = () => {
+    const formData = new FormData();
+    for (const file of files) formData.append("files", file);
+    formData.append("text", pastedText);
+    return formData;
+  };
+
+  /** AIに資料を読んでもらい、管理者への質問を作ってもらう */
+  const handleReadDocument = async () => {
+    setError(null);
+    setIsReading(true);
+    try {
+      const res = await fetch("/api/topic-from-document/brief", {
+        method: "POST",
+        body: documentFormData(),
+      });
+      const result = (await res
+        .json()
+        .catch(() => null)) as BriefQuestionsResponse | null;
+      if (!result) {
+        setError(`資料を読めませんでした（${res.status}）`);
+        return;
+      }
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      setDraft(null);
+      setBriefQuestions(result.questions);
+    } catch {
+      setError("通信エラーが発生しました。もう一度お試しください。");
+    } finally {
+      setIsReading(false);
+    }
+  };
+
+  /** 管理者の答えから「特に聞きたいこと」を埋め、下書きを作る */
+  const handleBriefFinish = (answers: BriefAnswer[]) => {
+    if (!briefQuestions) return;
+    const brief = formatBriefAnswers(briefQuestions, answers);
+    const focusFromBrief = focusPointsFromBrief(briefQuestions, answers);
+    const focus = focusPoints.trim() ? focusPoints : focusFromBrief;
+    if (!focusPoints.trim() && focusFromBrief) setFocusPoints(focusFromBrief);
+    void handleGenerate({ brief, focus });
+  };
+
+  const handleGenerate = async (
+    opts: { brief?: string; focus?: string } = {}
+  ) => {
     setError(null);
     setIsGenerating(true);
     try {
-      const formData = new FormData();
-      for (const file of files) formData.append("files", file);
-      formData.append("text", pastedText);
+      const formData = documentFormData();
       formData.append("instructions", instructions);
+      formData.append("focus_points", opts.focus ?? focusPoints);
+      formData.append("brief", opts.brief ?? "");
 
       const res = await fetch("/api/topic-from-document/generate", {
         method: "POST",
@@ -151,12 +212,13 @@ export function TopicFromDocumentForm() {
           quick_replies: textToArray(q.quickRepliesText),
         })),
         knowledge_source: knowledgeSource,
+        focus_points: focusPoints,
       });
       if (!result.success) {
         setError(result.error);
         return;
       }
-      toast.success("トピックとインタビュー設定を作成しました");
+      toast.success("調査とインタビュー設定を作成しました");
       router.push(
         routes.billInterviewEdit(result.data.billId, result.data.configId)
       );
@@ -167,60 +229,119 @@ export function TopicFromDocumentForm() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>1. 資料を読み込む</CardTitle>
+          <CardTitle className="text-xl">1. 資料を入れる</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-gray-600">
-            PDF・テキスト・Markdown の資料を読み込むと、AI
-            がトピックの記事とインタビューの質問を下書きします。下書きは保存前に編集できます。
+        <CardContent className="space-y-5">
+          <p className="text-base text-gray-700">
+            紹介したいもの（商品・文化など）の資料を入れて、下の大きなボタンを押してください。AIが資料を読んで、どんな調査にしたいかをいくつか質問します。答えると、AIが海外の人へのインタビューの質問を作ります。
           </p>
           <Dropzone
             onFilesAccepted={setFiles}
             maxFiles={MAX_FILES}
             maxSize={MAX_DOCUMENT_FILE_SIZE}
             accept={DOCUMENT_ACCEPT}
-            disabled={isGenerating}
+            disabled={isBusy}
           />
-          <div className="space-y-2">
-            <Label htmlFor="pasted-text">テキストを貼り付け（任意）</Label>
+          <details className="text-base">
+            <summary className="cursor-pointer text-gray-700">
+              ファイルがないときは、ここを押して文章を貼り付けられます
+            </summary>
             <Textarea
               id="pasted-text"
+              aria-label="資料の文章"
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Webページの本文やメモなど、ファイル以外の資料を貼り付けられます"
+              placeholder="Webページの本文やメモなど"
               rows={6}
-              disabled={isGenerating}
+              disabled={isBusy}
+              className="mt-2"
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="instructions">AIへの追加の指示（任意）</Label>
-            <Textarea
-              id="instructions"
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              placeholder="例: 子育て世帯の声を重点的に聞きたい／質問は6問にしてほしい"
-              rows={3}
-              disabled={isGenerating}
-            />
-          </div>
+          </details>
           <Button
             type="button"
-            onClick={handleGenerate}
+            size="lg"
+            onClick={handleReadDocument}
             disabled={!canGenerate}
+            className="h-16 w-full text-xl"
           >
-            {isGenerating ? (
-              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+            {isReading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
             ) : (
-              <Sparkles className="h-4 w-4 mr-1" />
+              <Sparkles className="h-6 w-6" />
             )}
-            {isGenerating
-              ? "生成中...（1〜2分かかります）"
-              : draft
-                ? "もう一度生成する"
-                : "AIで下書きを生成"}
+            {isReading
+              ? "AIが資料を読んでいます...（30秒ほど）"
+              : "AIに資料を読んでもらう"}
           </Button>
+
+          <details className="text-sm">
+            <summary className="cursor-pointer text-gray-600">
+              くわしい設定（質問に答えずに作る・AIへの指示を書く）
+            </summary>
+            <div className="mt-3 space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="focus-points">特に聞きたいこと（任意）</Label>
+                <Textarea
+                  id="focus-points"
+                  value={focusPoints}
+                  onChange={(e) => setFocusPoints(e.target.value)}
+                  placeholder={
+                    "例: 価格が高いと感じるか、いくらなら買うか\n贈り物にしたいと思うか\n使い方がわかりにくい点はないか"
+                  }
+                  rows={3}
+                  disabled={isBusy}
+                />
+                <p className="text-sm text-gray-500">
+                  AIの質問に答えると、ここは自動で埋まります。インタビュー中もAIがここを重点的に聞きます。回答者には見えません。
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="instructions">AIへの追加の指示（任意）</Label>
+                <Textarea
+                  id="instructions"
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  placeholder="例: 20〜30代の欧米の人向けに作ってほしい／質問は6問にしてほしい"
+                  rows={3}
+                  disabled={isBusy}
+                />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleGenerate()}
+                disabled={!canGenerate}
+              >
+                {isGenerating && !briefQuestions ? (
+                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4 mr-1" />
+                )}
+                AIの質問に答えずに下書きを作る
+              </Button>
+            </div>
+          </details>
         </CardContent>
       </Card>
+
+      {briefQuestions && (
+        <div className="space-y-3">
+          <h2 className="text-xl font-semibold">2. AIからの質問に答える</h2>
+          <BriefInterview
+            key={briefQuestions.map((q) => q.question).join("|")}
+            questions={briefQuestions}
+            disabled={isBusy}
+            onFinish={handleBriefFinish}
+          />
+        </div>
+      )}
+
+      {isGenerating && (
+        <div className="flex items-center gap-3 rounded-md bg-blue-50 p-5 text-lg text-blue-900">
+          <Loader2 className="h-6 w-6 animate-spin" />
+          AIがインタビューの質問を作っています...（1〜2分かかります）
+        </div>
+      )}
 
       {error && (
         <div className="whitespace-pre-wrap rounded-md bg-red-50 p-4 text-sm text-red-800">
@@ -238,11 +359,11 @@ export function TopicFromDocumentForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>2. トピック（記事）を確認する</CardTitle>
+              <CardTitle>3. 調査の紹介ページを確認する</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">トピック名</Label>
+                <Label htmlFor="name">調査名</Label>
                 <Input
                   id="name"
                   value={draft.name}
@@ -250,7 +371,7 @@ export function TopicFromDocumentForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="title">記事タイトル</Label>
+                <Label htmlFor="title">紹介ページのタイトル</Label>
                 <Input
                   id="title"
                   value={draft.title}
@@ -267,7 +388,9 @@ export function TopicFromDocumentForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="content">本文（Markdown）</Label>
+                <Label htmlFor="content">
+                  本文（行頭に # で見出し、- で箇条書き）
+                </Label>
                 <Textarea
                   id="content"
                   value={draft.content}
@@ -278,7 +401,7 @@ export function TopicFromDocumentForm() {
               </div>
               <details className="text-sm">
                 <summary className="cursor-pointer text-gray-600">
-                  ナレッジソース（読み込んだ資料の本文。インタビューAIが参照します）
+                  AIへの参考情報（読み込んだ資料の本文。インタビューAIが参照します）
                 </summary>
                 <Textarea
                   value={knowledgeSource}
@@ -292,7 +415,7 @@ export function TopicFromDocumentForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>3. インタビューを確認する</CardTitle>
+              <CardTitle>4. インタビューの質問を確認する</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -383,7 +506,9 @@ export function TopicFromDocumentForm() {
                       }
                       rows={2}
                     />
-                    <Label htmlFor={`guide-${q.key}`}>フォローアップ指針</Label>
+                    <Label htmlFor={`guide-${q.key}`}>
+                      深掘りの質問（答えのあとに聞く1文。選択式で空欄なら深掘りしない）
+                    </Label>
                     <Textarea
                       id={`guide-${q.key}`}
                       value={q.follow_up_guide}
@@ -395,7 +520,7 @@ export function TopicFromDocumentForm() {
                       rows={3}
                     />
                     <Label htmlFor={`replies-${q.key}`}>
-                      クイックリプライ（1行に1つ。空欄なら自由回答）
+                      選択肢ボタン（1行に1つ。空欄なら自由回答）
                     </Label>
                     <Textarea
                       id={`replies-${q.key}`}
@@ -435,12 +560,10 @@ export function TopicFromDocumentForm() {
 
           <div className="flex items-center gap-4">
             <Button type="button" onClick={handleSave} disabled={isSaving}>
-              {isSaving
-                ? "作成中..."
-                : "この内容でトピックとインタビューを作成"}
+              {isSaving ? "作成中..." : "この内容で調査とインタビューを作成"}
             </Button>
             <p className="text-sm text-gray-600">
-              トピックは下書き、インタビューは非公開で作成されます。作成後にインタビュー設定画面へ移動します。
+              調査は下書きで作成されます。調査一覧で公開の状態を「公開中」にすると、回答者がインタビューに答えられるようになります。作成後にインタビュー設定画面へ移動します。
             </p>
           </div>
         </>

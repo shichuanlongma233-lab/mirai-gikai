@@ -19,6 +19,10 @@ const config: InterviewConfig = {
   chat_model: "openai/gpt-5-mini",
   estimated_duration: 15,
   prompt_overrides: { loop: { cautions: "丁寧に聞く" } },
+  focus_points: "価格の印象",
+  pillars: null,
+  pillars_version: 0,
+  question_engine: "classic",
   created_at: "2025-01-01T00:00:00Z",
   updated_at: "2025-01-01T00:00:00Z",
   deleted_at: null,
@@ -76,6 +80,7 @@ describe("toInterviewConfigFile", () => {
       chat_model: "openai/gpt-5-mini",
       estimated_duration: 15,
       prompt_overrides: { loop: { cautions: "丁寧に聞く" } },
+      focus_points: "価格の印象",
       questions: [
         {
           question: "質問1",
@@ -231,7 +236,7 @@ describe("parseInterviewConfigFile", () => {
     );
     expect(result).toEqual({
       success: false,
-      error: "「chat_model」: 無効なAIモデルが指定されています",
+      error: "「chat_model」: 選べないAIが指定されています",
     });
   });
 });

@@ -73,7 +73,7 @@ export function ThumbnailUpload({
         <div className="relative w-full max-w-sm h-48">
           <Image
             src={value}
-            alt="サムネイル"
+            alt="一覧に出す画像"
             fill
             className="object-cover rounded-lg border"
             sizes="(max-width: 384px) 100vw, 384px"

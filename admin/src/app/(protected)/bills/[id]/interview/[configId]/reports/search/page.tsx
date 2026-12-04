@@ -56,9 +56,9 @@ export default async function ReportsSearchPage({
       </div>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">発言検索</h1>
+        <h1 className="text-2xl font-bold text-gray-900">言葉で探す</h1>
         <p className="text-gray-600 mt-1">
-          議案「{bill.name}」のインタビューでのユーザー発言を検索
+          調査「{bill.name}」のインタビューで、回答者が言った言葉を探します
         </p>
       </div>
 

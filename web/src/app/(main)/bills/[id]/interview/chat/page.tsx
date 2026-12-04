@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,9 @@ import { getInterviewQuestions } from "@/features/interview-config/server/loader
 import { InterviewChatClient } from "@/features/interview-session/client/components/interview-chat-client";
 import { InterviewSessionErrorView } from "@/features/interview-session/client/components/interview-session-error-view";
 import { initializeInterviewChat } from "@/features/interview-session/server/loaders/initialize-interview-chat";
+import { getRequestLocale, hasPassedLanguageGate } from "@/lib/i18n/server";
+import { getChosenQuestionCount } from "@/lib/question-count";
+import { routes } from "@/lib/routes";
 
 interface InterviewChatPageProps {
   params: Promise<{
@@ -19,6 +22,12 @@ export default async function InterviewChatPage({
   params,
 }: InterviewChatPageProps) {
   const { id: billId } = await params;
+
+  // 言語を選ぶ前に開かれたら、紹介ページで先に言語を選んでもらう
+  // （前の言語で最初の質問を作ってしまわないように）
+  if (!(await hasPassedLanguageGate())) {
+    redirect(routes.interviewLP(billId));
+  }
 
   // 法案とインタビュー設定を取得
   const [bill, interviewConfig] = await Promise.all([
@@ -40,7 +49,11 @@ export default async function InterviewChatPage({
   try {
     const { session, messages } = await initializeInterviewChat(
       billId,
-      interviewConfig.id
+      interviewConfig.id,
+      {
+        locale: await getRequestLocale(),
+        questionLimit: await getChosenQuestionCount(),
+      }
     );
 
     return (

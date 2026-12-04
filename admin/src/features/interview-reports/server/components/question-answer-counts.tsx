@@ -14,7 +14,7 @@ export function QuestionAnswerCounts({ counts }: QuestionAnswerCountsProps) {
   return (
     <Card className="py-4">
       <CardContent className="space-y-3">
-        <p className="text-sm font-semibold">質問別回答者数</p>
+        <p className="text-sm font-semibold">質問ごとの回答人数</p>
         <div className="space-y-1.5">
           {rows.map((count) => (
             <div

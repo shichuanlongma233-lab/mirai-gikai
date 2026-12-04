@@ -9,10 +9,10 @@ import {
 
 /**
  * インタビュー設定のファイル書き出し・読み込み。
- * 保存済みの設定を JSON に書き出し、そのファイルから別の法案・別の環境に設定を作る
+ * 保存済みの設定を JSON に書き出し、そのファイルから別のトピック・別の環境に設定を作る
  * （ステージングで作った設定を本番へ移す、といった使い方を想定）。
  *
- * ファイルに入れるのはインタビューの中身（設定と質問）だけ。公開状態や法案のように
+ * ファイルに入れるのはインタビューの中身（設定と質問）だけ。公開状態やトピックのように
  * その環境・その回の運用に結びつくものは入れず、読み込んだ側で決め直す。
  */
 
@@ -54,6 +54,7 @@ export function toInterviewConfigFile(
       chat_model: config.chat_model,
       estimated_duration: config.estimated_duration,
       prompt_overrides: parsePromptOverridesByMode(config.prompt_overrides),
+      focus_points: config.focus_points ?? null,
       // 質問の id・並び順は持ち出さない（配列の順を並び順とし、保存時に採番し直す）
       questions: [...questions]
         .sort((a, b) => a.question_order - b.question_order)

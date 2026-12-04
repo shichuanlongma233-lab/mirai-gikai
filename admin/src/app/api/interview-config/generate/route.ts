@@ -17,6 +17,7 @@ export async function POST(req: Request) {
     existingThemes,
     existingQuestions,
     confirmedQuestions,
+    focusPoints,
   }: {
     messages: Array<{ role: string; content: string }>;
     billId: string;
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
       follow_up_guide?: string | null;
       quick_replies?: string[] | null;
     }>;
+    focusPoints?: string;
   } = body;
 
   if (!billId) {
@@ -52,6 +54,10 @@ export async function POST(req: Request) {
       existingThemes,
       existingQuestions,
       confirmedQuestions,
+      focusPoints:
+        typeof focusPoints === "string"
+          ? focusPoints.slice(0, 1000)
+          : undefined,
     });
   } catch (error) {
     console.error("Config generation error:", error);

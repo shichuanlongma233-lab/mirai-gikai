@@ -13,23 +13,13 @@ export const routes = {
   billNew: () => "/bills/new" as const,
   billNewFromDocument: () => "/bills/new-from-document" as const,
   admins: () => "/admins" as const,
-  tags: () => "/tags" as const,
-  dietSessions: () => "/diet-sessions" as const,
-  experts: () => "/experts" as const,
   interviews: () => "/interviews" as const,
-  interviewOpinionBackfill: () => "/interview-opinion-backfill" as const,
-  userTopicAnalysisAll: () => "/user-topic-analysis" as const,
+  insights: () => "/insights" as const,
 
-  // ── 議案配下 ──────────────────────────────────────
+  // ── トピック配下 ──────────────────────────────────────
   billEdit: (billId: string) => `/bills/${billId}/edit` as const,
   billContentsEdit: (billId: string) =>
     `/bills/${billId}/contents/edit` as const,
-  billUserTopicAnalysis: (billId: string) =>
-    `/bills/${billId}/user-topic-analysis` as const,
-  billAnalysisViewer: (billId: string) =>
-    `/bills/${billId}/analysis-viewer` as const,
-  billArticleReports: (billId: string) =>
-    `/bills/${billId}/article-reports` as const,
 
   // インタビュー
   billInterview: (billId: string) => `/bills/${billId}/interview` as const,
@@ -46,13 +36,7 @@ export const routes = {
   billReportDetail: (billId: string, configId: string, sessionId: string) =>
     `/bills/${billId}/interview/${configId}/reports/${sessionId}` as const,
 
-  // トピック解析（インタビュー設定配下）
-  billTopicAnalysis: (billId: string, configId: string) =>
-    `/bills/${billId}/interview/${configId}/topic-analysis` as const,
-  billTopicAnalysisDetail: (
-    billId: string,
-    configId: string,
-    versionId: string
-  ) =>
-    `/bills/${billId}/interview/${configId}/topic-analysis/${versionId}` as const,
+  // 市場調査の集計（インタビュー設定配下）
+  billInsights: (billId: string, configId: string) =>
+    `/bills/${billId}/interview/${configId}/insights` as const,
 } as const;

@@ -6,9 +6,9 @@ import {
   Download,
   FileUp,
   FolderInput,
+  LayoutDashboard,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import type { Route } from "next";
@@ -102,6 +102,8 @@ export function InterviewConfigList({
       const result = await duplicateInterviewConfig(configId);
       if (result.success) {
         toast.success("インタビュー設定を複製しました");
+        // 戻ったときの一覧に複製が出るよう、キャッシュを更新してから移動する
+        router.refresh();
         router.push(routes.billInterviewEdit(billId, result.data.id) as Route);
       } else {
         toast.error(result.error || "複製に失敗しました");
@@ -233,9 +235,9 @@ export function InterviewConfigList({
               <TableHeader>
                 <TableRow>
                   <TableHead>設定名</TableHead>
-                  <TableHead>モード</TableHead>
-                  <TableHead>ステータス</TableHead>
-                  <TableHead>セッション数</TableHead>
+                  <TableHead>進め方</TableHead>
+                  <TableHead>状態</TableHead>
+                  <TableHead>回答の数</TableHead>
                   <TableHead>作成日</TableHead>
                   <TableHead>リンク</TableHead>
                   <TableHead className="w-[50px]" />
@@ -278,21 +280,19 @@ export function InterviewConfigList({
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <Link
+                          href={routes.billInsights(billId, config.id) as Route}
+                        >
+                          <Button variant="ghost" size="sm" className="gap-1">
+                            <LayoutDashboard className="h-4 w-4" />
+                            集計
+                          </Button>
+                        </Link>
+                        <Link
                           href={routes.billReports(billId, config.id) as Route}
                         >
                           <Button variant="ghost" size="sm" className="gap-1">
                             <BarChart3 className="h-4 w-4" />
                             レポート
-                          </Button>
-                        </Link>
-                        <Link
-                          href={
-                            routes.billTopicAnalysis(billId, config.id) as Route
-                          }
-                        >
-                          <Button variant="ghost" size="sm" className="gap-1">
-                            <Sparkles className="h-4 w-4" />
-                            トピック解析
                           </Button>
                         </Link>
                       </div>
@@ -340,27 +340,27 @@ export function InterviewConfigList({
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label="他法案へ複製"
+                              aria-label="別の調査へコピー"
                               onClick={() => setCopyToBillTarget(config)}
                             >
                               <FolderInput className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
-                          <TooltipContent>他法案へ複製</TooltipContent>
+                          <TooltipContent>別の調査へコピー</TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label="ファイルに書き出す"
+                              aria-label="ファイルに保存"
                               onClick={() => handleExport(config.id)}
                               disabled={isExporting === config.id}
                             >
                               <Download className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
-                          <TooltipContent>ファイルに書き出す</TooltipContent>
+                          <TooltipContent>ファイルに保存</TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -397,19 +397,19 @@ export function InterviewConfigList({
                 <p>「{deleteTarget?.name}」を削除しますか？</p>
                 {deleteTargetSessionCount === null ? (
                   <p className="font-medium text-yellow-600">
-                    セッション数を取得できませんでした。紐づくセッションが存在する可能性があります。
+                    回答の数を確かめられませんでした。この設定への回答があるかもしれません。
                   </p>
                 ) : (
                   deleteTargetSessionCount > 0 && (
                     <p className="font-medium text-red-600">
                       この設定には{deleteTargetSessionCount}
-                      件のセッションが紐づいています。
+                      件の回答があります。
                     </p>
                   )
                 )}
                 <p>
                   この設定は一覧から削除され、公開中のレポートも非公開になります。
-                  紐づく質問・セッション・レポートのデータ自体は保持されますが、
+                  質問・回答・まとめのデータは消えずに残りますが、
                   この操作は画面からは元に戻せません。
                 </p>
               </div>

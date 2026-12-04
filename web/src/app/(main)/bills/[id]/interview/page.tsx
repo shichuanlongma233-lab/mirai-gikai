@@ -1,11 +1,19 @@
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBillById } from "@/features/bills/server/loaders/get-bill-by-id";
 import { InterviewLPPage } from "@/features/interview-config/client/components/interview-lp-page";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
+import { translateTopicIntro } from "@/features/interview-config/server/services/translate-topic-intro";
 import { getUserReportsByInterviewConfig } from "@/features/interview-report/server/loaders/get-user-reports-by-interview-config";
 import { getLatestInterviewSession } from "@/features/interview-session/server/loaders/get-latest-interview-session";
 import { env } from "@/lib/env";
+import { ProfileChooser } from "@/lib/i18n/profile-chooser";
+import {
+  getRequestLocale,
+  getRespondentProfile,
+  hasChosenLocale,
+} from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,20 +35,39 @@ export async function generateMetadata({
     };
   }
 
-  const billName = bill.bill_content?.title ?? bill.name;
-  const description = `法案についてのAIインタビュー - ${billName}`;
+  // タブ名も回答者の言語にする（本文と同じ入力なので翻訳はキャッシュを共有する）
+  const [locale, chosen, interviewConfig] = await Promise.all([
+    getRequestLocale(),
+    hasChosenLocale(),
+    getInterviewConfig(id),
+  ]);
+  let billName = bill.bill_content?.title ?? bill.name;
+  if (chosen && interviewConfig) {
+    const { intro } = await translateTopicIntro(
+      {
+        title: billName,
+        summary: bill.bill_content?.summary ?? "",
+        content: bill.bill_content?.content ?? "",
+        themes: interviewConfig.themes ?? [],
+      },
+      locale
+    );
+    billName = intro.title;
+  }
+  const label = getDictionary(locale).common.aiInterview;
+  const description = `${label} - ${billName}`;
   const defaultOgpUrl = new URL("/ogp.jpg", env.webUrl).toString();
   const shareImageUrl =
     bill.share_thumbnail_url || bill.thumbnail_url || defaultOgpUrl;
 
   return {
-    title: `AIインタビュー - ${billName}`,
+    title: description,
     description: description,
     alternates: {
       canonical: `/bills/${bill.id}/interview`,
     },
     openGraph: {
-      title: `AIインタビュー - ${billName}`,
+      title: description,
       description: description,
       type: "website",
       images: [
@@ -52,7 +79,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `AIインタビュー - ${billName}`,
+      title: description,
       description: description,
       images: [shareImageUrl],
     },
@@ -80,12 +107,47 @@ export default async function InterviewPage({ params }: InterviewPageProps) {
     getUserReportsByInterviewConfig(interviewConfig.id),
   ]);
 
+  const [locale, chosen, profile] = await Promise.all([
+    getRequestLocale(),
+    hasChosenLocale(),
+    getRespondentProfile(),
+  ]);
+
+  // まだ一度も言語を選んでいなければ翻訳しない（言語選択は layout で出す）
+  if (!chosen) {
+    return (
+      <InterviewLPPage
+        locale={locale}
+        bill={bill}
+        interviewConfig={interviewConfig}
+        sessionInfo={latestSession}
+        userReports={userReports}
+      />
+    );
+  }
+
+  const { intro } = await translateTopicIntro(
+    {
+      title: bill.bill_content?.title ?? bill.name,
+      summary: bill.bill_content?.summary ?? "",
+      content: bill.bill_content?.content ?? "",
+      themes: interviewConfig.themes ?? [],
+    },
+    locale
+  );
+
   return (
-    <InterviewLPPage
-      bill={bill}
-      interviewConfig={interviewConfig}
-      sessionInfo={latestSession}
-      userReports={userReports}
-    />
+    <>
+      {/* 言語を選んだ直後に、出身の国・地域と年代を聞く（集計用） */}
+      {!profile && <ProfileChooser locale={locale} />}
+      <InterviewLPPage
+        locale={locale}
+        intro={intro}
+        bill={bill}
+        interviewConfig={interviewConfig}
+        sessionInfo={latestSession}
+        userReports={userReports}
+      />
+    </>
   );
 }

@@ -10,7 +10,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
  */
 
 /** Claude 以外のモデルが指定されたときに使う既定のモデル（CLAUDE_MODEL で変更可） */
-export const DEFAULT_CLAUDE_MODEL = "claude-opus-5-5";
+export const DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5";
 
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 

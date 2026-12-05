@@ -1,6 +1,10 @@
+import { configureClaudeDefaultProvider } from "./claude-provider";
 import { configureGeminiDefaultProvider } from "./gemini-provider";
 
-// GOOGLE_GENERATIVE_AI_API_KEY が設定されていれば、モデル指定に関わらず Gemini で動かす
+// ANTHROPIC_API_KEY が設定されていれば、モデル指定に関わらず Claude で動かす。
+// 無ければ GOOGLE_GENERATIVE_AI_API_KEY で Gemini を使う。
+// 両方あるときに Gemini に戻したい場合は AI_PROVIDER=gemini にする。
+configureClaudeDefaultProvider();
 configureGeminiDefaultProvider();
 
 /**

@@ -28,6 +28,10 @@
       "types": "./src/bill-videos/kinds.ts",
       "default": "./src/bill-videos/kinds.ts"
     },
+    "./ai/claude-provider": {
+      "types": "./src/ai/claude-provider.ts",
+      "default": "./src/ai/claude-provider.ts"
+    },
     "./ai/models": {
       "types": "./src/ai/models.ts",
       "default": "./src/ai/models.ts"
@@ -158,6 +162,7 @@
     }
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.146",
     "@ai-sdk/google": "^3.0.145",
     "@mirai-gikai/supabase": "workspace:*",
     "server-only": "^0.0.1"

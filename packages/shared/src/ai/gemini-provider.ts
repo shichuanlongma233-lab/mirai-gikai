@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { shouldUseClaude } from "./claude-provider";
 
 /**
  * Gemini の API キーだけで動かすための設定。
@@ -17,6 +18,7 @@ type ProviderEnv = {
   GEMINI_MODEL?: string;
   GEMINI_THINKING_LEVEL?: string;
   AI_PROVIDER?: string;
+  ANTHROPIC_API_KEY?: string;
 };
 
 type ThinkingLevel = "minimal" | "low" | "medium" | "high";
@@ -65,9 +67,13 @@ export function toGeminiModelId(modelId: string, fallbackModel: string): string 
   return fallbackModel;
 }
 
-/** Gemini に差し替えるかどうか */
+/** Gemini に差し替えるかどうか（Claude を使うときは使わない） */
 export function shouldUseGemini(env: ProviderEnv): boolean {
-  return Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) && env.AI_PROVIDER !== "gateway";
+  return (
+    Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) &&
+    env.AI_PROVIDER !== "gateway" &&
+    !shouldUseClaude(env)
+  );
 }
 
 let configured = false;

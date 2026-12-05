@@ -13,6 +13,7 @@ import {
 import {
   buildExternalDraftPrompt,
   EXTERNAL_PROMPT_TEMPLATES,
+  EXTERNAL_PROMPT_THEMES,
 } from "../../shared/utils/external-draft-prompts";
 
 /**
@@ -92,58 +93,80 @@ export function ExternalDraftImportCard({
             ① お願い文を選んでコピーする
           </h3>
           <p className="text-base text-gray-700">
-            知りたいことに近いお願い文の「この文をコピー」を押してください。迷ったら、いちばん上の「まずはここから」で大丈夫です。
+            知りたいことに近いお願い文の「この文をコピー」を押してください。まず調査のテーマを押して開き、知りたいことに近いものを選んでください。迷ったら、それぞれのいちばん上の「まずはここから」で大丈夫です。
           </p>
-          <ul className="space-y-3">
-            {EXTERNAL_PROMPT_TEMPLATES.map((t) => {
-              const prompt = buildExternalDraftPrompt(t);
-              const copied = copiedId === t.id;
-              return (
-                <li key={t.id} className="space-y-3 rounded-md border p-4">
-                  <div className="space-y-1">
-                    <p className="text-lg font-semibold">{t.title}</p>
-                    <p className="text-base text-gray-700">{t.description}</p>
-                    <p className="text-sm text-gray-600">
-                      AIに聞かれること:{" "}
-                      {t.adminQuestions.map((q) => q.label).join("・")}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant={copied ? "outline" : "default"}
-                    onClick={() => handleCopy(t.id, prompt)}
-                    disabled={disabled}
-                    className="h-14 w-full text-lg sm:w-auto sm:px-8"
-                  >
-                    {copied ? (
-                      <Check className="h-5 w-5" />
-                    ) : (
-                      <ClipboardCopy className="h-5 w-5" />
-                    )}
-                    {copied ? "コピーしました" : "この文をコピー"}
-                  </Button>
-                  {failedId === t.id && (
-                    <p className="text-base text-red-700">
-                      自動でコピーできませんでした。下の「全文を見る」を開いて、文を全部選んでコピーしてください。
-                    </p>
-                  )}
-                  <details open={failedId === t.id} className="text-sm">
-                    <summary className="cursor-pointer text-gray-600">
-                      全文を見る
-                    </summary>
-                    <Textarea
-                      readOnly
-                      value={prompt}
-                      rows={12}
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="mt-2 font-mono text-xs"
-                    />
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
+          {EXTERNAL_PROMPT_THEMES.map((theme) => (
+            <details
+              key={theme.id}
+              className="rounded-md border-2 border-blue-200 bg-white p-4"
+            >
+              <summary className="cursor-pointer space-y-1">
+                <span className="text-xl font-semibold">{theme.title}</span>
+                <span className="block text-base text-gray-700">
+                  {theme.description}（押すとお願い文の一覧が開きます）
+                </span>
+              </summary>
+              <div className="mt-4">
+                <ul className="space-y-3">
+                  {EXTERNAL_PROMPT_TEMPLATES.filter(
+                    (t) => t.theme === theme.id
+                  ).map((t) => {
+                    const prompt = buildExternalDraftPrompt(t);
+                    const copied = copiedId === t.id;
+                    return (
+                      <li
+                        key={t.id}
+                        className="space-y-3 rounded-md border p-4"
+                      >
+                        <div className="space-y-1">
+                          <p className="text-lg font-semibold">{t.title}</p>
+                          <p className="text-base text-gray-700">
+                            {t.description}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            AIに聞かれること:{" "}
+                            {t.adminQuestions.map((q) => q.label).join("・")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="lg"
+                          variant={copied ? "outline" : "default"}
+                          onClick={() => handleCopy(t.id, prompt)}
+                          disabled={disabled}
+                          className="h-14 w-full text-lg sm:w-auto sm:px-8"
+                        >
+                          {copied ? (
+                            <Check className="h-5 w-5" />
+                          ) : (
+                            <ClipboardCopy className="h-5 w-5" />
+                          )}
+                          {copied ? "コピーしました" : "この文をコピー"}
+                        </Button>
+                        {failedId === t.id && (
+                          <p className="text-base text-red-700">
+                            自動でコピーできませんでした。下の「全文を見る」を開いて、文を全部選んでコピーしてください。
+                          </p>
+                        )}
+                        <details open={failedId === t.id} className="text-sm">
+                          <summary className="cursor-pointer text-gray-600">
+                            全文を見る
+                          </summary>
+                          <Textarea
+                            readOnly
+                            value={prompt}
+                            rows={12}
+                            onFocus={(e) => e.currentTarget.select()}
+                            className="mt-2 font-mono text-xs"
+                          />
+                        </details>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </details>
+          ))}
         </section>
 
         <section className="space-y-3">

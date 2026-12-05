@@ -4,6 +4,7 @@ import {
   buildExternalDraftPrompt,
   DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID,
   EXTERNAL_PROMPT_TEMPLATES,
+  EXTERNAL_PROMPT_THEMES,
   findExternalPromptTemplate,
 } from "./external-draft-prompts";
 
@@ -41,5 +42,25 @@ describe("findExternalPromptTemplate", () => {
     expect(findExternalPromptTemplate("unknown").id).toBe(
       DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID
     );
+  });
+});
+
+describe("EXTERNAL_PROMPT_THEMES", () => {
+  it("どのテーマにも、いちばん上に「まずはここから」がある", () => {
+    for (const theme of EXTERNAL_PROMPT_THEMES) {
+      const first = EXTERNAL_PROMPT_TEMPLATES.find((t) => t.theme === theme.id);
+      expect(first?.title).toContain("まずはここから");
+    }
+  });
+
+  it("会員向けのお願い文は、会員向けの役割とごあいさつの書き方を使う", () => {
+    for (const t of EXTERNAL_PROMPT_TEMPLATES.filter(
+      (t) => t.theme === "member"
+    )) {
+      const prompt = buildExternalDraftPrompt(t);
+      expect(prompt).toContain("会員・利用者へのAIインタビュー");
+      expect(prompt).toContain("ごあいさつ");
+      expect(prompt).not.toContain("海外に住む一般の人");
+    }
   });
 });

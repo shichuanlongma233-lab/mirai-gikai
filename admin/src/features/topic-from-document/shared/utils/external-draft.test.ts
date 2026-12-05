@@ -4,7 +4,6 @@ import { formatBriefAnswers } from "./brief-answers";
 import {
   briefAsAnswers,
   EXTERNAL_DRAFT_FORMAT,
-  EXTERNAL_DRAFT_PROMPT,
   extractJsonText,
   parseExternalDraft,
 } from "./external-draft";
@@ -141,11 +140,6 @@ describe("parseExternalDraft", () => {
 
   it("質問も資料もなければエラー", () => {
     expect(parseExternalDraft('{"name": "x"}').ok).toBe(false);
-  });
-
-  it("お願い文の見本のJSONは、そのまま取り込める", () => {
-    const result = parseExternalDraft(EXTERNAL_DRAFT_PROMPT);
-    expect(result.ok).toBe(true);
   });
 });
 

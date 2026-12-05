@@ -1,4 +1,4 @@
-import { PencilLine, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { SortableTableHead } from "@/components/ui/sortable-table-head";
@@ -26,35 +26,20 @@ export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
 
   return (
     <div>
-      {/* 作り方の違い（AIに任せるか、自分で入力するか）が一目でわかるように並べる */}
-      <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Link
-          href={routes.billNewFromDocument()}
-          className="block rounded-lg border-2 border-blue-200 bg-blue-50 p-4 hover:border-blue-400 transition-colors"
-        >
-          <div className="flex items-center gap-2 font-semibold text-blue-900">
-            <Sparkles className="h-5 w-5" />
-            自分のAIで作った資料から作る（おすすめ）
-          </div>
-          <p className="mt-2 text-sm text-gray-700">
-            PDFや文章の資料を入れると、AIが調査の紹介文とインタビューの質問をまとめて下書きします。
-            下書きは作成前に確認・修正でき、作ったあとも編集できます。
-          </p>
-        </Link>
-        <Link
-          href={routes.billNew()}
-          className="block rounded-lg border-2 border-gray-200 bg-white p-4 hover:border-gray-400 transition-colors"
-        >
-          <div className="flex items-center gap-2 font-semibold text-gray-900">
-            <PencilLine className="h-5 w-5" />
-            自分で一から作る
-          </div>
-          <p className="mt-2 text-sm text-gray-700">
-            空の調査を作り、紹介文・質問などをすべて自分で入力します。
-            資料がないときや、細かく決めたいとき向けです。
-          </p>
-        </Link>
-      </div>
+      {/* 調査は「自分のAIで作った資料を貼る」流れだけで作る（「自分で一から作る」の入口は 2026-12-05 に外した。ページ自体は残っている） */}
+      <Link
+        href={routes.billNewFromDocument()}
+        className="mb-6 block rounded-lg border-2 border-blue-200 bg-blue-50 p-5 transition-colors hover:border-blue-400"
+      >
+        <div className="flex items-center gap-2 text-lg font-semibold text-blue-900">
+          <Sparkles className="h-6 w-6" />
+          新しい調査を作る
+        </div>
+        <p className="mt-2 text-base text-gray-700">
+          ふだん使っているAI（ChatGPT や Claude
+          など）と話して資料と質問を作り、ここに貼って調査を作ります。作る前に内容を確かめて直せます。作ったあとも直せます。
+        </p>
+      </Link>
 
       <div className="mb-4 text-sm text-gray-600">{bills.length}件の調査</div>
 

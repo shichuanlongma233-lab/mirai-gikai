@@ -379,8 +379,8 @@ export function InterviewConfigForm({
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      GeminiのAPIキーが設定されている間は、どのモデルを選んでも実際にはGemini（環境変数
-                      GEMINI_MODEL
+                      ClaudeまたはGeminiのAPIキーが設定されている間は、どのモデルを選んでも実際にはそのAI（環境変数
+                      CLAUDE_MODEL / GEMINI_MODEL
                       のモデル）で動きます。表示の料金はそのモデルを使った場合の目安です。
                     </FormDescription>
                     <FormDescription>

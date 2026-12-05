@@ -1,3 +1,4 @@
+import { shouldUseClaude } from "@mirai-gikai/shared/ai/claude-provider";
 import type { Metadata } from "next";
 import { Container } from "@/components/layouts/container";
 import {
@@ -19,6 +20,29 @@ function Item({ label, children }: { label: string; children: string }) {
       <span className="font-semibold text-slate-800">{label}：</span>
       {children}
     </>
+  );
+}
+
+/** いま使っている AI に合わせた「AI事業者への提供」の説明 */
+function AiProviderText() {
+  const usesClaude = shouldUseClaude({
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    AI_PROVIDER: process.env.AI_PROVIDER,
+  });
+  if (usesClaude) {
+    return (
+      <LegalParagraph>
+        本サービスは、質問の作成、回答への応答、要約、翻訳のために、外部のAIサービス（Anthropic,
+        PBCのClaude）を利用します。そのため、回答やチャットの内容がこの事業者に送信されます。Anthropicは、APIで送られた内容を原則としてAIの学習に使わないとしていますが、不正利用の確認などのために一定期間保存されることがあります。回答には、個人を特定できる情報や秘密にしたい情報を書かないでください。
+      </LegalParagraph>
+    );
+  }
+  return (
+    <LegalParagraph>
+      本サービスは、質問の作成、回答への応答、要約、翻訳のために、外部のAIサービス（Google
+      LLCのGeminiなど）を利用します。そのため、回答やチャットの内容がこれらの事業者に送信されます。本サービスはテスト版で、GoogleのGemini
+      APIを無料枠で利用しています。無料枠では、送信された内容がGoogleのサービス改善（AIの学習を含みます）に使われ、Googleの担当者が内容を確認することがあります。回答には、個人を特定できる情報や秘密にしたい情報を書かないでください。
+    </LegalParagraph>
   );
 }
 
@@ -109,11 +133,7 @@ export default function PrivacyPage() {
 
         <section className="space-y-4">
           <LegalSectionTitle>3. AI事業者への提供</LegalSectionTitle>
-          <LegalParagraph>
-            本サービスは、質問の作成、回答への応答、要約、翻訳のために、外部のAIサービス（Google
-            LLCのGeminiなど）を利用します。そのため、回答やチャットの内容がこれらの事業者に送信されます。本サービスはテスト版で、GoogleのGemini
-            APIを無料枠で利用しています。無料枠では、送信された内容がGoogleのサービス改善（AIの学習を含みます）に使われ、Googleの担当者が内容を確認することがあります。回答には、個人を特定できる情報や秘密にしたい情報を書かないでください。
-          </LegalParagraph>
+          <AiProviderText />
         </section>
 
         <section className="space-y-4">
@@ -121,7 +141,7 @@ export default function PrivacyPage() {
             4. 外国にある第三者への提供（海外移転）
           </LegalSectionTitle>
           <LegalParagraph>
-            AIサービスやサーバー（Google、Supabase、Vercelなど）の一部は、日本国外（主に米国）にあります。これらの事業者は、それぞれの個人情報保護の方針と安全管理の措置にもとづいて情報を取り扱います。各国の個人情報保護制度については、個人情報保護委員会の公表資料をご覧ください。
+            AIサービスやサーバー（Anthropic、Google、Supabase、Vercelなど）の一部は、日本国外（主に米国）にあります。これらの事業者は、それぞれの個人情報保護の方針と安全管理の措置にもとづいて情報を取り扱います。各国の個人情報保護制度については、個人情報保護委員会の公表資料をご覧ください。
           </LegalParagraph>
         </section>
 

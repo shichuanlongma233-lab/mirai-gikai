@@ -72,3 +72,24 @@ describe("toThinkingLevel", () => {
     expect(toThinkingLevel(" minimal ")).toBe("minimal");
   });
 });
+
+describe("shouldUseGemini と Claude の優先順位", () => {
+  it("Claude のキーもあれば Gemini は使わない", () => {
+    expect(
+      shouldUseGemini({
+        GOOGLE_GENERATIVE_AI_API_KEY: "k",
+        ANTHROPIC_API_KEY: "a",
+      })
+    ).toBe(false);
+  });
+
+  it("AI_PROVIDER=gemini なら Claude のキーがあっても Gemini を使う", () => {
+    expect(
+      shouldUseGemini({
+        GOOGLE_GENERATIVE_AI_API_KEY: "k",
+        ANTHROPIC_API_KEY: "a",
+        AI_PROVIDER: "gemini",
+      })
+    ).toBe(true);
+  });
+});

@@ -12,14 +12,12 @@ import {
 } from "../../shared/utils/external-draft";
 import {
   buildExternalDraftPrompt,
-  DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID,
   EXTERNAL_PROMPT_TEMPLATES,
-  findExternalPromptTemplate,
 } from "../../shared/utils/external-draft-prompts";
 
 /**
  * 自分の端末のAI（ChatGPT・Claude など）で作った資料を取り込む画面。
- * ①調査の種類を選ぶ → ②お願い文をコピー → ③手元のAIと話す → ④できた答えをここに貼る。
+ * 共通の説明 → ①お願い文の一覧から選んでコピー → ②手元のAIと話す → ③できた答えをここに貼る。
  * アプリのAIは使わない（質問まで作ってあれば）。
  */
 export function ExternalDraftImportCard({
@@ -29,30 +27,20 @@ export function ExternalDraftImportCard({
   disabled?: boolean;
   onImport: (value: ExternalDraftImport) => void;
 }) {
-  const [templateId, setTemplateId] = useState(
-    DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID
-  );
-  const [copied, setCopied] = useState(false);
-  const [showPrompt, setShowPrompt] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [failedId, setFailedId] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const template = findExternalPromptTemplate(templateId);
-  const prompt = buildExternalDraftPrompt(template);
-
-  const selectTemplate = (id: string) => {
-    setTemplateId(id);
-    setCopied(false);
-  };
-
-  const handleCopy = async () => {
+  const handleCopy = async (id: string, prompt: string) => {
     try {
       await navigator.clipboard.writeText(prompt);
-      setCopied(true);
-      setShowPrompt(false);
+      setCopiedId(id);
+      setFailedId(null);
     } catch {
-      // コピーできない環境では、文を表示して手で選んでもらう
-      setShowPrompt(true);
+      // コピーできない環境では、全文を開いて手で選んでもらう
+      setCopiedId(null);
+      setFailedId(id);
     }
   };
 
@@ -100,90 +88,66 @@ export function ExternalDraftImportCard({
         </div>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-semibold">① 調査の種類を選ぶ</h3>
+          <h3 className="text-lg font-semibold">
+            ① お願い文を選んでコピーする
+          </h3>
           <p className="text-base text-gray-700">
-            知りたいことに近いものを1つ押してください。迷ったら「まずはここから」で大丈夫です。
+            知りたいことに近いお願い文の「この文をコピー」を押してください。迷ったら、いちばん上の「まずはここから」で大丈夫です。
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ul className="space-y-3">
             {EXTERNAL_PROMPT_TEMPLATES.map((t) => {
-              const selected = t.id === template.id;
+              const prompt = buildExternalDraftPrompt(t);
+              const copied = copiedId === t.id;
               return (
-                <Button
-                  key={t.id}
-                  type="button"
-                  variant={selected ? "default" : "outline"}
-                  aria-pressed={selected}
-                  disabled={disabled}
-                  onClick={() => selectTemplate(t.id)}
-                  className="h-auto min-h-20 flex-col items-start justify-start gap-1 whitespace-normal px-5 py-4 text-left"
-                >
-                  <span className="flex items-center gap-2 text-lg font-semibold">
-                    {selected && <Check className="h-5 w-5 shrink-0" />}
-                    {t.title}
-                  </span>
-                  <span className="text-sm font-normal">{t.description}</span>
-                </Button>
+                <li key={t.id} className="space-y-3 rounded-md border p-4">
+                  <div className="space-y-1">
+                    <p className="text-lg font-semibold">{t.title}</p>
+                    <p className="text-base text-gray-700">{t.description}</p>
+                    <p className="text-sm text-gray-600">
+                      AIに聞かれること:{" "}
+                      {t.adminQuestions.map((q) => q.label).join("・")}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant={copied ? "outline" : "default"}
+                    onClick={() => handleCopy(t.id, prompt)}
+                    disabled={disabled}
+                    className="h-14 w-full text-lg sm:w-auto sm:px-8"
+                  >
+                    {copied ? (
+                      <Check className="h-5 w-5" />
+                    ) : (
+                      <ClipboardCopy className="h-5 w-5" />
+                    )}
+                    {copied ? "コピーしました" : "この文をコピー"}
+                  </Button>
+                  {failedId === t.id && (
+                    <p className="text-base text-red-700">
+                      自動でコピーできませんでした。下の「全文を見る」を開いて、文を全部選んでコピーしてください。
+                    </p>
+                  )}
+                  <details open={failedId === t.id} className="text-sm">
+                    <summary className="cursor-pointer text-gray-600">
+                      全文を見る
+                    </summary>
+                    <Textarea
+                      readOnly
+                      value={prompt}
+                      rows={12}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="mt-2 font-mono text-xs"
+                    />
+                  </details>
+                </li>
               );
             })}
-          </div>
-          <div className="space-y-2 rounded-md border p-4 text-base">
-            <p className="font-semibold">
-              「{template.title}」では、AIがあなたに次のことを聞きます
-            </p>
-            <ol className="list-decimal space-y-1 pl-6">
-              {template.adminQuestions.map((q) => (
-                <li key={q.label}>{q.label}</li>
-              ))}
-            </ol>
-            <details className="text-sm">
-              <summary className="cursor-pointer text-gray-600">
-                お願い文の全文を見る
-              </summary>
-              <Textarea
-                readOnly
-                value={prompt}
-                rows={12}
-                className="mt-2 font-mono text-xs"
-              />
-            </details>
-          </div>
+          </ul>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-semibold">② お願い文をコピーする</h3>
-          <Button
-            type="button"
-            size="lg"
-            variant={copied ? "outline" : "default"}
-            onClick={handleCopy}
-            disabled={disabled}
-            className="h-16 w-full text-xl"
-          >
-            {copied ? (
-              <Check className="h-6 w-6" />
-            ) : (
-              <ClipboardCopy className="h-6 w-6" />
-            )}
-            {copied ? "コピーしました" : "お願い文をコピーする"}
-          </Button>
-          {showPrompt && (
-            <div className="space-y-2">
-              <p className="text-base text-red-700">
-                自動でコピーできませんでした。下の文を全部選んでコピーしてください。
-              </p>
-              <Textarea
-                readOnly
-                value={prompt}
-                rows={10}
-                onFocus={(e) => e.currentTarget.select()}
-                className="font-mono text-xs"
-              />
-            </div>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <h3 className="text-lg font-semibold">③ 自分のAIに貼って答える</h3>
+          <h3 className="text-lg font-semibold">② 自分のAIに貼って答える</h3>
           <p className="text-base text-gray-700">
             ChatGPT や Claude
             などを開いて、新しい会話を始めます。入力欄を押して貼り付け（Ctrl +
@@ -196,7 +160,7 @@ export function ExternalDraftImportCard({
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-lg font-semibold">④ できたものをここに貼る</h3>
+          <h3 className="text-lg font-semibold">③ できたものをここに貼る</h3>
           <Label htmlFor="external-draft" className="sr-only">
             AIが作ったもの
           </Label>

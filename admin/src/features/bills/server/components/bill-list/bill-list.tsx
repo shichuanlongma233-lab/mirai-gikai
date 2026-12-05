@@ -34,7 +34,7 @@ export async function BillList({ sortConfig }: { sortConfig: BillSortConfig }) {
         >
           <div className="flex items-center gap-2 font-semibold text-blue-900">
             <Sparkles className="h-5 w-5" />
-            AIにおまかせで作る（おすすめ）
+            自分のAIで作った資料から作る（おすすめ）
           </div>
           <p className="mt-2 text-sm text-gray-700">
             PDFや文章の資料を入れると、AIが調査の紹介文とインタビューの質問をまとめて下書きします。

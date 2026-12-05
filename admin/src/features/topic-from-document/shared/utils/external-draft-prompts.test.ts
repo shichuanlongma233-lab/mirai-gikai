@@ -4,7 +4,6 @@ import {
   buildExternalDraftPrompt,
   DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID,
   EXTERNAL_PROMPT_TEMPLATES,
-  EXTERNAL_PROMPT_THEMES,
   findExternalPromptTemplate,
 } from "./external-draft-prompts";
 
@@ -30,10 +29,10 @@ describe("buildExternalDraftPrompt", () => {
   });
 
   it("管理者に聞くことを番号つきで並べる", () => {
-    const template = findExternalPromptTemplate("price");
+    const template = findExternalPromptTemplate("member");
     const prompt = buildExternalDraftPrompt(template);
     expect(prompt).toContain(`1. ${template.adminQuestions[0].label}:`);
-    expect(prompt).toContain("「値段を決めたい」");
+    expect(prompt).toContain(`「${template.title}」`);
   });
 });
 
@@ -45,22 +44,28 @@ describe("findExternalPromptTemplate", () => {
   });
 });
 
-describe("EXTERNAL_PROMPT_THEMES", () => {
-  it("どのテーマにも、いちばん上に「まずはここから」がある", () => {
-    for (const theme of EXTERNAL_PROMPT_THEMES) {
-      const first = EXTERNAL_PROMPT_TEMPLATES.find((t) => t.theme === theme.id);
-      expect(first?.title).toContain("まずはここから");
-    }
+describe("分野ごとのお願い文", () => {
+  it("海外向けと会員向けの2つ", () => {
+    expect(EXTERNAL_PROMPT_TEMPLATES.map((t) => t.id)).toEqual([
+      "overseas",
+      "member",
+    ]);
   });
 
-  it("会員向けのお願い文は、会員向けの役割とごあいさつの書き方を使う", () => {
-    for (const t of EXTERNAL_PROMPT_TEMPLATES.filter(
-      (t) => t.theme === "member"
-    )) {
-      const prompt = buildExternalDraftPrompt(t);
-      expect(prompt).toContain("会員・利用者へのAIインタビュー");
-      expect(prompt).toContain("ごあいさつ");
-      expect(prompt).not.toContain("海外に住む一般の人");
+  it("会員向けは、会員向けの役割とごあいさつの書き方を使う", () => {
+    const prompt = buildExternalDraftPrompt(
+      findExternalPromptTemplate("member")
+    );
+    expect(prompt).toContain("会員・利用者へのAIインタビュー");
+    expect(prompt).toContain("ごあいさつ");
+    expect(prompt).not.toContain("海外に住む一般の人");
+  });
+
+  it("細かい目的は、選んだものだけを使うように書く", () => {
+    for (const t of EXTERNAL_PROMPT_TEMPLATES) {
+      expect(buildExternalDraftPrompt(t)).toContain(
+        "私が「決めたいこと」で選んだものだけを使う"
+      );
     }
   });
 });

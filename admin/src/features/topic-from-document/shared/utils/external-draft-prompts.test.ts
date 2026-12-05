@@ -29,10 +29,10 @@ describe("buildExternalDraftPrompt", () => {
   });
 
   it("管理者に聞くことを番号つきで並べる", () => {
-    const template = findExternalPromptTemplate("price");
+    const template = findExternalPromptTemplate("member");
     const prompt = buildExternalDraftPrompt(template);
     expect(prompt).toContain(`1. ${template.adminQuestions[0].label}:`);
-    expect(prompt).toContain("「値段を決めたい」");
+    expect(prompt).toContain(`「${template.title}」`);
   });
 });
 

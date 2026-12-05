@@ -92,7 +92,7 @@ export function ExternalDraftImportCard({
             ① お願い文を選んでコピーする
           </h3>
           <p className="text-base text-gray-700">
-            知りたいことに近いお願い文の「この文をコピー」を押してください。迷ったら、いちばん上の「まずはここから」で大丈夫です。
+            作りたい調査に合うお願い文の「この文をコピー」を押してください。
           </p>
           <ul className="space-y-3">
             {EXTERNAL_PROMPT_TEMPLATES.map((t) => {

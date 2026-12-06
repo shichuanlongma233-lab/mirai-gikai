@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
@@ -28,8 +27,8 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
   useOnPageView(() => sendDifficultyStateEvent(difficultyLevel));
 
   return (
-    <header className="px-3 fixed top-4 left-0 right-0 z-40 max-w-[1440px] mx-auto">
-      <div className="rounded-2xl bg-white shadow-sm mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="fixed top-0 left-0 right-0 z-40 border-b-[1.5px] border-qa-ink bg-qa-paper">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo / Site Title */}
           <div className="flex items-center">
@@ -38,15 +37,11 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
               className="flex items-center space-x-2"
               aria-label="ホーム"
             >
-              <Image
-                src="/icons/pwa/icon_android_192.png"
-                alt="TENJO"
-                width={36}
-                height={36}
-                className="rounded-lg"
-              />
-              <span className="text-lg font-bold tracking-wide text-gray-900">
-                TENJOインタビュー
+              <span className="text-lg font-bold tracking-wide text-qa-ink">
+                TENJO
+                <span className="ml-2 font-qa-hand text-base font-normal">
+                  インタビュー
+                </span>
               </span>
             </Link>
           </div>

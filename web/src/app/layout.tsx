@@ -101,7 +101,7 @@ export default function RootLayout({
     // 言語選択を済ませたタブでは、描画前に html に印を付けるため
     <html lang="ja" suppressHydrationWarning>
       <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-mirai-surface-light`}
+        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-qa-paper`}
       >
         <NextTopLoader showSpinner={false} color="#c0486f" />
         {children}

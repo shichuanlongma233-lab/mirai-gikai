@@ -21,15 +21,15 @@ export function InterviewProgressBar({
   const { t } = useI18n();
   if (remainingQuestions != null) {
     return (
-      <div className="flex items-center gap-2 rounded-[18px] bg-white">
+      <div className="flex items-center gap-2">
         <p
-          className="shrink-0 text-sm font-bold leading-[1.8] text-primary"
+          className="shrink-0 rounded-full border-[1.5px] border-qa-ink bg-qa-card px-3.5 py-0.5 text-sm font-bold leading-[1.8] text-qa-ink"
           aria-live="polite"
         >
           {t.chat.remainingQuestions(remainingQuestions)}
         </p>
         {currentTopic && (
-          <div className="inline-flex min-w-0 rounded-lg bg-mirai-light-gradient px-4 py-0.5">
+          <div className="inline-flex min-w-0 rounded-full bg-qa-deco px-4 py-0.5">
             <p className="min-w-0 truncate text-sm font-bold leading-[1.8] text-mirai-text">
               {currentTopic}
             </p>
@@ -44,12 +44,12 @@ export function InterviewProgressBar({
     );
   }
   return (
-    <div className="rounded-[18px] bg-white">
+    <div className="rounded-[18px]">
       {(currentTopic || remainingMinutes != null) && (
         <div className="mb-3 flex items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {currentTopic && (
-              <div className="inline-flex max-w-full rounded-lg bg-mirai-light-gradient px-4 py-0.5">
+              <div className="inline-flex max-w-full rounded-full bg-qa-deco px-4 py-0.5">
                 <p className="min-w-0 truncate text-sm font-bold leading-[1.8] text-mirai-text">
                   {currentTopic}
                 </p>

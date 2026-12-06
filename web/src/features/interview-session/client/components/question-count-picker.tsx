@@ -68,13 +68,13 @@ export function QuestionCountPicker() {
                   : "border-gray-300 bg-white text-gray-800"
               }`}
             >
-              <span className="text-xs font-normal">
+              <span className="text-xs font-medium">
                 {t.questionCount.labels[n]}
               </span>
               <span className="text-base font-bold">
                 {t.questionCount.count(n)}
               </span>
-              <span className="text-xs font-normal">
+              <span className="text-xs font-medium">
                 {t.questionCount.minutes(n)}
               </span>
             </Button>

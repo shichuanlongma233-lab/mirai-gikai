@@ -68,7 +68,7 @@
   --color-mirai-text-slate: #4b5563;
 
   /* Surface / Background */
-  --color-mirai-surface: #f7f4f0;
+  --color-mirai-surface: #f0edc2;
   --color-mirai-surface-light: #eeeeee;
   --color-mirai-surface-grouped: #f2f2f7;
   --color-mirai-surface-muted: #e5e5ea;
@@ -104,11 +104,11 @@
 
   /* Progress */
   --color-mirai-progress-track: #d9d9d9;
-  --color-mirai-progress-fill: #f4b6c6;
+  --color-mirai-progress-fill: #2a2a28;
 
   /* Gradient endpoints */
-  --color-mirai-gradient-start: #f4a7bb;
-  --color-mirai-gradient-end: #fde2e8;
+  --color-mirai-gradient-start: #ffffff;
+  --color-mirai-gradient-end: #ffffff;
 
   /* Team Mirai brand (party design system) */
   --color-mirai-brand-teal: #e07a9a;
@@ -127,20 +127,28 @@
   --color-topic-expert: #0f8472;
   --color-topic-citizen: #909090;
 
+  /* 雑誌風デザイン（回答者画面, 2026-12 案G） */
+  --color-qa-paper: #f0edc2;
+  --color-qa-card: #fbfaf0;
+  --color-qa-ink: #2a2a28;
+  --color-qa-ink-muted: #3d3d37;
+  --color-qa-deco: #e6df8e;
+  --font-qa-hand: var(--font-noto-sans-jp), sans-serif;
+
   /* 引用文の明朝体（Noto Serif JP） */
   --font-mirai-serif: var(--font-noto-serif-jp);
 }
 
 :root {
   --radius: 0.625rem;
-  --background: #f7f4ee;
+  --background: #f0edc2;
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: #fbfaf0;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #c0486f;
-  --primary-accent: #a3365a;
+  --primary: #2a2a28;
+  --primary-accent: #2a2a28;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -207,6 +215,15 @@
     @apply border-border outline-ring/50;
   }
 
+  /* 回答者画面は年配の方や海外の方も読むので、文字を大きめ・太めにする */
+  html {
+    font-size: 112.5%;
+  }
+
+  body {
+    font-weight: 500;
+  }
+
   /* フォーカスインジケーター - キーボードナビゲーション用のみ */
   *:focus {
     outline: none;
@@ -262,7 +279,7 @@
   }
 
   .bg-mirai-light-gradient {
-    background-image: linear-gradient(to bottom, #fdeef2, #fff6f0);
+    background-image: linear-gradient(to bottom, #f0edc2, #f0edc2);
   }
 
   .bg-mirai-white-fade {

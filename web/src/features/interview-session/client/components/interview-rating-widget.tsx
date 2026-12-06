@@ -28,10 +28,10 @@ function RatingPhase({
   const { t } = useI18n();
   return (
     <>
-      <p className="text-[13px] font-medium leading-none text-primary-accent text-center">
+      <p className="text-[15px] font-medium leading-none text-primary-accent text-center">
         {t.rating.title}
       </p>
-      <p className="text-[13px] font-medium leading-none text-mirai-text text-center">
+      <p className="text-[15px] font-medium leading-none text-mirai-text text-center">
         {t.rating.question}
       </p>
       <div className="flex justify-center">
@@ -69,7 +69,7 @@ function FeedbackPhase({
   const { t } = useI18n();
   return (
     <>
-      <p className="text-[13px] font-medium leading-none text-mirai-text text-center">
+      <p className="text-[15px] font-medium leading-none text-mirai-text text-center">
         {t.rating.feedbackQuestion}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@ function FeedbackPhase({
           variant="ghost"
           onClick={onSubmit}
           disabled={selectedTags.size === 0}
-          className="h-auto p-0 text-[13px] font-medium text-primary-accent hover:bg-transparent disabled:opacity-40"
+          className="h-auto p-0 text-[15px] font-medium text-primary-accent hover:bg-transparent disabled:opacity-40"
         >
           {t.common.send}
           <ArrowRight size={14} />
@@ -106,7 +106,7 @@ function FeedbackPhase({
 function ThankYouPhase() {
   const { t } = useI18n();
   return (
-    <p className="text-[13px] font-medium leading-none text-mirai-text text-center">
+    <p className="text-[15px] font-medium leading-none text-mirai-text text-center">
       {t.rating.thanks}
     </p>
   );

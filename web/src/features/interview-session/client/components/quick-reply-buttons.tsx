@@ -31,7 +31,7 @@ export function QuickReplyButtons({
           type="button"
           onClick={() => onSelect(reply)}
           disabled={disabled}
-          className="px-4 py-1.5 text-sm font-medium text-primary-accent border border-primary-accent rounded-full hover:bg-primary-accent/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed animate-fade-in"
+          className="px-4 py-2 text-base font-bold text-qa-ink bg-qa-card border-[1.5px] border-qa-ink rounded-full hover:bg-qa-ink hover:text-qa-card transition-colors disabled:opacity-50 disabled:cursor-not-allowed animate-fade-in"
         >
           {reply}
         </button>

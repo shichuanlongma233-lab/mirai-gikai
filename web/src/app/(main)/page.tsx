@@ -7,8 +7,8 @@ import {
   getInterviewOpenBills,
   type InterviewOpenBill,
 } from "@/features/bills/server/loaders/get-interview-open-bills";
-import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { translateTopicIntro } from "@/features/interview-config/server/services/translate-topic-intro";
+import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { LanguageButtons } from "@/lib/i18n/language-buttons";
 import { LanguageChooser } from "@/lib/i18n/language-chooser";
@@ -47,16 +47,39 @@ export default async function Home() {
           <div className="mb-6">
             <LanguageButtons current={locale} />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-            {t.home.title}
-          </h1>
-          <p className="mt-3 text-gray-600 leading-relaxed">{t.home.lead}</p>
+          <div className="relative isolate mx-auto flex max-w-[560px] flex-col items-center rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-8">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-2 right-4 -z-10 font-qa-display text-7xl font-black leading-none text-qa-deco"
+            >
+              Q,
+            </span>
+            <Image
+              src="/illustrations/qa-person.svg"
+              alt=""
+              width={60}
+              height={88}
+              className="absolute -top-8 left-3"
+            />
+            <span
+              aria-hidden
+              className="font-qa-display text-7xl font-black leading-none tracking-tight text-qa-ink md:text-8xl"
+            >
+              Q&amp;A
+            </span>
+            <h1 className="relative mt-4 text-xl md:text-2xl font-bold text-qa-ink">
+              {t.home.title}
+            </h1>
+            <p className="relative mt-3 text-qa-ink-muted leading-relaxed">
+              {t.home.lead}
+            </p>
+          </div>
 
           {topics.length === 0 ? (
             <p className="mt-10 text-gray-500">{t.home.empty}</p>
           ) : (
             <>
-              <h2 className="mt-10 text-sm font-bold text-gray-500">
+              <h2 className="mt-10 text-sm font-bold text-qa-ink-muted">
                 {t.home.listTitle(topics.length)}
               </h2>
               <ul className="mt-3 grid gap-4 text-left md:grid-cols-2">
@@ -64,7 +87,7 @@ export default async function Home() {
                   <li key={topic.id}>
                     <Link
                       href={getInterviewLPLink(topic.id) as Route}
-                      className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:border-primary hover:shadow"
+                      className="flex h-full flex-col overflow-hidden rounded-3xl border-[1.5px] border-qa-ink bg-qa-card transition hover:-translate-y-0.5 hover:shadow-md"
                     >
                       {topic.thumbnailUrl && (
                         <div className="relative aspect-[16/9] w-full bg-gray-100">
@@ -78,7 +101,7 @@ export default async function Home() {
                         </div>
                       )}
                       <div className="flex flex-1 flex-col p-5">
-                        <h3 className="text-lg font-bold text-gray-900">
+                        <h3 className="text-lg font-bold text-qa-ink">
                           {topic.title}
                         </h3>
                         {topic.summary && (
@@ -95,7 +118,7 @@ export default async function Home() {
                           ) : (
                             <span />
                           )}
-                          <span className="text-sm font-bold text-primary">
+                          <span className="rounded-full bg-qa-ink px-4 py-1.5 text-sm font-bold text-qa-card">
                             {t.home.start} →
                           </span>
                         </div>

@@ -29,7 +29,7 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
 
   return (
     <header className="px-3 fixed top-4 left-0 right-0 z-40 max-w-[1440px] mx-auto">
-      <div className="rounded-2xl bg-white shadow-sm mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="rounded-full border-[1.5px] border-qa-ink bg-qa-card mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo / Site Title */}
           <div className="flex items-center">
@@ -45,8 +45,11 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
                 height={36}
                 className="rounded-lg"
               />
-              <span className="text-lg font-bold tracking-wide text-gray-900">
-                TENJOインタビュー
+              <span className="text-lg font-bold tracking-wide text-qa-ink">
+                TENJO
+                <span className="ml-1.5 font-qa-display text-xl font-black">
+                  Q&amp;A
+                </span>
               </span>
             </Link>
           </div>

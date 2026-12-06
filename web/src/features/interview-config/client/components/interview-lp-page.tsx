@@ -13,9 +13,9 @@ import { InterviewStatusBadge } from "@/features/interview-session/client/compon
 import { NewInterviewButton } from "@/features/interview-session/client/components/new-interview-button";
 import type { LatestInterviewSession } from "@/features/interview-session/server/loaders/get-latest-interview-session";
 import { type Dictionary, getDictionary } from "@/lib/i18n/get-dictionary";
-import { routes } from "@/lib/routes";
 import { LanguageSwitcher } from "@/lib/i18n/language-switcher";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { routes } from "@/lib/routes";
 import type { InterviewConfig } from "../../server/loaders/get-interview-config";
 import { InterviewActionButtons } from "./interview-action-buttons";
 
@@ -74,27 +74,42 @@ function _InterviewLPHero({
   return (
     <div className="flex flex-col items-center gap-6 px-4">
       <LanguageSwitcher className="self-end" />
-      <div className="flex flex-col items-center gap-3">
-        <div className="inline-flex items-center justify-center gap-2 px-6 py-1 mb-3 bg-primary rounded-2xl">
-          <span className="text-[13px] font-medium text-white leading-tight">
-            {t.lp.badge}
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold text-center leading-[1.5]">
+      <div className="relative isolate mt-10 flex w-full max-w-[560px] flex-col items-center gap-3 rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-6">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-2 right-4 -z-10 font-qa-display text-7xl font-black leading-none text-qa-deco"
+        >
+          Q,
+        </span>
+        <Image
+          src="/illustrations/qa-person.svg"
+          alt=""
+          width={60}
+          height={88}
+          className="absolute -top-8 left-3"
+        />
+        <span className="relative -rotate-3 rounded-full border-[1.5px] border-qa-ink px-4 py-1 font-qa-hand text-sm text-qa-ink">
+          {t.lp.badge}
+        </span>
+        <span
+          aria-hidden
+          className="relative font-qa-display text-7xl font-black leading-none tracking-tight text-qa-ink md:text-8xl"
+        >
+          Q&amp;A
+        </span>
+        <h1 className="relative text-xl font-bold text-center leading-[1.5] text-qa-ink">
           {t.lp.title}
         </h1>
-        <div className="inline-flex items-center justify-center gap-2.5 px-4 py-2 bg-white rounded-xl">
-          <span className="text-[13px] font-medium text-black leading-[1.87]">
-            {topicTitle}
-          </span>
-        </div>
+        <p className="relative text-center text-lg font-bold leading-[1.7] text-qa-ink">
+          {topicTitle}
+        </p>
         {sessionInfo && <InterviewStatusBadge status={sessionInfo.status} />}
       </div>
 
       <div className="flex flex-col gap-4 w-full max-w-[334px] pl-4">
         {FEATURE_ICONS.map((feature, index) => (
           <div key={feature.iconSrc} className="flex items-center gap-4">
-            <div className="flex-shrink-0 w-[54px] h-[54px] bg-white rounded-[30px] flex items-center justify-center">
+            <div className="flex-shrink-0 w-[54px] h-[54px] bg-qa-card border-[1.5px] border-qa-ink rounded-[30px] flex items-center justify-center">
               <Image
                 src={feature.iconSrc}
                 alt=""
@@ -130,7 +145,7 @@ function _InterviewOverviewSection({
   t: Dictionary;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-white rounded-2xl p-6 space-y-4">
+    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
       <h2 className="text-[22px] font-bold text-black leading-[1.64]">
         {t.lp.overviewTitle}
       </h2>
@@ -144,7 +159,7 @@ function _InterviewOverviewSection({
         <p>{t.lp.overviewUsage}</p>
       </div>
       {intro.content && (
-        <details className="group rounded-xl border border-black px-6 py-3">
+        <details className="group rounded-full border-[1.5px] border-qa-ink px-6 py-3">
           <summary className="cursor-pointer list-none font-bold text-[15px] flex items-center justify-center gap-4">
             <span>{t.lp.billDetailLink}</span>
             <ArrowRight className="size-4 transition-transform group-open:rotate-90" />
@@ -173,7 +188,7 @@ function _InterviewDurationSection({
   }
 
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-white rounded-2xl p-6 space-y-2">
+    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-2">
       <h2 className="text-[22px] font-bold text-black leading-[1.64]">
         {t.lp.durationTitle}
       </h2>
@@ -196,7 +211,7 @@ function _InterviewThemesSection({
   }
 
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-white rounded-2xl p-6 space-y-4">
+    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
       <h2 className="text-[22px] font-bold text-black leading-[1.64]">
         {t.lp.themesTitle}
       </h2>
@@ -230,7 +245,7 @@ function _InterviewNoticeSection({
   showContentLanguageNote: boolean;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-white rounded-2xl p-6 space-y-4">
+    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
       <h2 className="text-[22px] font-bold text-black leading-[1.64]">
         {t.lp.noticeTitle}
       </h2>

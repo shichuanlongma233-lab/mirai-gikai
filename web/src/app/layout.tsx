@@ -1,6 +1,12 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Lexend_Giga, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import {
+  Klee_One,
+  Lexend_Giga,
+  Noto_Sans_JP,
+  Noto_Serif_JP,
+  Outfit,
+} from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
@@ -22,6 +28,19 @@ const notoSerifJP = Noto_Serif_JP({
   variable: "--font-noto-serif-jp",
   subsets: ["latin"],
   weight: ["500", "600"],
+});
+
+// 回答者画面の雑誌Q&A風デザイン：大きな「Q&A」「Q,」の英字と、手書き風の文字
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  weight: ["800", "900"],
+});
+
+const kleeOne = Klee_One({
+  variable: "--font-klee-one",
+  subsets: ["latin"],
+  weight: ["600"],
 });
 
 const isDev = process.env.NODE_ENV === "development";
@@ -101,7 +120,7 @@ export default function RootLayout({
     // 言語選択を済ませたタブでは、描画前に html に印を付けるため
     <html lang="ja" suppressHydrationWarning>
       <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-mirai-surface-light`}
+        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} ${outfit.variable} ${kleeOne.variable} font-sans antialiased bg-qa-paper`}
       >
         <NextTopLoader showSpinner={false} color="#c0486f" />
         {children}

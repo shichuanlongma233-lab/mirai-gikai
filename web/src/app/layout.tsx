@@ -1,11 +1,6 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import {
-  Klee_One,
-  Lexend_Giga,
-  Noto_Sans_JP,
-  Noto_Serif_JP,
-} from "next/font/google";
+import { Lexend_Giga, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
@@ -27,13 +22,6 @@ const notoSerifJP = Noto_Serif_JP({
   variable: "--font-noto-serif-jp",
   subsets: ["latin"],
   weight: ["500", "600"],
-});
-
-// 回答者画面の雑誌風デザイン：手書き風の文字
-const kleeOne = Klee_One({
-  variable: "--font-klee-one",
-  subsets: ["latin"],
-  weight: ["600"],
 });
 
 const isDev = process.env.NODE_ENV === "development";
@@ -113,7 +101,7 @@ export default function RootLayout({
     // 言語選択を済ませたタブでは、描画前に html に印を付けるため
     <html lang="ja" suppressHydrationWarning>
       <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} ${kleeOne.variable} font-sans antialiased bg-qa-paper`}
+        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-qa-paper`}
       >
         <NextTopLoader showSpinner={false} color="#c0486f" />
         {children}

@@ -95,7 +95,7 @@ function _InterviewLPHero({
             <span className="font-qa-hand text-lg text-qa-ink-muted">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="text-[15px] font-medium leading-[1.73] text-qa-ink whitespace-pre-line">
+            <span className="text-[17px] font-medium leading-[1.73] text-qa-ink whitespace-pre-line">
               {feature}
             </span>
           </li>
@@ -127,7 +127,7 @@ function _InterviewOverviewSection({
       <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.overviewTitle}
       </h2>
-      <div className="space-y-4 text-[15px] font-normal text-qa-ink leading-[1.87]">
+      <div className="space-y-4 text-[17px] font-medium text-qa-ink leading-[1.87]">
         <p>
           {t.lp.overviewBefore}
           <span className="font-bold">{intro.title}</span>
@@ -138,7 +138,7 @@ function _InterviewOverviewSection({
       </div>
       {intro.content && (
         <details className="group rounded-full border-[1.5px] border-qa-ink px-6 py-3">
-          <summary className="cursor-pointer list-none font-bold text-[15px] flex items-center justify-center gap-4">
+          <summary className="cursor-pointer list-none font-bold text-[17px] flex items-center justify-center gap-4">
             <span>{t.lp.billDetailLink}</span>
             <ArrowRight className="size-4 transition-transform group-open:rotate-90" />
           </summary>
@@ -200,7 +200,7 @@ function _InterviewThemesSection({
               className="mt-1.5 size-4 flex-shrink-0 text-qa-ink"
               aria-hidden
             />
-            <span className="text-[15px] font-normal text-qa-ink leading-[1.87]">
+            <span className="text-[17px] font-medium text-qa-ink leading-[1.87]">
               {theme}
             </span>
           </div>
@@ -222,7 +222,7 @@ function _InterviewNoticeSection({
       <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.noticeTitle}
       </h2>
-      <div className="space-y-3 text-[13px] font-normal text-qa-ink leading-[1.69]">
+      <div className="space-y-3 text-[15px] font-medium text-qa-ink leading-[1.69]">
         <p>{t.lp.notice1}</p>
         <p>{t.lp.notice2}</p>
         {showContentLanguageNote && <p>{t.lp.contentLanguageNote}</p>}

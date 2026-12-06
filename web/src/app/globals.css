@@ -131,9 +131,9 @@
   --color-qa-paper: #f0edc2;
   --color-qa-card: #fbfaf0;
   --color-qa-ink: #2a2a28;
-  --color-qa-ink-muted: #55554d;
+  --color-qa-ink-muted: #3d3d37;
   --color-qa-deco: #e6df8e;
-  --font-qa-hand: var(--font-klee-one), var(--font-noto-sans-jp), sans-serif;
+  --font-qa-hand: var(--font-noto-sans-jp), sans-serif;
 
   /* 引用文の明朝体（Noto Serif JP） */
   --font-mirai-serif: var(--font-noto-serif-jp);
@@ -213,6 +213,15 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* 回答者画面は年配の方や海外の方も読むので、文字を大きめ・太めにする */
+  html {
+    font-size: 112.5%;
+  }
+
+  body {
+    font-weight: 500;
   }
 
   /* フォーカスインジケーター - キーボードナビゲーション用のみ */

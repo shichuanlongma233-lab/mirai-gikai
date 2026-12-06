@@ -127,13 +127,12 @@
   --color-topic-expert: #0f8472;
   --color-topic-citizen: #909090;
 
-  /* 雑誌のQ&A風デザイン（回答者画面, 2026-12 案G） */
+  /* 雑誌風デザイン（回答者画面, 2026-12 案G） */
   --color-qa-paper: #f0edc2;
   --color-qa-card: #fbfaf0;
   --color-qa-ink: #2a2a28;
   --color-qa-ink-muted: #55554d;
   --color-qa-deco: #e6df8e;
-  --font-qa-display: var(--font-outfit), system-ui, sans-serif;
   --font-qa-hand: var(--font-klee-one), var(--font-noto-sans-jp), sans-serif;
 
   /* 引用文の明朝体（Noto Serif JP） */

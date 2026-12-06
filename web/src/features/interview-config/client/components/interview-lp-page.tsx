@@ -75,12 +75,6 @@ function _InterviewLPHero({
     <div className="flex flex-col items-center gap-6 px-4">
       <LanguageSwitcher className="self-end" />
       <div className="relative isolate mt-10 flex w-full max-w-[560px] flex-col items-center gap-3 rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-6">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-2 right-4 -z-10 font-qa-display text-7xl font-black leading-none text-qa-deco"
-        >
-          Q,
-        </span>
         <Image
           src="/illustrations/qa-person.svg"
           alt=""
@@ -90,12 +84,6 @@ function _InterviewLPHero({
         />
         <span className="relative -rotate-3 rounded-full border-[1.5px] border-qa-ink px-4 py-1 font-qa-hand text-sm text-qa-ink">
           {t.lp.badge}
-        </span>
-        <span
-          aria-hidden
-          className="relative font-qa-display text-7xl font-black leading-none tracking-tight text-qa-ink md:text-8xl"
-        >
-          Q&amp;A
         </span>
         <h1 className="relative text-xl font-bold text-center leading-[1.5] text-qa-ink">
           {t.lp.title}

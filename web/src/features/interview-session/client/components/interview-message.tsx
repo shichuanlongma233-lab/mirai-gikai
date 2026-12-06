@@ -38,12 +38,6 @@ export function InterviewMessage({
   return (
     <div className="flex flex-col gap-1">
       <div className="relative isolate flex-1 space-y-2 overflow-hidden rounded-3xl bg-qa-card px-5 pt-4 pb-4">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1 right-3 -z-10 font-qa-display text-5xl font-black leading-none text-qa-deco"
-        >
-          Q,
-        </span>
         <span className="sr-only">AI</span>
         <SystemMessage
           message={message}

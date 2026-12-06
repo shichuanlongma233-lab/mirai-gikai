@@ -46,10 +46,7 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
                 className="rounded-lg"
               />
               <span className="text-lg font-bold tracking-wide text-qa-ink">
-                TENJO
-                <span className="ml-1.5 font-qa-display text-xl font-black">
-                  Q&amp;A
-                </span>
+                TENJOインタビュー
               </span>
             </Link>
           </div>

@@ -48,12 +48,6 @@ export default async function Home() {
             <LanguageButtons current={locale} />
           </div>
           <div className="relative isolate mx-auto flex max-w-[560px] flex-col items-center rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-8">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-2 right-4 -z-10 font-qa-display text-7xl font-black leading-none text-qa-deco"
-            >
-              Q,
-            </span>
             <Image
               src="/illustrations/qa-person.svg"
               alt=""
@@ -61,12 +55,6 @@ export default async function Home() {
               height={88}
               className="absolute -top-8 left-3"
             />
-            <span
-              aria-hidden
-              className="font-qa-display text-7xl font-black leading-none tracking-tight text-qa-ink md:text-8xl"
-            >
-              Q&amp;A
-            </span>
             <h1 className="relative mt-4 text-xl md:text-2xl font-bold text-qa-ink">
               {t.home.title}
             </h1>

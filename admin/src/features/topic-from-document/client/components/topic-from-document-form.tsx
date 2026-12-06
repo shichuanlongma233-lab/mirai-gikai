@@ -35,9 +35,21 @@ import {
   DOCUMENT_ACCEPT,
   MAX_DOCUMENT_FILE_SIZE,
 } from "../../shared/utils/document-file";
+import {
+  briefAsAnswers,
+  type ExternalDraftImport,
+} from "../../shared/utils/external-draft";
 import { BriefInterview } from "./brief-interview";
+import { ExternalDraftImportCard } from "./external-draft-import";
 
 const MAX_FILES = 5;
+
+/**
+ * アプリのAI（Gemini 無料枠）で資料を読み、管理者に質問して下書きを作る流れを出すか。
+ * 2026-12 から資料づくりは管理者の手元のAIで行うため、画面には出さない。
+ * 戻すときは true にする。
+ */
+const SHOW_APP_AI_FLOW = false;
 
 /** 画面で編集する質問。並べ替え・削除のために一意な key を持たせる */
 type EditableQuestion = {
@@ -98,11 +110,44 @@ export function TopicFromDocumentForm() {
   const canGenerate =
     !isBusy && (files.length > 0 || pastedText.trim().length > 0);
 
-  const documentFormData = () => {
+  /** 資料のフォーム値。material を渡すとファイルの代わりにその文章を資料にする */
+  const documentFormData = (material?: string) => {
     const formData = new FormData();
-    for (const file of files) formData.append("files", file);
-    formData.append("text", pastedText);
+    if (material === undefined) {
+      for (const file of files) formData.append("files", file);
+    }
+    formData.append("text", material ?? pastedText);
     return formData;
+  };
+
+  /**
+   * 自分のAIで作ったものを取り込む。
+   * 質問まで作ってあればそのまま確認画面へ（アプリのAIは使わない）。
+   * 質問がなければ、取り込んだ方針と資料からアプリのAIで下書きだけ作る。
+   */
+  const handleExternalImport = (value: ExternalDraftImport) => {
+    const focus = (value.brief.focus ?? []).join("\n");
+    setFocusPoints(focus);
+    setBriefQuestions(null);
+    if (value.draft) {
+      setError(null);
+      setDraft(toEditableDraft(value.draft));
+      setKnowledgeSource(value.background);
+      setTruncated(false);
+      toast.success("取り込みました。下で内容を確かめてください");
+      setTimeout(() => {
+        document
+          .getElementById("draft-review")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+      return;
+    }
+    const { questions, answers } = briefAsAnswers(value.brief);
+    void handleGenerate({
+      brief: formatBriefAnswers(questions, answers),
+      focus,
+      material: value.background,
+    });
   };
 
   /** AIに資料を読んでもらい、管理者への質問を作ってもらう */
@@ -145,12 +190,13 @@ export function TopicFromDocumentForm() {
   };
 
   const handleGenerate = async (
-    opts: { brief?: string; focus?: string } = {}
+    opts: { brief?: string; focus?: string; material?: string } = {}
   ) => {
     setError(null);
+    setDraft(null);
     setIsGenerating(true);
     try {
-      const formData = documentFormData();
+      const formData = documentFormData(opts.material);
       formData.append("instructions", instructions);
       formData.append("focus_points", opts.focus ?? focusPoints);
       formData.append("brief", opts.brief ?? "");
@@ -227,113 +273,131 @@ export function TopicFromDocumentForm() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">1. 資料を入れる</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <p className="text-base text-gray-700">
-            紹介したいもの（商品・文化など）の資料を入れて、下の大きなボタンを押してください。AIが資料を読んで、どんな調査にしたいかをいくつか質問します。答えると、AIが海外の人へのインタビューの質問を作ります。
-          </p>
-          <Dropzone
-            onFilesAccepted={setFiles}
-            maxFiles={MAX_FILES}
-            maxSize={MAX_DOCUMENT_FILE_SIZE}
-            accept={DOCUMENT_ACCEPT}
-            disabled={isBusy}
-          />
-          <details className="text-base">
-            <summary className="cursor-pointer text-gray-700">
-              ファイルがないときは、ここを押して文章を貼り付けられます
-            </summary>
-            <Textarea
-              id="pasted-text"
-              aria-label="資料の文章"
-              value={pastedText}
-              onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Webページの本文やメモなど"
-              rows={6}
-              disabled={isBusy}
-              className="mt-2"
-            />
-          </details>
-          <Button
-            type="button"
-            size="lg"
-            onClick={handleReadDocument}
-            disabled={!canGenerate}
-            className="h-16 w-full text-xl"
-          >
-            {isReading ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <Sparkles className="h-6 w-6" />
-            )}
-            {isReading
-              ? "AIが資料を読んでいます...（30秒ほど）"
-              : "AIに資料を読んでもらう"}
-          </Button>
+      <ExternalDraftImportCard
+        disabled={isBusy}
+        onImport={handleExternalImport}
+      />
 
-          <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">
-              くわしい設定（質問に答えずに作る・AIへの指示を書く）
-            </summary>
-            <div className="mt-3 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="focus-points">特に聞きたいこと（任意）</Label>
-                <Textarea
-                  id="focus-points"
-                  value={focusPoints}
-                  onChange={(e) => setFocusPoints(e.target.value)}
-                  placeholder={
-                    "例: 価格が高いと感じるか、いくらなら買うか\n贈り物にしたいと思うか\n使い方がわかりにくい点はないか"
-                  }
-                  rows={3}
-                  disabled={isBusy}
-                />
-                <p className="text-sm text-gray-500">
-                  AIの質問に答えると、ここは自動で埋まります。インタビュー中もAIがここを重点的に聞きます。回答者には見えません。
+      {SHOW_APP_AI_FLOW && (
+        <details className="rounded-md border bg-white p-4">
+          <summary className="cursor-pointer text-base text-gray-700">
+            自分のAIがないときは、ここを押すと、このアプリのAIで作れます
+          </summary>
+          <div className="mt-4 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl">資料を入れる</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <p className="text-base text-gray-700">
+                  紹介したいもの（商品・文化など）の資料を入れて、下の大きなボタンを押してください。AIが資料を読んで、どんな調査にしたいかをいくつか質問します。答えると、AIが海外の人へのインタビューの質問を作ります。
                 </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="instructions">AIへの追加の指示（任意）</Label>
-                <Textarea
-                  id="instructions"
-                  value={instructions}
-                  onChange={(e) => setInstructions(e.target.value)}
-                  placeholder="例: 20〜30代の欧米の人向けに作ってほしい／質問は6問にしてほしい"
-                  rows={3}
+                <Dropzone
+                  onFilesAccepted={setFiles}
+                  maxFiles={MAX_FILES}
+                  maxSize={MAX_DOCUMENT_FILE_SIZE}
+                  accept={DOCUMENT_ACCEPT}
                   disabled={isBusy}
                 />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleGenerate()}
-                disabled={!canGenerate}
-              >
-                {isGenerating && !briefQuestions ? (
-                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4 mr-1" />
-                )}
-                AIの質問に答えずに下書きを作る
-              </Button>
-            </div>
-          </details>
-        </CardContent>
-      </Card>
+                <details className="text-base">
+                  <summary className="cursor-pointer text-gray-700">
+                    ファイルがないときは、ここを押して文章を貼り付けられます
+                  </summary>
+                  <Textarea
+                    id="pasted-text"
+                    aria-label="資料の文章"
+                    value={pastedText}
+                    onChange={(e) => setPastedText(e.target.value)}
+                    placeholder="Webページの本文やメモなど"
+                    rows={6}
+                    disabled={isBusy}
+                    className="mt-2"
+                  />
+                </details>
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={handleReadDocument}
+                  disabled={!canGenerate}
+                  className="h-16 w-full text-xl"
+                >
+                  {isReading ? (
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-6 w-6" />
+                  )}
+                  {isReading
+                    ? "AIが資料を読んでいます...（30秒ほど）"
+                    : "AIに資料を読んでもらう"}
+                </Button>
 
-      {briefQuestions && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">2. AIからの質問に答える</h2>
-          <BriefInterview
-            key={briefQuestions.map((q) => q.question).join("|")}
-            questions={briefQuestions}
-            disabled={isBusy}
-            onFinish={handleBriefFinish}
-          />
-        </div>
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-gray-600">
+                    くわしい設定（質問に答えずに作る・AIへの指示を書く）
+                  </summary>
+                  <div className="mt-3 space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="focus-points">
+                        特に聞きたいこと（任意）
+                      </Label>
+                      <Textarea
+                        id="focus-points"
+                        value={focusPoints}
+                        onChange={(e) => setFocusPoints(e.target.value)}
+                        placeholder={
+                          "例: 価格が高いと感じるか、いくらなら買うか\n贈り物にしたいと思うか\n使い方がわかりにくい点はないか"
+                        }
+                        rows={3}
+                        disabled={isBusy}
+                      />
+                      <p className="text-sm text-gray-500">
+                        AIの質問に答えると、ここは自動で埋まります。インタビュー中もAIがここを重点的に聞きます。回答者には見えません。
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="instructions">
+                        AIへの追加の指示（任意）
+                      </Label>
+                      <Textarea
+                        id="instructions"
+                        value={instructions}
+                        onChange={(e) => setInstructions(e.target.value)}
+                        placeholder="例: 20〜30代の欧米の人向けに作ってほしい／質問は6問にしてほしい"
+                        rows={3}
+                        disabled={isBusy}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleGenerate()}
+                      disabled={!canGenerate}
+                    >
+                      {isGenerating && !briefQuestions ? (
+                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-4 w-4 mr-1" />
+                      )}
+                      AIの質問に答えずに下書きを作る
+                    </Button>
+                  </div>
+                </details>
+              </CardContent>
+            </Card>
+
+            {briefQuestions && (
+              <div className="space-y-3">
+                <h2 className="text-xl font-semibold">AIからの質問に答える</h2>
+                <BriefInterview
+                  key={briefQuestions.map((q) => q.question).join("|")}
+                  questions={briefQuestions}
+                  disabled={isBusy}
+                  onFinish={handleBriefFinish}
+                />
+              </div>
+            )}
+          </div>
+        </details>
       )}
 
       {isGenerating && (
@@ -351,6 +415,7 @@ export function TopicFromDocumentForm() {
 
       {draft && (
         <>
+          <div id="draft-review" />
           {truncated && (
             <div className="rounded-md bg-yellow-50 p-4 text-sm text-yellow-800">
               資料が長いため、後半の一部を省いて生成しました。
@@ -359,7 +424,7 @@ export function TopicFromDocumentForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>3. 調査の紹介ページを確認する</CardTitle>
+              <CardTitle>調査の紹介ページを確認する</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -415,7 +480,7 @@ export function TopicFromDocumentForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>4. インタビューの質問を確認する</CardTitle>
+              <CardTitle>インタビューの質問を確認する</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">

@@ -87,6 +87,58 @@ export function pickByPriority<T extends Candidate>(
   return candidates.filter((c) => keep.has(c));
 }
 
+/** 「もう少し答える」を選んだときに足す質問数 */
+export const EXTRA_QUESTIONS = 3;
+
+/**
+ * 「もう少し答える」を選んだあとに聞ける深掘り。
+ * 一部だけの点の続き → 浅い答えの理由 → まだ深掘りしていない点、の順。
+ * 深掘りの上限は、点の設定より1回だけ多くしてよい。
+ */
+function deepenCandidates(
+  set: PillarSet,
+  memo: AnswerMemo
+): Array<{ pointId: string; mode: "missing" | "reason" }> {
+  const scored: Array<{
+    pointId: string;
+    mode: "missing" | "reason";
+    rank: number;
+    i: number;
+  }> = [];
+  orderedPoints(set).forEach(({ pillar, point }, i) => {
+    if (!pillarApplies(pillar.askIf, memo)) return;
+    const pm = pointMemoOf(memo, point.id);
+    if (pm.followUps >= point.followUp.max + 1) return;
+    if (pm.status === "partial") {
+      scored.push({ pointId: point.id, mode: "missing", rank: 0, i });
+    } else if (pm.status === "answered") {
+      const rank = pm.depth === "shallow" ? 1 : pm.followUps === 0 ? 2 : 3;
+      scored.push({ pointId: point.id, mode: "reason", rank, i });
+    }
+  });
+  return scored
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(({ pointId, mode }) => ({ pointId, mode }));
+}
+
+/** 選んだ質問数が終わったあとに、まだ聞けることがあるか（続けるかを聞いてよいか） */
+export function hasMoreToAsk(set: PillarSet, memo: AnswerMemo): boolean {
+  return (
+    nextCandidates(set, memo, false).length > 0 ||
+    deepenCandidates(set, memo).length > 0
+  );
+}
+
+/** 「もう少し答える」を選んだ: 今までに聞いた数から質問数を足す */
+export function extendQuestionLimit(memo: AnswerMemo): AnswerMemo {
+  return {
+    ...memo,
+    awaitingMore: false,
+    extended: true,
+    questionLimit: totalAsked(memo) + EXTRA_QUESTIONS,
+  };
+}
+
 /**
  * 進行係。回答メモだけを見て次の一手をルールで決める（AIは使わない）。
  * 上から順に当てはまったものを選ぶ:
@@ -99,7 +151,9 @@ export function pickByPriority<T extends Candidate>(
  * 6. 設定順で、条件(askIf)に合う点のうち、
  *    自分から話して「一部」になった点 → 足りない部分 / まだの点 → 最初の質問
  *    （質問数が足りなければ、優先度の高い点だけを聞く）
- * 7. 残りなし → まとめ
+ * 7. 「もう少し答える」を選んだあとなら、深掘りを聞く
+ * 8. 残りなし → まとめ
+ * （「もう少し答える」を選んだあとは、時間では打ち切らない）
  */
 export function planNextAction({
   set,
@@ -110,10 +164,14 @@ export function planNextAction({
   if (userWantsToEnd) return { kind: "summary", reason: "user_end" };
 
   const elapsed = elapsedMinutes(memo, now);
-  if (elapsed > set.durationMinutes + OVERTIME_MINUTES || memo.turns >= MAX_TURNS) {
+  if (
+    memo.turns >= MAX_TURNS ||
+    (!memo.extended && elapsed > set.durationMinutes + OVERTIME_MINUTES)
+  ) {
     return { kind: "summary", reason: "time" };
   }
-  const shortOnTime = set.durationMinutes - elapsed < SHORT_ON_TIME_MINUTES;
+  const shortOnTime =
+    !memo.extended && set.durationMinutes - elapsed < SHORT_ON_TIME_MINUTES;
 
   const limit = memo.questionLimit;
   const budget = limit == null ? Number.POSITIVE_INFINITY : limit - totalAsked(memo);
@@ -143,6 +201,11 @@ export function planNextAction({
 
   const next = pickByPriority(candidates, budget, memo.priority)[0];
   if (next) return { kind: "ask", pointId: next.point.id, mode: next.mode };
+
+  if (memo.extended) {
+    const deeper = deepenCandidates(set, memo)[0];
+    if (deeper) return { kind: "ask", ...deeper };
+  }
 
   return { kind: "summary", reason: "done" };
 }

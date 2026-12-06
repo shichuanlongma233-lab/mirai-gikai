@@ -93,6 +93,10 @@ export const answerMemoSchema = z.object({
   questionLimit: z.number().int().min(1).nullable().default(null),
   /** 質問数が足りないときに優先する点の順（「特に聞きたいこと」に近い順） */
   priority: z.array(z.string()).default([]),
+  /** 選んだ質問数が終わり、「もう少し答えるか・終わるか」の返事を待っている */
+  awaitingMore: z.boolean().default(false),
+  /** 回答者が「もう少し答える」を選んだ（深掘りの質問を足す） */
+  extended: z.boolean().default(false),
 });
 export type AnswerMemo = z.infer<typeof answerMemoSchema>;
 

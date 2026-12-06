@@ -16,7 +16,12 @@ import {
   type PointUpdate,
   type ShownChoice,
 } from "./memo";
-import { planNextAction, recordAction } from "./planner";
+import {
+  extendQuestionLimit,
+  hasMoreToAsk,
+  planNextAction,
+  recordAction,
+} from "./planner";
 import {
   buildRecorderPrompt,
   buildWriterPrompt,
@@ -64,6 +69,38 @@ export const ENGINE_LANGUAGE_NAMES: Record<EngineLocale, string> = {
   zh: "簡体字中国語（简体中文）",
   ko: "韓国語（한국어）",
 };
+
+/** 選んだ質問数が終わったときに、続けるかを聞く決まった文（AIを使わない） */
+export const MORE_OFFER_TEXTS: Record<EngineLocale, string> = {
+  ja: "ご用意した質問はここまでです。ありがとうございました。よろしければ、もう少しくわしくお聞きしてもよいですか？ここで終わりにすることもできます。",
+  en: "That's all the questions I had planned — thank you! Would you be willing to answer a few more in-depth questions, or would you like to finish here?",
+  zh: "预定的问题到此为止，非常感谢！您愿意再回答几个更深入的问题吗？也可以在这里结束。",
+  ko: "준비한 질문은 여기까지입니다. 감사합니다! 조금 더 자세한 질문에 답해 주실 수 있을까요? 여기서 마치셔도 됩니다.",
+};
+
+export const MORE_OFFER_CHOICES: Record<
+  EngineLocale,
+  { more: string; end: string }
+> = {
+  ja: { more: "もう少し答える", end: "ここで終わる" },
+  en: { more: "Answer a few more", end: "Finish here" },
+  zh: { more: "再回答几个", end: "到此结束" },
+  ko: { more: "조금 더 답하기", end: "여기서 마치기" },
+};
+
+/** 続けるかの返事がボタンの文字と同じなら "more" / "end"。違えば null */
+export function matchMoreChoice(text: string): "more" | "end" | null {
+  const t = normalizeChoiceText(text);
+  for (const c of Object.values(MORE_OFFER_CHOICES)) {
+    if (normalizeChoiceText(c.more) === t) return "more";
+    if (normalizeChoiceText(c.end) === t) return "end";
+  }
+  return null;
+}
+
+function normalizeChoiceText(s: string): string {
+  return s.normalize("NFKC").trim().toLowerCase().replace(/[。.!！]+$/u, "");
+}
 
 /** まとめに移るときの決まった文（AIを使わない） */
 export const CLOSING_TEXTS: Record<EngineLocale, string> = {
@@ -184,6 +221,46 @@ export async function runTurn(
   const now = deps.now?.() ?? new Date();
   let memo: AnswerMemo = { ...input.memo, turns: input.memo.turns + 1 };
 
+  // 0. 「もう少し答えるか・終わるか」への返事
+  if (memo.awaitingMore) {
+    memo = { ...memo, awaitingMore: false };
+    let choice = matchMoreChoice(input.userMessage);
+    let utterance: UtteranceKind | null = null;
+    let updates: PointUpdate[] = [];
+    if (!choice) {
+      // 文字で書かれたら記録係に読んでもらい、「終わりたい」以外なら続ける
+      const recorded = await deps.record(
+        buildRecorderPrompt({
+          set: ctx.set,
+          memo,
+          lastQuestion: input.lastQuestion,
+          userMessage: input.userMessage,
+        })
+      );
+      utterance = recorded.utterance;
+      updates = recorded.updates.map((u) => ({
+        id: u.id,
+        status: u.status,
+        value: u.value,
+        quote: u.quote,
+        missing: u.missing,
+        depth: u.depth,
+      }));
+      memo = markNotApplicable(ctx.set, applyUpdates(memo, updates, ctx.set));
+      choice = utterance === "end" ? "end" : "more";
+    }
+    if (choice === "more") memo = extendQuestionLimit(memo);
+    return askOrClose(ctx, deps, memo, {
+      now,
+      recent: input.recent.slice(-4),
+      isOpening: false,
+      utterance,
+      updates,
+      userWantsToEnd: choice === "end",
+      noOffer: true,
+    });
+  }
+
   // 1. 記録係（選択肢を押しただけならAIを使わない）
   let utterance: UtteranceKind = "answer";
   let updates: PointUpdate[] = matchShownChoice(memo, input.userMessage) ?? [];
@@ -242,6 +319,8 @@ async function askOrClose(
     updates: PointUpdate[];
     userWantsToEnd?: boolean;
     forced?: Extract<Action, { kind: "ask" }> | null;
+    /** 続けるかを聞かずにまとめへ進む（返事を受けた直後） */
+    noOffer?: boolean;
   }
 ): Promise<EngineResult> {
   const action =
@@ -252,6 +331,36 @@ async function askOrClose(
       now: opts.now,
       userWantsToEnd: opts.userWantsToEnd,
     });
+  // 選んだ質問数が終わったら、すぐまとめずに「もう少し答えるか」を聞く
+  if (
+    action.kind === "summary" &&
+    (action.reason === "limit" || action.reason === "done") &&
+    memoIn.questionLimit != null &&
+    !opts.noOffer &&
+    !opts.isOpening &&
+    hasMoreToAsk(ctx.set, memoIn)
+  ) {
+    const choices = MORE_OFFER_CHOICES[ctx.locale];
+    const memo: AnswerMemo = {
+      ...memoIn,
+      awaitingMore: true,
+      shownChoices: [],
+    };
+    return {
+      text: MORE_OFFER_TEXTS[ctx.locale],
+      quickReplies: [choices.more, choices.end],
+      action,
+      memo,
+      nextStage: "chat",
+      pointId: null,
+      pillarName: null,
+      utterance: opts.utterance,
+      updates: opts.updates,
+      remainingQuestions: 0,
+      questionLimit: memo.questionLimit,
+    };
+  }
+
   let memo = recordAction(memoIn, action);
 
   if (action.kind === "summary") {

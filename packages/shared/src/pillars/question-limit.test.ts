@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type EngineDeps,
   remainingQuestionsOf,
+  runTurn,
   startInterview,
 } from "./engine";
 import { applyUpdates, createMemo, type AnswerMemo } from "./memo";
@@ -11,7 +12,7 @@ import {
   parseQuestionCount,
   rankPointsByFocusText,
 } from "./question-limit";
-import { type PillarSet, pillarSetSchema } from "./schema";
+import { orderedPoints, type PillarSet, pillarSetSchema } from "./schema";
 
 const T0 = new Date("2026-12-04T00:00:00Z");
 
@@ -210,5 +211,107 @@ describe("残りの質問数", () => {
     expect(remainingQuestionsOf(memo, false)).toBe(5);
     expect(remainingQuestionsOf(memo, true)).toBe(0);
     expect(remainingQuestionsOf(createMemo(s, T0), false)).toBeNull();
+  });
+});
+
+describe("選んだ数が終わったら、続けるかを聞く", () => {
+  const ctx = { set: set(), locale: "ja" as const, material: "" };
+  function deps(utterance: "answer" | "end" = "answer"): EngineDeps {
+    return {
+      now: () => T0,
+      record: async () => ({ utterance, updates: [] }),
+      write: async () => ({ text: "もう少し教えてください", quick_replies: null }),
+    };
+  }
+  /** 3問聞き終えた（浅い答え）メモ */
+  function finished(): AnswerMemo {
+    const s = set();
+    let m = createMemo(s, T0, 1, { questionLimit: 3 });
+    for (let i = 0; i < 3; i++) {
+      const a = planNextAction({ set: s, memo: m, now: T0 });
+      if (a.kind !== "ask") throw new Error("ask");
+      m = answer(recordAction(m, a), s, "shallow");
+    }
+    return m;
+  }
+
+  it("まとめずに、続けるか・終わるかのボタンを出す", async () => {
+    const r = await runTurn(ctx, deps(), {
+      memo: finished(),
+      userMessage: "q",
+      lastQuestion: "?",
+      recent: [],
+    });
+    expect(r.nextStage).toBe("chat");
+    expect(r.quickReplies).toEqual(["もう少し答える", "ここで終わる"]);
+    expect(r.memo.awaitingMore).toBe(true);
+    expect(r.remainingQuestions).toBe(0);
+  });
+
+  it("「もう少し答える」なら3問足して続ける", async () => {
+    const offered = await runTurn(ctx, deps(), {
+      memo: finished(),
+      userMessage: "q",
+      lastQuestion: "?",
+      recent: [],
+    });
+    const r = await runTurn(ctx, deps(), {
+      memo: offered.memo,
+      userMessage: "もう少し答える",
+      lastQuestion: offered.text,
+      recent: [],
+    });
+    expect(r.nextStage).toBe("chat");
+    expect(r.action.kind).toBe("ask");
+    expect(r.memo.extended).toBe(true);
+    expect(r.remainingQuestions).toBe(3);
+  });
+
+  it("「ここで終わる」ならまとめへ進む", async () => {
+    const offered = await runTurn(ctx, deps(), {
+      memo: finished(),
+      userMessage: "q",
+      lastQuestion: "?",
+      recent: [],
+    });
+    const r = await runTurn(ctx, deps(), {
+      memo: offered.memo,
+      userMessage: "ここで終わる",
+      lastQuestion: offered.text,
+      recent: [],
+    });
+    expect(r.nextStage).toBe("summary");
+  });
+
+  it("文字で「もう終わりたい」と書いたらまとめへ進む", async () => {
+    const offered = await runTurn(ctx, deps(), {
+      memo: finished(),
+      userMessage: "q",
+      lastQuestion: "?",
+      recent: [],
+    });
+    const r = await runTurn(ctx, deps("end"), {
+      memo: offered.memo,
+      userMessage: "もう大丈夫です",
+      lastQuestion: offered.text,
+      recent: [],
+    });
+    expect(r.nextStage).toBe("summary");
+  });
+
+  it("質問数を選んでいなければ聞かずにまとめる", async () => {
+    const s = set();
+    let m = createMemo(s, T0);
+    for (const { point } of orderedPoints(s)) {
+      m = recordAction(m, { kind: "ask", pointId: point.id, mode: "first" });
+      m = answer(m, s, "enough");
+    }
+    const r = await runTurn(ctx, deps(), {
+      memo: m,
+      userMessage: "q",
+      lastQuestion: "?",
+      recent: [],
+    });
+    expect(r.nextStage).toBe("summary");
   });
 });

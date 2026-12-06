@@ -43,63 +43,57 @@ export default async function Home() {
       <LanguageChooser suggested={locale} />
       {chosen && !profile && <ProfileChooser locale={locale} />}
       <Container>
-        <div className="pt-24 pb-10 md:py-16 text-center">
-          <div className="mb-6">
+        <div className="mx-auto max-w-[640px] pt-24 pb-10 md:py-16">
+          <div className="mb-6 flex justify-end">
             <LanguageButtons current={locale} />
           </div>
-          <div className="relative isolate mx-auto flex max-w-[560px] flex-col items-center rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-8">
+          <div className="flex items-end justify-between gap-4 border-b-[1.5px] border-qa-ink pb-6">
+            <div className="min-w-0">
+              <h1 className="text-[28px] font-bold leading-[1.4] text-qa-ink md:text-4xl">
+                {t.home.title}
+              </h1>
+              <p className="mt-3 leading-relaxed text-qa-ink-muted">
+                {t.home.lead}
+              </p>
+            </div>
             <Image
               src="/illustrations/qa-person.svg"
               alt=""
-              width={60}
-              height={88}
-              className="absolute -top-8 left-3"
+              width={74}
+              height={108}
+              className="shrink-0"
             />
-            <h1 className="relative mt-4 text-xl md:text-2xl font-bold text-qa-ink">
-              {t.home.title}
-            </h1>
-            <p className="relative mt-3 text-qa-ink-muted leading-relaxed">
-              {t.home.lead}
-            </p>
           </div>
 
           {topics.length === 0 ? (
-            <p className="mt-10 text-gray-500">{t.home.empty}</p>
+            <p className="mt-10 text-qa-ink-muted">{t.home.empty}</p>
           ) : (
             <>
-              <h2 className="mt-10 text-sm font-bold text-qa-ink-muted">
+              <h2 className="mt-8 font-qa-hand text-base text-qa-ink-muted">
                 {t.home.listTitle(topics.length)}
               </h2>
-              <ul className="mt-3 grid gap-4 text-left md:grid-cols-2">
-                {topics.map((topic) => (
-                  <li key={topic.id}>
+              <ol className="mt-2">
+                {topics.map((topic, index) => (
+                  <li key={topic.id} className="border-b border-qa-ink/30">
                     <Link
                       href={getInterviewLPLink(topic.id) as Route}
-                      className="flex h-full flex-col overflow-hidden rounded-3xl border-[1.5px] border-qa-ink bg-qa-card transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="group flex gap-4 py-5 transition-colors hover:bg-qa-card"
                     >
-                      {topic.thumbnailUrl && (
-                        <div className="relative aspect-[16/9] w-full bg-gray-100">
-                          <Image
-                            src={topic.thumbnailUrl}
-                            alt=""
-                            fill
-                            sizes="(min-width: 768px) 50vw, 100vw"
-                            className="object-cover"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-1 flex-col p-5">
-                        <h3 className="text-lg font-bold text-qa-ink">
+                      <span className="font-qa-hand text-2xl leading-none text-qa-ink-muted">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <h3 className="text-lg font-bold leading-[1.5] text-qa-ink group-hover:underline">
                           {topic.title}
                         </h3>
                         {topic.summary && (
-                          <p className="mt-2 text-sm text-gray-600 line-clamp-3">
+                          <p className="mt-1.5 text-sm leading-relaxed text-qa-ink-muted line-clamp-2">
                             {topic.summary}
                           </p>
                         )}
-                        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                        <div className="mt-3 flex items-center justify-between gap-3">
                           {topic.estimatedDuration !== null ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                            <span className="inline-flex items-center gap-1 text-xs text-qa-ink-muted">
                               <Clock className="size-3.5" aria-hidden />
                               {t.duration.minutes(topic.estimatedDuration)}
                             </span>
@@ -114,7 +108,7 @@ export default async function Home() {
                     </Link>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </>
           )}
         </div>
@@ -134,7 +128,6 @@ async function toTopicCard(bill: InterviewOpenBill, locale: Locale) {
     id: bill.id,
     title: intro.title,
     summary: intro.summary,
-    thumbnailUrl: bill.thumbnail_url,
     estimatedDuration: bill.estimatedDuration,
   };
 }

@@ -165,8 +165,8 @@ export function InterviewChatClient({
   );
 
   return (
-    <div className="h-dvh md:h-[calc(100dvh-96px)] bg-qa-paper">
-      <div className="flex flex-col h-full pt-23 md:pt-10 bg-qa-paper md:rounded-t-[36px] md:px-12">
+    <div className="h-dvh md:h-[calc(100dvh-64px)] bg-qa-paper">
+      <div className="flex flex-col h-full pt-20 md:pt-6 bg-qa-paper md:px-12">
         {showProgressBar && progress && (
           <div className="px-4 pb-1">
             <InterviewProgressBar

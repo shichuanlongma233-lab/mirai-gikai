@@ -18,7 +18,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="bg-mirai-gradient text-slate-900">
+    <footer className="border-t-[1.5px] border-qa-ink bg-qa-card text-qa-ink">
       <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-20 text-center">
         <FooterLogoSection />
         <FooterPrimaryLinks />

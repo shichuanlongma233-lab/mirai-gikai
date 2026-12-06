@@ -26,7 +26,7 @@ export default async function MainGroupLayout({
 
       <MainLayout>
         <Header />
-        <main className="min-h-dvh md:min-h-[calc(100dvh-96px)] bg-mirai-surface">
+        <main className="min-h-dvh md:min-h-[calc(100dvh-64px)] bg-mirai-surface">
           {children}
         </main>
         <Footer />

@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,14 +30,6 @@ interface InterviewLPPageProps {
   /** 回答者の言語に翻訳したトピックの紹介 */
   intro?: TopicIntro;
 }
-
-/** 特徴のアイコン。文言は辞書の lp.features と同じ順に対応する */
-const FEATURE_ICONS: { iconSrc: string; iconSize: { w: number; h: number } }[] =
-  [
-    { iconSrc: "/icons/interview-ear.svg", iconSize: { w: 21, h: 29 } },
-    { iconSrc: "/icons/interview-messages.svg", iconSize: { w: 33, h: 26 } },
-    { iconSrc: "/icons/interview-landmark.svg", iconSize: { w: 30, h: 29 } },
-  ];
 
 function _InterviewLPHeader({ bill }: { bill: BillWithContent }) {
   // 画像が無いときは灰色の箱を出さず、ヘッダーに隠れない分の余白だけ取る
@@ -72,48 +64,46 @@ function _InterviewLPHero({
   t: Dictionary;
 }) {
   return (
-    <div className="flex flex-col items-center gap-6 px-4">
+    <div className="flex w-full max-w-[560px] flex-col gap-6">
       <LanguageSwitcher className="self-end" />
-      <div className="relative isolate mt-10 flex w-full max-w-[560px] flex-col items-center gap-3 rounded-t-[120px] rounded-b-3xl bg-qa-card px-6 pt-12 pb-6">
+      <div className="flex items-end justify-between gap-4 border-b-[1.5px] border-qa-ink pb-6">
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <span className="-rotate-2 rounded-full border-[1.5px] border-qa-ink px-4 py-1 font-qa-hand text-sm text-qa-ink">
+            {t.lp.badge}
+          </span>
+          <p className="text-sm font-bold text-qa-ink-muted">{t.lp.title}</p>
+          <h1 className="text-[26px] font-bold leading-[1.45] text-qa-ink">
+            {topicTitle}
+          </h1>
+          {sessionInfo && <InterviewStatusBadge status={sessionInfo.status} />}
+        </div>
         <Image
           src="/illustrations/qa-person.svg"
           alt=""
-          width={60}
-          height={88}
-          className="absolute -top-8 left-3"
+          width={74}
+          height={108}
+          className="shrink-0"
         />
-        <span className="relative -rotate-3 rounded-full border-[1.5px] border-qa-ink px-4 py-1 font-qa-hand text-sm text-qa-ink">
-          {t.lp.badge}
-        </span>
-        <h1 className="relative text-xl font-bold text-center leading-[1.5] text-qa-ink">
-          {t.lp.title}
-        </h1>
-        <p className="relative text-center text-lg font-bold leading-[1.7] text-qa-ink">
-          {topicTitle}
-        </p>
-        {sessionInfo && <InterviewStatusBadge status={sessionInfo.status} />}
       </div>
 
-      <div className="flex flex-col gap-4 w-full max-w-[334px] pl-4">
-        {FEATURE_ICONS.map((feature, index) => (
-          <div key={feature.iconSrc} className="flex items-center gap-4">
-            <div className="flex-shrink-0 w-[54px] h-[54px] bg-qa-card border-[1.5px] border-qa-ink rounded-[30px] flex items-center justify-center">
-              <Image
-                src={feature.iconSrc}
-                alt=""
-                width={feature.iconSize.w}
-                height={feature.iconSize.h}
-              />
-            </div>
-            <span className="text-[15px] font-medium text-black leading-[1.73] whitespace-pre-line">
-              {t.lp.features[index]}
+      <ol className="flex flex-col">
+        {t.lp.features.map((feature, index) => (
+          <li
+            key={feature}
+            className="flex items-baseline gap-4 border-b border-qa-ink/30 py-3"
+          >
+            <span className="font-qa-hand text-lg text-qa-ink-muted">
+              {String(index + 1).padStart(2, "0")}
             </span>
-          </div>
+            <span className="text-[15px] font-medium leading-[1.73] text-qa-ink whitespace-pre-line">
+              {feature}
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {sessionInfo?.status !== "completed" && (
-        <div className="w-full max-w-[560px] mt-2 flex flex-col gap-3">
+        <div className="flex w-full flex-col gap-3">
           <InterviewActionButtons
             billId={billId}
             sessionInfo={sessionInfo}
@@ -133,11 +123,11 @@ function _InterviewOverviewSection({
   t: Dictionary;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
-      <h2 className="text-[22px] font-bold text-black leading-[1.64]">
+    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+      <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.overviewTitle}
       </h2>
-      <div className="space-y-4 text-[15px] font-normal text-black leading-[1.87]">
+      <div className="space-y-4 text-[15px] font-normal text-qa-ink leading-[1.87]">
         <p>
           {t.lp.overviewBefore}
           <span className="font-bold">{intro.title}</span>
@@ -176,11 +166,11 @@ function _InterviewDurationSection({
   }
 
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-2">
-      <h2 className="text-[22px] font-bold text-black leading-[1.64]">
+    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-2">
+      <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.durationTitle}
       </h2>
-      <p className="text-[22px] font-bold text-primary-accent leading-[1.64]">
+      <p className="font-qa-hand text-2xl text-qa-ink leading-[1.64]">
         {durationText}
       </p>
     </div>
@@ -199,23 +189,18 @@ function _InterviewThemesSection({
   }
 
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
-      <h2 className="text-[22px] font-bold text-black leading-[1.64]">
+    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+      <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.themesTitle}
       </h2>
       <div className="flex flex-col gap-3">
         {themes.map((theme) => (
           <div key={theme} className="flex gap-2">
-            <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center">
-              <Image
-                src="/icons/check-icon.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="object-contain mt-2"
-              />
-            </div>
-            <span className="text-[15px] font-normal text-black leading-[1.87]">
+            <Check
+              className="mt-1.5 size-4 flex-shrink-0 text-qa-ink"
+              aria-hidden
+            />
+            <span className="text-[15px] font-normal text-qa-ink leading-[1.87]">
               {theme}
             </span>
           </div>
@@ -233,11 +218,11 @@ function _InterviewNoticeSection({
   showContentLanguageNote: boolean;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto bg-qa-card rounded-3xl p-6 space-y-4">
-      <h2 className="text-[22px] font-bold text-black leading-[1.64]">
+    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+      <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.noticeTitle}
       </h2>
-      <div className="space-y-3 text-[13px] font-normal text-black leading-[1.69]">
+      <div className="space-y-3 text-[13px] font-normal text-qa-ink leading-[1.69]">
         <p>{t.lp.notice1}</p>
         <p>{t.lp.notice2}</p>
         {showContentLanguageNote && <p>{t.lp.contentLanguageNote}</p>}
@@ -261,7 +246,7 @@ function _InterviewDisclosureLink({
     <div className="w-full max-w-[560px] mx-auto">
       <Link
         href={disclosureLink as Route}
-        className="text-xs text-black leading-[1.83] underline underline-offset-2 hover:opacity-70 transition-opacity"
+        className="text-xs text-qa-ink leading-[1.83] underline underline-offset-2 hover:opacity-70 transition-opacity"
       >
         {t.lp.disclosureLink}
       </Link>
@@ -309,7 +294,7 @@ export function InterviewLPPage({
     themes: interviewConfig.themes ?? [],
   };
   return (
-    <div className="flex flex-col gap-8 pb-8 bg-mirai-light-gradient">
+    <div className="flex flex-col gap-8 pb-8 bg-qa-paper">
       <_InterviewLPHeader bill={bill} />
       <div className="flex flex-col items-center gap-8 px-4">
         {!previewToken && (

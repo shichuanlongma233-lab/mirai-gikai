@@ -45,10 +45,11 @@ describe("findExternalPromptTemplate", () => {
 });
 
 describe("分野ごとのお願い文", () => {
-  it("海外向けと会員向けの2つ", () => {
+  it("海外向け・会員向け・ふだんのやり方の3つ", () => {
     expect(EXTERNAL_PROMPT_TEMPLATES.map((t) => t.id)).toEqual([
       "overseas",
       "member",
+      "habit",
     ]);
   });
 
@@ -61,8 +62,16 @@ describe("分野ごとのお願い文", () => {
     expect(prompt).not.toContain("海外に住む一般の人");
   });
 
+  it("ふだんのやり方は、していない人にも聞くように書く", () => {
+    const prompt = buildExternalDraftPrompt(
+      findExternalPromptTemplate("habit")
+    );
+    expect(prompt).toContain("「していない」「やめた」人も");
+    expect(prompt).not.toContain("海外に住む一般の人");
+  });
+
   it("細かい目的は、選んだものだけを使うように書く", () => {
-    for (const t of EXTERNAL_PROMPT_TEMPLATES) {
+    for (const t of EXTERNAL_PROMPT_TEMPLATES.filter((t) => t.id !== "habit")) {
       expect(buildExternalDraftPrompt(t)).toContain(
         "私が「決めたいこと」で選んだものだけを使う"
       );

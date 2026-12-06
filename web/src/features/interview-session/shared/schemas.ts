@@ -1,9 +1,9 @@
-import { z } from "zod";
 import type { ContentRichnessResult } from "@mirai-gikai/shared/content-richness/schemas";
 import {
   type InterviewReportData,
   interviewReportSchema,
 } from "@mirai-gikai/shared/interview-report/schema";
+import { z } from "zod";
 
 // 意見スキーマ・レポートスキーマは web/admin 共通のため @mirai-gikai/shared に集約。
 // 既存の web 内 import を壊さないよう re-export する。
@@ -74,6 +74,8 @@ export const interviewChatResponseSchema = z.object({
   covered_question_ids: z.array(z.string()).optional().nullable(),
   topic_title: z.string().optional().nullable(),
   next_stage: interviewStageSchema.optional(),
+  remaining_questions: z.number().optional().nullable(),
+  question_limit: z.number().optional().nullable(),
 });
 
 export type InterviewChatResponse = z.infer<typeof interviewChatResponseSchema>;

@@ -108,6 +108,7 @@ export const ko: Dictionary = {
     note: "추가로 묻는 질문도 1문항으로 셉니다. 적은 수를 선택하면 특히 중요한 질문부터 여쭙니다.",
   },
   chat: {
+    remainingQuestions: (n: number) => `남은 질문 ${n}개`,
     introTitle: "AI 인터뷰를 시작합니다.",
     introBody: "여러분의 솔직한 감상을 들려주세요.",
     thinking: "생각 중...",

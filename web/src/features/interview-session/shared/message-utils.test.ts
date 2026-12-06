@@ -129,6 +129,8 @@ describe("parseMessageContent", () => {
       quickReplies: ["はい", "いいえ"],
       questionId: "q1",
       topicTitle: "経済政策",
+      remainingQuestions: null,
+      questionLimit: null,
     });
   });
 
@@ -140,6 +142,8 @@ describe("parseMessageContent", () => {
       quickReplies: [],
       questionId: null,
       topicTitle: null,
+      remainingQuestions: null,
+      questionLimit: null,
     });
   });
 
@@ -151,6 +155,8 @@ describe("parseMessageContent", () => {
       quickReplies: [],
       questionId: null,
       topicTitle: null,
+      remainingQuestions: null,
+      questionLimit: null,
     });
   });
 
@@ -163,6 +169,8 @@ describe("parseMessageContent", () => {
       quickReplies: [],
       questionId: null,
       topicTitle: null,
+      remainingQuestions: null,
+      questionLimit: null,
     });
   });
 
@@ -296,5 +304,21 @@ describe("parseMessageContent", () => {
     });
     const result = parseMessageContent(content);
     expect(result.topicTitle).toBeNull();
+  });
+});
+
+describe("parseMessageContent（残りの質問数）", () => {
+  it("remaining_questions と question_limit を読む", () => {
+    const r = parseMessageContent(
+      JSON.stringify({ text: "Q", remaining_questions: 3, question_limit: 5 })
+    );
+    expect(r.remainingQuestions).toBe(3);
+    expect(r.questionLimit).toBe(5);
+  });
+
+  it("なければ null", () => {
+    const r = parseMessageContent(JSON.stringify({ text: "Q" }));
+    expect(r.remainingQuestions).toBeNull();
+    expect(r.questionLimit).toBeNull();
   });
 });

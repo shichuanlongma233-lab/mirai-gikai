@@ -2,8 +2,8 @@ import {
   normalizeReasoningTypes,
   type ReasoningType,
 } from "@mirai-gikai/shared/interview-report/opinion-tags";
-import type { InterviewReportViewData } from "../../shared/schemas";
 import { isValidReport, parseMessageContent } from "../../shared/message-utils";
+import type { InterviewReportViewData } from "../../shared/schemas";
 
 // Re-export from shared for backwards compatibility
 export { isValidReport, parseMessageContent };
@@ -20,6 +20,9 @@ export type ConversationMessage = {
   quickReplies?: string[];
   questionId?: string | null;
   topicTitle?: string | null;
+  /** 今の質問を含めた残りの質問数（質問数を選んでいなければ null） */
+  remainingQuestions?: number | null;
+  questionLimit?: number | null;
 };
 
 /**

@@ -103,6 +103,7 @@ export const zh: Dictionary = {
     note: "追问也算作一个问题。选择较少时，会优先询问最重要的问题。",
   },
   chat: {
+    remainingQuestions: (n: number) => `还剩${n}个问题`,
     introTitle: "AI访谈即将开始。",
     introBody: "请分享您的真实感受。",
     thinking: "思考中...",

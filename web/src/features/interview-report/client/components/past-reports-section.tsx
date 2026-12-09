@@ -16,15 +16,15 @@ export function PastReportsSection({ reports }: PastReportsSectionProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[370px]">
-      <h2 className="text-[15px] font-bold leading-[28px] text-black">
+    <div className="flex flex-col gap-4 w-full max-w-[560px]">
+      <h2 className="border-b-2 border-qa-ink pb-2 text-xl font-bold text-qa-ink">
         {t.lp.pastReports}
       </h2>
       <div className="flex flex-col gap-4">
         {reports.map((report) => (
           <div
             key={report.id}
-            className="border border-black rounded-lg overflow-hidden"
+            className="border-2 border-qa-ink rounded-lg overflow-hidden shadow-[3px_3px_0_0_var(--color-qa-ink)]"
           >
             <ReportCard
               report={report}

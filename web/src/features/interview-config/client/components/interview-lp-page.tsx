@@ -51,12 +51,12 @@ function _InterviewLPCover({
   return (
     <div className="flex w-full max-w-[560px] flex-col gap-5">
       <LanguageSwitcher className="self-end" />
-      <div className="flex flex-col gap-5 overflow-hidden rounded-[28px] bg-qa-ink p-6 text-qa-card">
-        <span className="text-base font-bold tracking-wide text-qa-deco">
+      <div className="flex flex-col gap-5 overflow-hidden rounded-xl border-2 border-qa-ink bg-white p-6 text-qa-ink shadow-[5px_5px_0_0_var(--color-qa-ink)]">
+        <span className="text-base font-bold tracking-wide text-qa-ink-muted">
           {t.lp.badge}
         </span>
         {bill.thumbnail_url && (
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 border-qa-ink">
             <Image
               src={bill.thumbnail_url}
               alt=""
@@ -68,12 +68,17 @@ function _InterviewLPCover({
           </div>
         )}
         <h1 className="text-[28px] font-bold leading-[1.45]">{topicTitle}</h1>
-        <p className="text-lg leading-[1.7] text-qa-card/90">
+        <p className="text-lg leading-[1.7] text-qa-ink-muted">
           {t.lp.coverLead}
           {estimatedDuration !== null &&
             ` ${t.duration.minutes(estimatedDuration)}`}
         </p>
-        {sessionInfo && <InterviewStatusBadge status={sessionInfo.status} />}
+        {sessionInfo && (
+          <InterviewStatusBadge
+            status={sessionInfo.status}
+            className="self-start"
+          />
+        )}
       </div>
 
       {sessionInfo?.status !== "completed" && (
@@ -239,7 +244,7 @@ export function InterviewLPPage({
             <NewInterviewButton billId={bill.id} previewToken={previewToken} />
           </div>
         )}
-        <details className="group w-full max-w-[560px] rounded-2xl border-[1.5px] border-qa-ink bg-qa-card px-5 py-4">
+        <details className="group w-full max-w-[560px] rounded-lg border-2 border-qa-ink bg-qa-card px-5 py-4">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold text-qa-ink">
             {t.lp.moreInfo}
             <ArrowRight className="size-5 transition-transform group-open:rotate-90" />

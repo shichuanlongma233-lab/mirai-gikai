@@ -26,7 +26,6 @@ export const en: Dictionary = {
     lead: "An AI asks for your honest impressions of Japanese culture and products. Choose a topic you are interested in.",
     empty: "There are no topics open for answers right now.",
     listTitle: (n: number) => `Open interviews (${n})`,
-    start: "Answer the interview",
   },
   profile: {
     title: "Tell us a little about yourself",

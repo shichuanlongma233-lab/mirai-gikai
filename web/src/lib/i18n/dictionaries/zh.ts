@@ -25,7 +25,6 @@ export const zh: Dictionary = {
     lead: "AI将请您谈谈对日本文化和商品的真实感受。请选择您感兴趣的话题。",
     empty: "目前没有正在接受回答的话题。",
     listTitle: (n: number) => `正在进行的访谈（${n}个）`,
-    start: "参加访谈",
   },
   profile: {
     title: "请简单介绍一下您自己",

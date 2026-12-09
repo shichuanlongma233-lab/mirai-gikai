@@ -1,6 +1,7 @@
 import type { UIMessage } from "@ai-sdk/react";
 import type { ComponentProps } from "react";
 import { Message, MessageContent } from "@/components/ai-elements/message";
+import { cn } from "@/lib/utils";
 import {
   Reasoning,
   ReasoningContent,
@@ -18,6 +19,8 @@ interface SystemMessageProps {
   billId?: string;
   billName?: string;
   rehypePlugins?: RehypePlugins;
+  /** 文字の大きさなどを変えたいとき（1画面1問の大きな質問など） */
+  contentClassName?: string;
 }
 
 export function SystemMessage({
@@ -26,6 +29,7 @@ export function SystemMessage({
   billId,
   billName,
   rehypePlugins,
+  contentClassName,
 }: SystemMessageProps) {
   const hasInterviewSuggestion = message.parts.some(
     (part) => part.type === SUGGEST_INTERVIEW_TOOL_TYPE
@@ -35,7 +39,10 @@ export function SystemMessage({
     <Message from="assistant" className="justify-start py-0">
       <MessageContent
         variant="flat"
-        className="text-base font-medium leading-[1.8] text-qa-ink"
+        className={cn(
+          "text-base font-medium leading-[1.8] text-qa-ink",
+          contentClassName
+        )}
       >
         {message.parts.map((part, i: number) => {
           if (part.type === "text") {

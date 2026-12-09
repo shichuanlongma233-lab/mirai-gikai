@@ -46,6 +46,8 @@ export const en: Dictionary = {
     next: "Next",
   },
   lp: {
+    coverLead: "Just answer the questions, one at a time.",
+    moreInfo: "Details and notes",
     backToList: "← All open interviews",
     badge: "For people around the world",
     title: "AI interview about Japanese culture",
@@ -108,6 +110,11 @@ export const en: Dictionary = {
     note: "Follow-up questions also count. If you choose fewer, we'll ask the most important questions first.",
   },
   chat: {
+    next: "Next",
+    answerLabel: "Your answer",
+    answerPlaceholder: "Write what you think, in your own words",
+    history: (n: number) => `Your answers so far (${n})`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) =>
       n === 1 ? "1 question left" : `${n} questions left`,
     introTitle: "Starting the AI interview.",

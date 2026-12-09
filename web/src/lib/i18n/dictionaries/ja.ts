@@ -47,6 +47,8 @@ export const ja = {
     next: "次へ",
   },
   lp: {
+    coverLead: "質問に、ひとつずつ答えるだけ。",
+    moreInfo: "くわしい説明・注意事項",
     backToList: "← 公開中のインタビュー一覧へ",
     badge: "海外の皆さまへ",
     title: "日本の文化についてのAIインタビュー",
@@ -108,6 +110,11 @@ export const ja = {
     note: "くわしく聞き返す質問も1問に数えます。少ない数を選んだときは、特に大事な質問から伺います。",
   },
   chat: {
+    next: "次へ",
+    answerLabel: "あなたの答え",
+    answerPlaceholder: "思ったことを、そのまま書いてください",
+    history: (n: number) => `これまでの回答（${n}）`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `あと${n}問`,
     introTitle: "AIインタビューを開始します。",
     introBody: "あなたの率直な感想をお聞かせください。",

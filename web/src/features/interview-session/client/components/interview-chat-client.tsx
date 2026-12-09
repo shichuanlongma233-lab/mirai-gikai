@@ -9,17 +9,20 @@ import {
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { useI18n } from "@/lib/i18n/i18n-provider";
 import { isLoopFamilyMode } from "../../shared/utils/is-loop-family-mode";
+import { SystemMessage } from "@/features/chat/client/components/system-message";
+import { calcQuestionStep } from "../../shared/utils/calc-question-step";
 import { useInterviewChat } from "../hooks/use-interview-chat";
 import { useInterviewRating } from "../hooks/use-interview-rating";
 import { useInterviewTimer } from "../hooks/use-interview-timer";
 import { calcInterviewProgress } from "../utils/calc-interview-progress";
 import { embedBillLink } from "../utils/embed-bill-link";
-import { InterviewChatInput } from "./interview-chat-input";
+import { CardAnswerInput } from "./card-answer-input";
 import { InterviewErrorDisplay } from "./interview-error-display";
 import { InterviewMessage } from "./interview-message";
 import { InterviewProgressBar } from "./interview-progress-bar";
 import { InterviewRatingWidget } from "./interview-rating-widget";
 import { InterviewSummaryInput } from "./interview-summary-input";
+import { QuestionStepBar } from "./question-step-bar";
 import { QuickReplyButtons } from "./quick-reply-buttons";
 import { SkipActionPopover } from "./skip-action-popover";
 import { TimeUpPrompt } from "./time-up-prompt";
@@ -164,6 +167,138 @@ export function InterviewChatClient({
     (m) => m.role === "assistant"
   );
 
+  // 1画面1問の表示：いま答える質問（ストリーミング中ならその文）
+  const questionStep = calcQuestionStep(messages);
+  const currentQuestionText = showStreamingMessage
+    ? (object?.text ?? "")
+    : lastAssistantIndex >= 0
+      ? lastAssistantIndex === 0
+        ? embedBillLink(messages[0].content, billTitle, billDetailLink)
+        : messages[lastAssistantIndex].content
+      : null;
+  // 「これまでの回答」には、いま表示中の質問より前のやりとりを入れる
+  const historyMessages = showStreamingMessage
+    ? messages
+    : messages.filter((_, index) => index !== lastAssistantIndex);
+  const cardQuickReplies = isLoading
+    ? streamingQuickReplies
+    : currentQuickReplies;
+
+  if (stage === "chat") {
+    return (
+      <div className="min-h-dvh bg-qa-paper">
+        <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6 px-5 pt-24 pb-12 md:pt-12">
+          {questionStep ? (
+            <QuestionStepBar step={questionStep} />
+          ) : (
+            showProgressBar &&
+            progress && (
+              <InterviewProgressBar
+                percentage={progress.percentage}
+                currentTopic={progress.currentTopic}
+                remainingMinutes={timerMinutes}
+                remainingQuestions={progress.remainingQuestions}
+              />
+            )
+          )}
+
+          <section className="flex flex-col gap-4" aria-live="polite">
+            {currentQuestionText === null ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-2xl font-bold leading-[1.6] text-qa-ink">
+                  {t.chat.introTitle}
+                </p>
+                <p className="text-lg text-qa-ink-muted">{t.chat.introBody}</p>
+              </div>
+            ) : (
+              <SystemMessage
+                message={{
+                  id: "current-question",
+                  role: "assistant",
+                  parts: [{ type: "text", text: currentQuestionText }],
+                }}
+                isStreaming={!!showStreamingMessage && isLoading}
+                contentClassName="text-2xl font-bold leading-[1.6]"
+              />
+            )}
+            {isLoading && !object && (
+              <p className="text-lg text-qa-ink-muted">{t.chat.thinking}</p>
+            )}
+            {!isLoading && !showStreamingMessage && lastAssistantIndex >= 0 && (
+              <div className="flex justify-end">
+                <SkipActionPopover
+                  onSelect={handleSkipAction}
+                  disabled={isLoading}
+                />
+              </div>
+            )}
+          </section>
+
+          <InterviewErrorDisplay
+            error={error}
+            canRetry={canRetry}
+            onRetry={handleRetry}
+            isRetrying={isLoading}
+          />
+
+          {cardQuickReplies.length > 0 && (
+            <QuickReplyButtons
+              replies={cardQuickReplies}
+              onSelect={handleChatQuickReply}
+              disabled={isLoading}
+              align="start"
+            />
+          )}
+
+          {showTimeUpPrompt && (
+            <TimeUpPrompt
+              onEndInterview={handleEndInterviewTimeUp}
+              onContinue={handleContinueInterview}
+              disabled={isLoading}
+            />
+          )}
+
+          <CardAnswerInput
+            input={input}
+            onInputChange={setInput}
+            onSubmit={handleChatSubmit}
+            isResponding={isLoading}
+          />
+
+          {showRating && (
+            <InterviewRatingWidget
+              sessionId={sessionId}
+              onDismiss={handleRatingDismiss}
+            />
+          )}
+
+          {historyMessages.length > 0 && (
+            <details className="group rounded-2xl border-[1.5px] border-qa-ink bg-qa-card px-5 py-4">
+              <summary className="cursor-pointer list-none text-base font-bold text-qa-ink">
+                {t.chat.history(
+                  historyMessages.filter((m) => m.role === "user").length
+                )}
+              </summary>
+              <div className="mt-4 flex flex-col gap-4">
+                {historyMessages.map((message) => (
+                  <InterviewMessage
+                    key={message.id}
+                    message={{
+                      id: message.id,
+                      role: message.role,
+                      parts: [{ type: "text" as const, text: message.content }],
+                    }}
+                    isStreaming={false}
+                  />
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-dvh md:h-[calc(100dvh-64px)] bg-qa-paper">
       <div className="flex flex-col h-full pt-20 md:pt-6 bg-qa-paper md:px-12">
@@ -191,13 +326,6 @@ export function InterviewChatClient({
 
             {/* メッセージ一覧を表示 */}
             {messages.map((message, index) => {
-              // 最後のAIメッセージかつストリーミング中でない場合にスキップボタンを表示
-              const showSkipFooter =
-                index === lastAssistantIndex &&
-                stage === "chat" &&
-                !isLoading &&
-                !showStreamingMessage;
-
               // 最初のAIメッセージの法案名をリンクに変換
               const content =
                 index === 0 && message.role === "assistant"
@@ -215,14 +343,6 @@ export function InterviewChatClient({
                   openLinksInNewTab={index === 0}
                   isStreaming={false}
                   report={message.report}
-                  footer={
-                    showSkipFooter ? (
-                      <SkipActionPopover
-                        onSelect={handleSkipAction}
-                        disabled={isLoading}
-                      />
-                    ) : undefined
-                  }
                 />
               );
             })}
@@ -253,23 +373,6 @@ export function InterviewChatClient({
               onRetry={handleRetry}
               isRetrying={isLoading}
             />
-
-            {/* クイックリプライボタン */}
-            {stage === "chat" &&
-              (() => {
-                const replies = isLoading
-                  ? streamingQuickReplies
-                  : currentQuickReplies;
-                return (
-                  replies.length > 0 && (
-                    <QuickReplyButtons
-                      replies={replies}
-                      onSelect={handleChatQuickReply}
-                      disabled={isLoading}
-                    />
-                  )
-                );
-              })()}
           </ConversationContent>
         </Conversation>
 
@@ -281,15 +384,6 @@ export function InterviewChatClient({
               onDismiss={handleRatingDismiss}
             />
           </div>
-        )}
-
-        {/* 時間超過プロンプト */}
-        {showTimeUpPrompt && (
-          <TimeUpPrompt
-            onEndInterview={handleEndInterviewTimeUp}
-            onContinue={handleContinueInterview}
-            disabled={isLoading}
-          />
         )}
 
         {/* 入力エリア */}
@@ -306,16 +400,6 @@ export function InterviewChatClient({
               onResume={handleResumeInterview}
               isLoading={isLoading}
               error={error}
-            />
-          )}
-
-          {stage === "chat" && (
-            <InterviewChatInput
-              input={input}
-              onInputChange={setInput}
-              onSubmit={handleChatSubmit}
-              placeholder={t.chat.placeholder}
-              isResponding={isLoading}
             />
           )}
         </div>

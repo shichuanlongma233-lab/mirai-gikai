@@ -187,7 +187,7 @@ export function InterviewChatClient({
   if (stage === "chat") {
     return (
       <div className="min-h-dvh bg-qa-paper">
-        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-5 pt-24 pb-12 md:px-8 md:pt-12">
+        <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6 px-5 pt-24 pb-12 md:pt-12">
           {questionStep ? (
             <QuestionStepBar step={questionStep} />
           ) : (
@@ -202,10 +202,7 @@ export function InterviewChatClient({
             )
           )}
 
-          <section
-            className="flex flex-col gap-4 rounded-3xl border-2 border-qa-ink bg-white px-5 py-6 shadow-[4px_4px_0_0_var(--color-qa-ink)]"
-            aria-live="polite"
-          >
+          <section className="flex flex-col gap-4" aria-live="polite">
             {currentQuestionText === null ? (
               <div className="flex flex-col gap-3">
                 <p className="text-2xl font-bold leading-[1.6] text-qa-ink">
@@ -221,7 +218,7 @@ export function InterviewChatClient({
                   parts: [{ type: "text", text: currentQuestionText }],
                 }}
                 isStreaming={!!showStreamingMessage && isLoading}
-                contentClassName="text-[26px] font-bold leading-[1.65] text-qa-ink"
+                contentClassName="text-2xl font-bold leading-[1.6]"
               />
             )}
             {isLoading && !object && (

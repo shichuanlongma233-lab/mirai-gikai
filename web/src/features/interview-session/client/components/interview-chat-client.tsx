@@ -298,55 +298,77 @@ export function InterviewChatClient({
     );
   }
 
+  // まとめ画面：最後のレポートより前の会話は「これまでの回答」に畳み、
+  // レポートとそれ以降（修正のやりとり）をカードに出す
+  const lastReportIndex = messages.findLastIndex((m) => !!m.report);
+  const reviewSplit =
+    lastReportIndex >= 0 ? lastReportIndex : Math.max(messages.length - 1, 0);
+  const reviewHistory = messages.slice(0, reviewSplit);
+  const reviewMessages = messages.slice(reviewSplit);
+
   return (
     // まとめ・レポートは狭い枠でスクロールさせず、ページ全体で読めるようにする
     <div className="min-h-dvh bg-qa-paper">
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 pt-24 pb-10 md:pt-10">
-        {showProgressBar && progress && (
-          <div className="pb-1">
-            <InterviewProgressBar
-              percentage={progress.percentage}
-              currentTopic={progress.currentTopic}
-              remainingMinutes={timerMinutes}
-              remainingQuestions={progress.remainingQuestions}
-            />
-          </div>
-        )}
-        <div className="flex flex-col gap-4">
-          {/* 初期表示メッセージ */}
-          {messages.length === 0 && !object && (
-            <div className="flex flex-col gap-4">
-              <p className="text-sm font-bold leading-[1.8] text-mirai-text">
-                {t.chat.introTitle}
-              </p>
-              <p className="text-sm text-gray-600">{t.chat.introBody}</p>
+        {/* 回答のまとめ：会話の吹き出しは折りたたみ、レポートを1枚のカードで見せる */}
+        <h1 className="text-2xl font-bold leading-[1.5] text-qa-ink">
+          {t.chat.reviewTitle}
+        </h1>
+        <p className="text-lg text-qa-ink-muted">{t.chat.reviewLead}</p>
+
+        {reviewHistory.length > 0 && (
+          <details className="group rounded-lg border-2 border-qa-ink bg-qa-card px-5 py-4">
+            <summary className="cursor-pointer list-none text-base font-bold text-qa-ink">
+              {t.chat.history(
+                reviewHistory.filter((m) => m.role === "user").length
+              )}
+            </summary>
+            <div className="mt-4 flex flex-col gap-4">
+              {reviewHistory.map((message, index) => (
+                <InterviewMessage
+                  key={message.id}
+                  message={{
+                    id: message.id,
+                    role: message.role,
+                    parts: [
+                      {
+                        type: "text" as const,
+                        text:
+                          index === 0 && message.role === "assistant"
+                            ? embedBillLink(
+                                message.content,
+                                billTitle,
+                                billDetailLink
+                              )
+                            : message.content,
+                      },
+                    ],
+                  }}
+                  openLinksInNewTab={index === 0}
+                  isStreaming={false}
+                />
+              ))}
             </div>
-          )}
+          </details>
+        )}
 
-          {/* メッセージ一覧を表示 */}
-          {messages.map((message, index) => {
-            // 最初のAIメッセージの法案名をリンクに変換
-            const content =
-              index === 0 && message.role === "assistant"
-                ? embedBillLink(message.content, billTitle, billDetailLink)
-                : message.content;
+        <section
+          className="flex flex-col gap-4 rounded-3xl border-2 border-qa-ink bg-white px-5 py-6 shadow-[4px_4px_0_0_var(--color-qa-ink)]"
+          aria-live="polite"
+        >
+          {reviewMessages.map((message) => (
+            <InterviewMessage
+              key={message.id}
+              message={{
+                id: message.id,
+                role: message.role,
+                parts: [{ type: "text" as const, text: message.content }],
+              }}
+              isStreaming={false}
+              report={message.report}
+            />
+          ))}
 
-            return (
-              <InterviewMessage
-                key={message.id}
-                message={{
-                  id: message.id,
-                  role: message.role,
-                  parts: [{ type: "text" as const, text: content }],
-                }}
-                openLinksInNewTab={index === 0}
-                isStreaming={false}
-                report={message.report}
-              />
-            );
-          })}
-
-          {/* ストリーミング中のAIレスポンスを表示 */}
           {showStreamingMessage && (
             <InterviewMessage
               key="streaming-assistant"
@@ -360,19 +382,17 @@ export function InterviewChatClient({
             />
           )}
 
-          {/* ローディング表示 */}
           {isLoading && !object && (
-            <span className="text-sm text-gray-500">{t.chat.thinking}</span>
+            <span className="text-lg text-qa-ink-muted">{t.chat.thinking}</span>
           )}
 
-          {/* エラー表示 */}
           <InterviewErrorDisplay
             error={error}
             canRetry={canRetry}
             onRetry={handleRetry}
             isRetrying={isLoading}
           />
-        </div>
+        </section>
 
         {/* 評価ウィジェット */}
         {showRating && (

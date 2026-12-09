@@ -112,6 +112,9 @@ export const ko: Dictionary = {
     next: "다음",
     answerLabel: "나의 답변",
     answerPlaceholder: "생각한 그대로 적어 주세요",
+    reviewTitle: "답변 요약",
+    reviewLead:
+      "내용을 확인하고 괜찮으면 제출해 주세요. 고칠 부분은 아래에 적을 수 있어요.",
     history: (n: number) => `지금까지의 답변 (${n})`,
     step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `남은 질문 ${n}개`,

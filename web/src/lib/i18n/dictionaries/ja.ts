@@ -113,6 +113,9 @@ export const ja = {
     next: "次へ",
     answerLabel: "あなたの答え",
     answerPlaceholder: "思ったことを、そのまま書いてください",
+    reviewTitle: "回答のまとめ",
+    reviewLead:
+      "内容を確かめて、よければ提出してください。直したいところは下に書けます。",
     history: (n: number) => `これまでの回答（${n}）`,
     step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `あと${n}問`,

@@ -113,6 +113,9 @@ export const en: Dictionary = {
     next: "Next",
     answerLabel: "Your answer",
     answerPlaceholder: "Write what you think, in your own words",
+    reviewTitle: "Your summary",
+    reviewLead:
+      "Check the summary and submit it if it looks right. You can ask for changes below.",
     history: (n: number) => `Your answers so far (${n})`,
     step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) =>

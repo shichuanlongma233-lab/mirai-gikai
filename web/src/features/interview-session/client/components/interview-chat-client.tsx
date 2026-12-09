@@ -202,7 +202,10 @@ export function InterviewChatClient({
             )
           )}
 
-          <section className="flex flex-col gap-4" aria-live="polite">
+          <section
+            className="flex flex-col gap-4 rounded-3xl border-2 border-qa-ink bg-white px-5 py-6 shadow-[4px_4px_0_0_var(--color-qa-ink)]"
+            aria-live="polite"
+          >
             {currentQuestionText === null ? (
               <div className="flex flex-col gap-3">
                 <p className="text-2xl font-bold leading-[1.6] text-qa-ink">
@@ -218,7 +221,7 @@ export function InterviewChatClient({
                   parts: [{ type: "text", text: currentQuestionText }],
                 }}
                 isStreaming={!!showStreamingMessage && isLoading}
-                contentClassName="text-2xl font-bold leading-[1.6]"
+                contentClassName="text-[26px] font-bold leading-[1.65] text-qa-ink"
               />
             )}
             {isLoading && !object && (

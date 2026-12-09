@@ -91,19 +91,12 @@ export default async function Home() {
                             {topic.summary}
                           </p>
                         )}
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                          {topic.estimatedDuration !== null ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-qa-ink-muted">
-                              <Clock className="size-3.5" aria-hidden />
-                              {t.duration.minutes(topic.estimatedDuration)}
-                            </span>
-                          ) : (
-                            <span />
-                          )}
-                          <span className="rounded-full bg-qa-ink px-4 py-1.5 text-sm font-bold text-qa-card">
-                            {t.home.start} →
+                        {topic.estimatedDuration !== null && (
+                          <span className="mt-3 inline-flex items-center gap-1 text-xs text-qa-ink-muted">
+                            <Clock className="size-3.5" aria-hidden />
+                            {t.duration.minutes(topic.estimatedDuration)}
                           </span>
-                        </div>
+                        )}
                       </div>
                     </Link>
                   </li>

@@ -26,7 +26,6 @@ export const ko: Dictionary = {
     lead: "AI가 일본 문화와 상품에 대한 솔직한 감상을 여쭙니다. 관심 있는 주제를 선택해 주세요.",
     empty: "현재 응답을 받고 있는 주제가 없습니다.",
     listTitle: (n: number) => `진행 중인 인터뷰 (${n}건)`,
-    start: "인터뷰에 답하기",
   },
   profile: {
     title: "당신에 대해 알려 주세요",

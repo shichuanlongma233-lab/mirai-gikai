@@ -183,7 +183,7 @@ export function InterviewChatClient({
   if (stage === "chat") {
     return (
       <div className="min-h-dvh bg-qa-paper">
-        <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6 px-5 pt-24 pb-12 md:pt-12">
+        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-5 pt-24 pb-12 md:px-8 md:pt-12">
           {questionStep ? (
             <QuestionStepBar step={questionStep} />
           ) : (
@@ -301,7 +301,7 @@ export function InterviewChatClient({
   return (
     // まとめ・レポートは狭い枠でスクロールさせず、ページ全体で読めるようにする
     <div className="min-h-dvh bg-qa-paper">
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 pt-24 pb-10 md:pt-10">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-24 pb-10 md:px-8 md:pt-10">
         {showProgressBar && progress && (
           <div className="pb-1">
             <InterviewProgressBar

@@ -43,7 +43,7 @@ export default async function Home() {
       <LanguageChooser suggested={locale} />
       {chosen && !profile && <ProfileChooser locale={locale} />}
       <Container>
-        <div className="mx-auto max-w-[640px] pt-24 pb-10 md:py-16">
+        <div className="mx-auto max-w-[1040px] pt-24 pb-10 md:py-16">
           <div className="mb-6 flex justify-end">
             <LanguageButtons current={locale} />
           </div>
@@ -72,7 +72,7 @@ export default async function Home() {
               <h2 className="mt-8 font-qa-hand text-base text-qa-ink-muted">
                 {t.home.listTitle(topics.length)}
               </h2>
-              <ol className="mt-2">
+              <ol className="mt-2 grid grid-cols-1 gap-x-10 pc:grid-cols-2">
                 {topics.map((topic, index) => (
                   <li key={topic.id} className="border-b border-qa-ink/30">
                     <Link

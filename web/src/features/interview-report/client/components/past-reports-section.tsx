@@ -16,7 +16,7 @@ export function PastReportsSection({ reports }: PastReportsSectionProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[560px]">
+    <div className="flex flex-col gap-4 w-full">
       <h2 className="border-b-2 border-qa-ink pb-2 text-xl font-bold text-qa-ink">
         {t.lp.pastReports}
       </h2>

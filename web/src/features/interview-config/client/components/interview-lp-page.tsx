@@ -49,7 +49,7 @@ function _InterviewLPCover({
   t: Dictionary;
 }) {
   return (
-    <div className="flex w-full max-w-[560px] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <LanguageSwitcher className="self-end" />
       <div className="flex flex-col gap-5 overflow-hidden rounded-xl border-2 border-qa-ink bg-white p-6 text-qa-ink shadow-[5px_5px_0_0_var(--color-qa-ink)]">
         <span className="text-base font-bold tracking-wide text-qa-ink-muted">
@@ -102,7 +102,7 @@ function _InterviewOverviewSection({
   t: Dictionary;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+    <div className="w-full border-t-[1.5px] border-qa-ink pt-5 space-y-4">
       <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.overviewTitle}
       </h2>
@@ -142,7 +142,7 @@ function _InterviewThemesSection({
   }
 
   return (
-    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+    <div className="w-full border-t-[1.5px] border-qa-ink pt-5 space-y-4">
       <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.themesTitle}
       </h2>
@@ -171,7 +171,7 @@ function _InterviewNoticeSection({
   showContentLanguageNote: boolean;
 }) {
   return (
-    <div className="w-full max-w-[560px] mx-auto border-t-[1.5px] border-qa-ink pt-5 space-y-4">
+    <div className="w-full border-t-[1.5px] border-qa-ink pt-5 space-y-4">
       <h2 className="text-lg font-bold text-qa-ink leading-[1.64]">
         {t.lp.noticeTitle}
       </h2>
@@ -196,7 +196,7 @@ function _InterviewDisclosureLink({
   const disclosureLink = getInterviewDisclosureLink(billId, previewToken);
 
   return (
-    <div className="w-full max-w-[560px] mx-auto">
+    <div className="w-full">
       <Link
         href={disclosureLink as Route}
         className="text-xs text-qa-ink leading-[1.83] underline underline-offset-2 hover:opacity-70 transition-opacity"
@@ -226,54 +226,61 @@ export function InterviewLPPage({
   };
   return (
     <div className="flex flex-col gap-8 pb-8 bg-qa-paper">
-      <div className="flex flex-col items-center gap-8 px-4 pt-24 md:pt-10">
-        <_InterviewLPCover
-          bill={bill}
-          topicTitle={topicIntro.title}
-          estimatedDuration={interviewConfig.estimated_duration}
-          billId={bill.id}
-          sessionInfo={sessionInfo}
-          previewToken={previewToken}
-          t={t}
-        />
-        {userReports && userReports.reports.length > 0 && (
-          <PastReportsSection reports={userReports.reports} />
-        )}
-        {sessionInfo?.status === "completed" && sessionInfo?.reportId && (
-          <div className="w-full max-w-[560px]">
-            <NewInterviewButton billId={bill.id} previewToken={previewToken} />
-          </div>
-        )}
-        <details className="group w-full max-w-[560px] rounded-lg border-2 border-qa-ink bg-qa-card px-5 py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold text-qa-ink">
-            {t.lp.moreInfo}
-            <ArrowRight className="size-5 transition-transform group-open:rotate-90" />
-          </summary>
-          <div className="mt-5 flex flex-col gap-6">
-            <_InterviewOverviewSection intro={topicIntro} t={t} />
-            <_InterviewThemesSection themes={topicIntro.themes} t={t} />
-            <_InterviewNoticeSection
-              t={t}
-              showContentLanguageNote={locale !== DEFAULT_LOCALE}
-            />
-            <_InterviewDisclosureLink
-              billId={bill.id}
-              previewToken={previewToken}
-              t={t}
-            />
-          </div>
-        </details>
-        {!previewToken && (
-          <div className="w-full max-w-[560px]">
-            <Link
-              href={routes.home() as Route}
-              className="text-base font-bold text-qa-ink hover:underline"
-            >
-              {t.lp.backToList}
-            </Link>
-          </div>
-        )}
-        <ForkNotice t={t} className="pt-4" />
+      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-8 px-4 pt-24 md:px-8 md:pt-10 pc:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] pc:items-start pc:gap-12">
+        <div className="pc:sticky pc:top-24">
+          <_InterviewLPCover
+            bill={bill}
+            topicTitle={topicIntro.title}
+            estimatedDuration={interviewConfig.estimated_duration}
+            billId={bill.id}
+            sessionInfo={sessionInfo}
+            previewToken={previewToken}
+            t={t}
+          />
+        </div>
+        <div className="flex flex-col gap-8">
+          {userReports && userReports.reports.length > 0 && (
+            <PastReportsSection reports={userReports.reports} />
+          )}
+          {sessionInfo?.status === "completed" && sessionInfo?.reportId && (
+            <div className="w-full">
+              <NewInterviewButton
+                billId={bill.id}
+                previewToken={previewToken}
+              />
+            </div>
+          )}
+          <details className="group w-full rounded-lg border-2 border-qa-ink bg-qa-card px-5 py-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold text-qa-ink">
+              {t.lp.moreInfo}
+              <ArrowRight className="size-5 transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="mt-5 flex flex-col gap-6">
+              <_InterviewOverviewSection intro={topicIntro} t={t} />
+              <_InterviewThemesSection themes={topicIntro.themes} t={t} />
+              <_InterviewNoticeSection
+                t={t}
+                showContentLanguageNote={locale !== DEFAULT_LOCALE}
+              />
+              <_InterviewDisclosureLink
+                billId={bill.id}
+                previewToken={previewToken}
+                t={t}
+              />
+            </div>
+          </details>
+          {!previewToken && (
+            <div className="w-full">
+              <Link
+                href={routes.home() as Route}
+                className="text-base font-bold text-qa-ink hover:underline"
+              >
+                {t.lp.backToList}
+              </Link>
+            </div>
+          )}
+        </div>
+        <ForkNotice t={t} className="pt-4 pc:col-span-2" />
       </div>
     </div>
   );

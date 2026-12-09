@@ -111,7 +111,7 @@ function _InterviewOverviewSection({
         <p>{t.lp.overviewUsage}</p>
       </div>
       {intro.content && (
-        <details className="group rounded-full border-[1.5px] border-qa-ink px-6 py-3">
+        <details className="group rounded-lg border-2 border-qa-ink px-6 py-3">
           <summary className="cursor-pointer list-none font-bold text-[17px] flex items-center justify-center gap-4">
             <span>{t.lp.billDetailLink}</span>
             <ArrowRight className="size-4 transition-transform group-open:rotate-90" />

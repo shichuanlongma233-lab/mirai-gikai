@@ -33,7 +33,7 @@ function LanguageButtonsInner({ current }: { current: Locale }) {
             writeLocaleCookie(l, { chosen: true });
             startTransition(() => router.refresh());
           }}
-          className={`rounded-full border px-3 py-1 text-sm transition-colors disabled:opacity-60 ${
+          className={`rounded-md border-2 px-3 py-1 text-sm transition-colors disabled:opacity-60 ${
             l === current
               ? "border-primary bg-primary text-white"
               : "border-gray-300 bg-white text-gray-700 hover:border-primary"

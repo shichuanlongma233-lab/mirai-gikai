@@ -41,7 +41,7 @@ export function InterviewActionButtons({
       <>
         <Button
           asChild
-          className="w-full bg-qa-ink text-qa-card border border-qa-ink rounded-[100px] h-[48px] px-6 font-bold text-[17px] hover:opacity-90 transition-opacity flex items-center justify-center gap-4"
+          className="w-full bg-qa-ink text-qa-card border-2 border-qa-ink rounded-lg h-[56px] px-6 font-bold text-[18px] shadow-[3px_3px_0_0_var(--color-qa-deco)] hover:opacity-90 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center gap-4"
         >
           <Link href={chatLink as Route}>
             <MessagesSquare className="size-6" aria-hidden />
@@ -63,7 +63,7 @@ export function InterviewActionButtons({
     <>
       <Button
         onClick={() => setShowConsentModal(true)}
-        className="w-full bg-qa-ink text-qa-card border border-qa-ink rounded-[100px] h-[48px] px-6 font-bold text-[17px] hover:opacity-90 transition-opacity flex items-center justify-center gap-4"
+        className="w-full bg-qa-ink text-qa-card border-2 border-qa-ink rounded-lg h-[56px] px-6 font-bold text-[18px] shadow-[3px_3px_0_0_var(--color-qa-deco)] hover:opacity-90 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center gap-4"
       >
         <MessagesSquare className="size-6" aria-hidden />
         <span>{t.lp.start}</span>

@@ -2,10 +2,6 @@
 
 import type { InterviewMode } from "@mirai-gikai/shared/interview-prompts/types";
 import { useCallback, useMemo, useState } from "react";
-import {
-  Conversation,
-  ConversationContent,
-} from "@/components/ai-elements/conversation";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { useI18n } from "@/lib/i18n/i18n-provider";
 import { isLoopFamilyMode } from "../../shared/utils/is-loop-family-mode";
@@ -303,10 +299,11 @@ export function InterviewChatClient({
   }
 
   return (
-    <div className="h-dvh md:h-[calc(100dvh-64px)] bg-qa-paper">
-      <div className="flex flex-col h-full pt-20 md:pt-6 bg-qa-paper md:px-12">
+    // まとめ・レポートは狭い枠でスクロールさせず、ページ全体で読めるようにする
+    <div className="min-h-dvh bg-qa-paper">
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 pt-24 pb-10 md:pt-10">
         {showProgressBar && progress && (
-          <div className="px-4 pb-1">
+          <div className="pb-1">
             <InterviewProgressBar
               percentage={progress.percentage}
               currentTopic={progress.currentTopic}
@@ -315,73 +312,71 @@ export function InterviewChatClient({
             />
           </div>
         )}
-        <Conversation className="min-h-0 flex-1 overflow-y-auto">
-          <ConversationContent className="flex flex-col gap-4">
-            {/* 初期表示メッセージ */}
-            {messages.length === 0 && !object && (
-              <div className="flex flex-col gap-4">
-                <p className="text-sm font-bold leading-[1.8] text-mirai-text">
-                  {t.chat.introTitle}
-                </p>
-                <p className="text-sm text-gray-600">{t.chat.introBody}</p>
-              </div>
-            )}
+        <div className="flex flex-col gap-4">
+          {/* 初期表示メッセージ */}
+          {messages.length === 0 && !object && (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm font-bold leading-[1.8] text-mirai-text">
+                {t.chat.introTitle}
+              </p>
+              <p className="text-sm text-gray-600">{t.chat.introBody}</p>
+            </div>
+          )}
 
-            {/* メッセージ一覧を表示 */}
-            {messages.map((message, index) => {
-              // 最初のAIメッセージの法案名をリンクに変換
-              const content =
-                index === 0 && message.role === "assistant"
-                  ? embedBillLink(message.content, billTitle, billDetailLink)
-                  : message.content;
+          {/* メッセージ一覧を表示 */}
+          {messages.map((message, index) => {
+            // 最初のAIメッセージの法案名をリンクに変換
+            const content =
+              index === 0 && message.role === "assistant"
+                ? embedBillLink(message.content, billTitle, billDetailLink)
+                : message.content;
 
-              return (
-                <InterviewMessage
-                  key={message.id}
-                  message={{
-                    id: message.id,
-                    role: message.role,
-                    parts: [{ type: "text" as const, text: content }],
-                  }}
-                  openLinksInNewTab={index === 0}
-                  isStreaming={false}
-                  report={message.report}
-                />
-              );
-            })}
-
-            {/* ストリーミング中のAIレスポンスを表示 */}
-            {showStreamingMessage && (
+            return (
               <InterviewMessage
-                key="streaming-assistant"
+                key={message.id}
                 message={{
-                  id: "streaming-assistant",
-                  role: "assistant",
-                  parts: [{ type: "text" as const, text: object.text ?? "" }],
+                  id: message.id,
+                  role: message.role,
+                  parts: [{ type: "text" as const, text: content }],
                 }}
-                isStreaming={isLoading}
-                report={streamingReportData}
+                openLinksInNewTab={index === 0}
+                isStreaming={false}
+                report={message.report}
               />
-            )}
+            );
+          })}
 
-            {/* ローディング表示 */}
-            {isLoading && !object && (
-              <span className="text-sm text-gray-500">{t.chat.thinking}</span>
-            )}
-
-            {/* エラー表示 */}
-            <InterviewErrorDisplay
-              error={error}
-              canRetry={canRetry}
-              onRetry={handleRetry}
-              isRetrying={isLoading}
+          {/* ストリーミング中のAIレスポンスを表示 */}
+          {showStreamingMessage && (
+            <InterviewMessage
+              key="streaming-assistant"
+              message={{
+                id: "streaming-assistant",
+                role: "assistant",
+                parts: [{ type: "text" as const, text: object.text ?? "" }],
+              }}
+              isStreaming={isLoading}
+              report={streamingReportData}
             />
-          </ConversationContent>
-        </Conversation>
+          )}
+
+          {/* ローディング表示 */}
+          {isLoading && !object && (
+            <span className="text-sm text-gray-500">{t.chat.thinking}</span>
+          )}
+
+          {/* エラー表示 */}
+          <InterviewErrorDisplay
+            error={error}
+            canRetry={canRetry}
+            onRetry={handleRetry}
+            isRetrying={isLoading}
+          />
+        </div>
 
         {/* 評価ウィジェット */}
         {showRating && (
-          <div className="shrink-0 py-2">
+          <div className="py-2">
             <InterviewRatingWidget
               sessionId={sessionId}
               onDismiss={handleRatingDismiss}
@@ -390,7 +385,7 @@ export function InterviewChatClient({
         )}
 
         {/* 入力エリア */}
-        <div className="px-6 pt-2">
+        <div className="sticky bottom-0 bg-qa-paper pt-2 pb-4">
           {(stage === "summary" || stage === "summary_complete") && (
             <InterviewSummaryInput
               sessionId={sessionId}

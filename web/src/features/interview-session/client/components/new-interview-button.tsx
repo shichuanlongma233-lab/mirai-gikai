@@ -28,7 +28,7 @@ export function NewInterviewButton({
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="w-full bg-white border border-black rounded-[100px] h-[48px] px-6 font-bold text-[17px] hover:opacity-90 transition-opacity flex items-center justify-center gap-4"
+        className="w-full bg-qa-card text-qa-ink border-2 border-qa-ink rounded-lg h-[56px] px-6 font-bold text-[18px] shadow-[3px_3px_0_0_var(--color-qa-ink)] hover:bg-white transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center gap-4"
       >
         <Image
           src="/icons/messages-square-icon.svg"

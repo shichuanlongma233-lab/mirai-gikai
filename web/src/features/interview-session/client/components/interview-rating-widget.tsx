@@ -78,7 +78,7 @@ function FeedbackPhase({
             key={tag}
             variant="ghost"
             onClick={() => onToggleTag(tag)}
-            className={`h-auto rounded-full border px-4 py-1 text-sm font-medium ${
+            className={`h-auto rounded-md border-2 px-4 py-1 text-sm font-medium ${
               selectedTags.has(tag)
                 ? "border-primary bg-gradient-to-r from-mirai-gradient-start to-mirai-gradient-end text-mirai-text"
                 : "border-primary bg-white text-primary-accent"

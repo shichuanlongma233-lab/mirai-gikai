@@ -41,13 +41,13 @@ export function CardAnswerInput({
         onChange={(e) => onInputChange(e.target.value)}
         placeholder={t.chat.answerPlaceholder}
         rows={4}
-        className="w-full resize-none rounded-2xl border-2 border-qa-ink bg-qa-card px-4 py-3 text-lg leading-[1.7] text-qa-ink placeholder:text-qa-ink-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-qa-ink/40"
+        className="w-full resize-none rounded-lg border-2 border-qa-ink bg-qa-card px-4 py-3 text-lg leading-[1.7] text-qa-ink placeholder:text-qa-ink-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-qa-ink/40"
       />
       <p className="text-sm text-qa-ink-muted">{t.chat.privacyWarning}</p>
       <Button
         type="submit"
         disabled={!canSubmit}
-        className="h-14 w-full rounded-full border-none bg-qa-ink text-lg font-bold text-qa-card shadow-none hover:opacity-90 active:translate-x-0 active:translate-y-0"
+        className="h-14 w-full text-lg font-bold"
       >
         {t.chat.next}
       </Button>

@@ -29,12 +29,7 @@ export function InterviewHeaderActions() {
   };
 
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={handleSaveAndExit}
-      className="rounded-full border border-black bg-white shadow-none hover:bg-gray-50"
-    >
+    <Button variant="outline" size="sm" onClick={handleSaveAndExit}>
       {t.chat.saveAndPause}
     </Button>
   );

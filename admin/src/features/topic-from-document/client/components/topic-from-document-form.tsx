@@ -30,10 +30,12 @@ import {
   type BriefAnswer,
   focusPointsFromBrief,
   formatBriefAnswers,
+  knowledgeSourceWithBrief,
 } from "../../shared/utils/brief-answers";
 import {
   DOCUMENT_ACCEPT,
   MAX_DOCUMENT_FILE_SIZE,
+  MAX_KNOWLEDGE_SOURCE_LENGTH,
 } from "../../shared/utils/document-file";
 import {
   briefAsAnswers,
@@ -129,10 +131,19 @@ export function TopicFromDocumentForm() {
     const focus = (value.brief.focus ?? []).join("\n");
     setFocusPoints(focus);
     setBriefQuestions(null);
+    const { questions, answers } = briefAsAnswers(value.brief);
+    const briefText = formatBriefAnswers(questions, answers);
     if (value.draft) {
       setError(null);
       setDraft(toEditableDraft(value.draft));
-      setKnowledgeSource(value.background);
+      // 管理者の答え（方針）も、インタビュー中のAIが読む背景知識に入れる
+      setKnowledgeSource(
+        knowledgeSourceWithBrief(
+          briefText,
+          value.background,
+          MAX_KNOWLEDGE_SOURCE_LENGTH
+        )
+      );
       setTruncated(false);
       toast.success("取り込みました。下で内容を確かめてください");
       setTimeout(() => {
@@ -142,9 +153,8 @@ export function TopicFromDocumentForm() {
       }, 100);
       return;
     }
-    const { questions, answers } = briefAsAnswers(value.brief);
     void handleGenerate({
-      brief: formatBriefAnswers(questions, answers),
+      brief: briefText,
       focus,
       material: value.background,
     });

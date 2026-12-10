@@ -44,6 +44,11 @@ const MAX_POINTS_PER_PILLAR = 4;
 export const MAX_DERIVED_POINTS = MAX_PILLARS * MAX_POINTS_PER_PILLAR;
 const NAME_LENGTH = 24;
 
+/** 自由回答の質問で深掘りする回数の上限 */
+const FREE_FOLLOW_UP_MAX = 2;
+/** 深掘りのしかた（AI向けメモ）として渡す長さの上限 */
+const GUIDE_MAX = 600;
+
 /** 深掘りの質問として使える文の長さの上限 */
 const FOLLOW_UP_QUESTION_MAX = 120;
 
@@ -107,9 +112,12 @@ export function pillarSetFromQuestions(
       ...new Set((q.quick_replies ?? []).map((c) => c.trim())),
     ].filter((c) => c.length > 0);
     const ask = followUpQuestionFrom(q.follow_up_guide);
-    // 選択式は、深掘りの質問が書かれているときだけ深掘りする
+    const guide = q.follow_up_guide?.replace(/\s+/g, " ").trim().slice(0, GUIDE_MAX);
+    // 自由回答は2回まで深掘りする（みらい議会の「1つの質問に2〜3問重ねる」に近づける）。
+    // 選択式は、深掘りのしかたが書かれているときだけ1回
     // （ボタンを押しただけの答えに毎回「なぜ？」と聞き返さないため）
-    const followUpMax = choices.length > 0 && !ask ? 0 : 1;
+    const followUpMax =
+      choices.length > 0 ? (guide ? 1 : 0) : FREE_FOLLOW_UP_MAX;
     return {
       // 質問の行idを使う（並べ替えても回答メモがずれないように）
       id: `q-${q.id}`,
@@ -119,7 +127,11 @@ export function pillarSetFromQuestions(
       notAnsweredExamples: ["あいづちだけ（はい・そうですね など）"],
       answerType: "free" as const,
       choices,
-      followUp: { max: followUpMax, ...(ask ? { ask } : {}) },
+      followUp: {
+        max: followUpMax,
+        ...(ask ? { ask } : {}),
+        ...(guide ? { guide } : {}),
+      },
     };
   });
 

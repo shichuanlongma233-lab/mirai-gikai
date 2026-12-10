@@ -65,3 +65,23 @@ export function normalizeBriefQuestions(
     }))
     .filter((q) => q.question.length > 0 && q.choices.length > 0);
 }
+
+/**
+ * インタビュー中のAIが読む「背景知識」の先頭に、調査の方針（管理者の答え）を足す。
+ * みらい議会方式では背景知識がそのままAIへの指示になるため、
+ * 「決めたいこと」「聞きたい相手」「聞かなくていいこと」もAIに届くようにする。
+ */
+export function knowledgeSourceWithBrief(
+  briefText: string,
+  material: string,
+  max: number
+): string {
+  const brief = briefText.trim();
+  const body = material.trim();
+  if (!brief) return body.slice(0, max);
+  if (body.startsWith(BRIEF_HEADING)) return body.slice(0, max);
+  const head = `${BRIEF_HEADING}\n${brief}`;
+  return (body ? `${head}\n\n${body}` : head).slice(0, max);
+}
+
+const BRIEF_HEADING = "【調査の方針（管理者の答え）】";

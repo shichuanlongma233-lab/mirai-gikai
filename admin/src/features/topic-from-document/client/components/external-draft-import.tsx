@@ -92,7 +92,7 @@ export function ExternalDraftImportCard({
             ① お願い文を選んでコピーする
           </h3>
           <p className="text-base text-gray-700">
-            作りたい調査の分野に合うお願い文の「この文をコピー」を押してください。値段や来なくなった理由など、くわしく知りたいことは、AIが最初にあなたに聞いてくれます。
+            作りたい調査の分野に合うお願い文の「この文をコピー」を押してください。迷ったら、いちばん上の「どんな調査にも使える（共通）」を使ってください。値段や来なくなった理由など、くわしく知りたいことは、AIが最初にあなたに聞いてくれます。
           </p>
           <ul className="space-y-3">
             {EXTERNAL_PROMPT_TEMPLATES.map((t) => {
@@ -104,7 +104,9 @@ export function ExternalDraftImportCard({
                     <p className="text-lg font-semibold">{t.title}</p>
                     <p className="text-base text-gray-700">{t.description}</p>
                     <p className="text-sm text-gray-600">
-                      AIに聞かれること:{" "}
+                      {t.researchFirst
+                        ? "AIがテーマについて調べて整理したあとで聞かれること: "
+                        : "AIに聞かれること: "}
                       {t.adminQuestions.map((q) => q.label).join("・")}
                     </p>
                   </div>

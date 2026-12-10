@@ -67,6 +67,10 @@ export function buildLoopModeSystemPrompt(
     "loop"
   );
   const knowledgeSource = bill?.knowledge_source || "";
+  const focusPoints =
+    typeof interviewConfig?.focus_points === "string"
+      ? interviewConfig.focus_points.trim()
+      : "";
 
   // Loop Mode: follow_up_guide を含める
   const questionsText = questions
@@ -120,7 +124,11 @@ ${knowledgeSource || "（知識ソース未設定）"}
 ## インタビューテーマ
 ${themes.length > 0 ? themes.map((t: string) => `- ${t}`).join("\n") : "（テーマ未設定）"}
 
-${sections.expertiseDetection}
+${focusPoints ? `## 管理者が特に聞きたいこと
+${focusPoints}
+（質問数が限られるときは、これに近い質問と深掘りを優先してください）
+
+` : ""}${sections.expertiseDetection}
 
 ## 事前定義質問
 以下の質問を会話の流れに応じて適切なタイミングで使用してください。質問は順番通りに使う必要はなく、会話の流れに応じて選んでください。

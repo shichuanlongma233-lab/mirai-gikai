@@ -82,24 +82,29 @@ describe("pillarSetFromQuestions", () => {
     expect(points[0].followUp).toEqual({
       max: 1,
       ask: "それはどんな場面でしたか？",
+      guide: "理由を引き出す。「それはどんな場面でしたか？」と聞く。",
     });
+    // 自由回答は2回まで深掘りする
+    expect(points[1].followUp).toEqual({ max: 2 });
     expect(points[0].choices).toEqual(["はい", "いいえ"]);
     expect(points[0].answerType).toBe("free");
     expect(set.goal).toContain("抹茶");
     expect(set.goal).toContain("味");
   });
 
-  it("選択式は、深掘りの質問がなければ深掘りしない", () => {
+  it("選択式は、深掘りのしかたがなければ深掘りしない。自由回答は2回まで", () => {
     const set = pillarSetFromQuestions([
-      q(1, { quick_replies: ["A", "B"], follow_up_guide: "理由を引き出す" }),
-      q(2, { quick_replies: ["A", "B"], follow_up_guide: "なぜですか？" }),
-      q(3, { follow_up_guide: "理由を引き出す" }),
+      q(1, { quick_replies: ["A", "B"] }),
+      q(2, { quick_replies: ["A", "B"], follow_up_guide: "理由を引き出す" }),
+      q(3, { quick_replies: ["A", "B"], follow_up_guide: "なぜですか？" }),
+      q(4, { follow_up_guide: "理由を引き出す" }),
     ]);
     const points = set ? orderedPoints(set).map(({ point }) => point) : [];
     expect(points.map((p) => p.followUp)).toEqual([
       { max: 0 },
-      { max: 1, ask: "なぜですか？" },
-      { max: 1 },
+      { max: 1, guide: "理由を引き出す" },
+      { max: 1, ask: "なぜですか？", guide: "なぜですか？" },
+      { max: 2, guide: "理由を引き出す" },
     ]);
   });
 

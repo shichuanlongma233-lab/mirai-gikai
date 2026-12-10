@@ -63,6 +63,8 @@ export function InterviewChatInput({
             value={input}
             placeholder={placeholder}
             rows={1}
+            // 返事を待っている間は書けないようにする
+            disabled={isResponding}
             // 回答者はスマホでもPCでも Enter で送信（Shift+Enter で改行）。
             // 日本語・中国語・韓国語の変換確定の Enter では送らない（PromptInputTextarea 側で判定）
             submitOnEnter

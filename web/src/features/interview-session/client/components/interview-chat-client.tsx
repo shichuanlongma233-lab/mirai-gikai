@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import type { InterviewMode } from "@mirai-gikai/shared/interview-prompts/types";
 import { useCallback, useMemo, useState } from "react";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
@@ -221,7 +222,10 @@ export function InterviewChatClient({
               />
             )}
             {isLoading && !object && (
-              <p className="text-lg text-qa-ink-muted">{t.chat.thinking}</p>
+              <p className="flex items-center gap-3 text-lg font-bold text-qa-ink-muted">
+                <Loader2 className="size-6 animate-spin" aria-hidden />
+                {t.chat.thinking}
+              </p>
             )}
             {!isLoading && !showStreamingMessage && lastAssistantIndex >= 0 && (
               <div className="flex justify-end">

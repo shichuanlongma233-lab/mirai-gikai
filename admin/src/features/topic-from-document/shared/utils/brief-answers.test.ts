@@ -3,6 +3,7 @@ import type { BriefQuestion } from "../schemas";
 import {
   focusPointsFromBrief,
   formatBriefAnswers,
+  knowledgeSourceWithBrief,
   normalizeBriefQuestions,
 } from "./brief-answers";
 
@@ -67,5 +68,30 @@ describe("normalizeBriefQuestions", () => {
         choices: ["a", "b", "c", "d", "e", "f"],
       },
     ]);
+  });
+});
+
+describe("knowledgeSourceWithBrief", () => {
+  it("方針を背景知識の先頭に足す", () => {
+    const text = knowledgeSourceWithBrief(
+      "- この調査で決めたいこと: 値段",
+      "抹茶は粉末の緑茶です",
+      1000
+    );
+    expect(text).toBe(
+      "【調査の方針（管理者の答え）】\n- この調査で決めたいこと: 値段\n\n抹茶は粉末の緑茶です"
+    );
+  });
+
+  it("方針がなければ資料だけ。すでに方針が入っていれば足さない", () => {
+    expect(knowledgeSourceWithBrief(" ", "資料", 1000)).toBe("資料");
+    const once = knowledgeSourceWithBrief("- 相手: 学生", "資料", 1000);
+    expect(knowledgeSourceWithBrief("- 相手: 学生", once, 1000)).toBe(once);
+  });
+
+  it("上限で切る", () => {
+    expect(knowledgeSourceWithBrief("- a", "あ".repeat(50), 20)).toHaveLength(
+      20
+    );
   });
 });

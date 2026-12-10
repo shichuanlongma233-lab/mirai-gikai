@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { TopicDraft } from "../../shared/schemas";
+import { knowledgeSourceWithBrief } from "../../shared/utils/brief-answers";
 import {
   MAX_KNOWLEDGE_SOURCE_LENGTH,
   normalizeDocumentText,
@@ -47,10 +48,11 @@ export async function handleTopicDraftGeneration(
     return json({
       success: true,
       draft,
-      knowledgeSource: normalizeDocumentText(
-        documentText,
+      knowledgeSource: knowledgeSourceWithBrief(
+        brief,
+        normalizeDocumentText(documentText, MAX_KNOWLEDGE_SOURCE_LENGTH).text,
         MAX_KNOWLEDGE_SOURCE_LENGTH
-      ).text,
+      ),
       truncated,
     });
   } catch (error) {

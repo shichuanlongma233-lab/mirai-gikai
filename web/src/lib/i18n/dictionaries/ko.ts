@@ -103,7 +103,7 @@ export const ko: Dictionary = {
   },
   questionCount: {
     title: "답변할 질문 수를 선택해 주세요",
-    labels: { 3: "간단히", 5: "보통", 10: "자세히" },
+    labels: { 3: "간단히", 5: "보통", 10: "자세히", 20: "충분히" },
     count: (n: number) => `${n}문항`,
     minutes: (n: number) => `약 ${n}분`,
     note: "추가로 묻는 질문도 1문항으로 셉니다. 적은 수를 선택하면 특히 중요한 질문부터 여쭙니다.",

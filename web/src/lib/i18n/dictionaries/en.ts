@@ -104,7 +104,7 @@ export const en: Dictionary = {
   },
   questionCount: {
     title: "How many questions would you like to answer?",
-    labels: { 3: "Quick", 5: "Standard", 10: "In depth" },
+    labels: { 3: "Quick", 5: "Standard", 10: "In depth", 20: "Thorough" },
     count: (n: number) => `${n} questions`,
     minutes: (n: number) => `about ${n} min`,
     note: "Follow-up questions also count. If you choose fewer, we'll ask the most important questions first.",

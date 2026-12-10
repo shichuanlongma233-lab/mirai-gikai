@@ -52,7 +52,7 @@ export function QuestionCountPicker() {
       <legend className="text-sm font-bold text-black mb-3">
         {t.questionCount.title}
       </legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {QUESTION_COUNT_OPTIONS.map((n) => {
           const selected = n === count;
           return (

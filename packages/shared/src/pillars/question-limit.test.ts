@@ -88,6 +88,7 @@ describe("parseQuestionCount", () => {
   it("選べる数だけを受け付ける", () => {
     expect(parseQuestionCount("5")).toBe(5);
     expect(parseQuestionCount(10)).toBe(10);
+    expect(parseQuestionCount("20")).toBe(20);
     expect(parseQuestionCount("4")).toBeNull();
     expect(parseQuestionCount(undefined)).toBeNull();
   });

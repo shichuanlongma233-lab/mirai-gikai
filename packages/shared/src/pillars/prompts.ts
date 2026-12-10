@@ -85,9 +85,14 @@ export function buildRecorderPrompt({
   const wrapUntrusted = (t: string) => wrapUntrustedContent(t, nonce);
   const target =
     memo.lastAction?.kind === "ask" ? memo.lastAction.pointId : null;
+  // 今回聞いた点は、すでに「答えた」でも入れる（深掘りの答えで深さを見直すため）
   const open = orderedPoints(set).filter(({ point }) => {
     const s = pointMemoOf(memo, point.id).status;
-    return s === "unasked" || s === "partial";
+    return (
+      s === "unasked" ||
+      s === "partial" ||
+      (point.id === target && s === "answered")
+    );
   });
   const pointLines = open
     .map(({ point }) => {
@@ -102,6 +107,9 @@ export function buildRecorderPrompt({
           ? `  答えたにならない例: ${point.notAnsweredExamples.join(" / ")}`
           : null,
         choices.length > 0 ? `  選択肢: ${choices.join(" / ")}` : null,
+        point.followUp.guide
+          ? `  深掘りで引き出したいこと: ${point.followUp.guide}`
+          : null,
       ]
         .filter(Boolean)
         .join("\n");
@@ -116,6 +124,8 @@ export function buildRecorderPrompt({
 - 今回聞いた点以外でも、発言の中に答えがあれば記録してよい。
 - 「答えたくない」「わからない」とはっきり言ったら declined。
 - value は日本語で短く。選択肢がある点は、当てはまる選択肢の文字をそのまま使う。
+- depth: 「深掘りで引き出したいこと」がある点は、それに当たる具体的な理由・場面・エピソードが語られていれば enough、なければ shallow。ない点は、理由や具体例があれば enough。
+- すでに「答えた」の点（今回聞いた点）は、今回の発言で深さが変わったかだけを見て、answered で返す。
 ${guardLine(nonce)}`;
 
   const prompt = `## 聞きたい点（まだ・一部のもの）
@@ -153,7 +163,12 @@ export interface WriterPromptInput {
   languageName: string;
   /** 資料の要約（300字まで） */
   material: string;
-  /** 直近2往復 */
+  /**
+   * 資料の本文と背景知識（管理者の追加指示を含む）。
+   * 回答者の質問に答えるときと、答えに合った深掘りを作るときに使う
+   */
+  background?: string;
+  /** これまでのやりとり（古い順） */
   recent: Array<{ role: "assistant" | "user"; content: string }>;
   /** 最初の質問か（あいさつを入れる） */
   isOpening?: boolean;
@@ -164,6 +179,24 @@ export interface WriterPromptInput {
 }
 
 const MATERIAL_MAX = 300;
+/** 資料の本文と背景知識として渡す長さの上限 */
+export const BACKGROUND_MAX = 12000;
+/** これまでのやりとりとして渡す長さの上限（古いものから省く） */
+const HISTORY_MAX = 6000;
+
+/** やりとりを新しいほうから上限まで残す */
+function clipHistory(
+  recent: WriterPromptInput["recent"]
+): WriterPromptInput["recent"] {
+  const out: WriterPromptInput["recent"] = [];
+  let total = 0;
+  for (const m of [...recent].reverse()) {
+    total += m.content.length;
+    if (total > HISTORY_MAX && out.length > 0) break;
+    out.unshift(m);
+  }
+  return out;
+}
 /** 深掘りのときに渡す、回答者の直前の発言の長さの上限 */
 const LAST_MESSAGE_MAX = 600;
 
@@ -176,6 +209,7 @@ export function buildWriterPrompt({
   action,
   languageName,
   material,
+  background,
   recent,
   isOpening,
   respondTo,
@@ -195,7 +229,7 @@ export function buildWriterPrompt({
       ? `次の点を聞く。質問文の例: 「${point.question}」`
       : action.mode === "missing"
         ? `「${point.name}」について、まだ答えていない部分だけを聞く。足りない部分: ${pm.missing ?? "（具体的な中身）"}。すでに答えた部分は聞き直さない。`
-        : `「${point.name}」の答えについて、理由や具体例を1つだけ聞く。${point.followUp.ask ? `聞き方の例: 「${point.followUp.ask}」（回答者の答えに合わなければ使わない）` : ""}`;
+        : `「${point.name}」の答えを受けて、背景・理由・具体的な場面やエピソードを1つ聞く。${point.followUp.guide ? `深掘りのしかた（管理者のメモ）: ${point.followUp.guide}` : ""}${point.followUp.ask ? ` 聞き方の例: 「${point.followUp.ask}」（回答者の答えに合わなければ使わない）` : ""}`;
 
   // 深掘りは「何を聞いて、何と返ってきたか」を全部見て作る
   // （見出しや短い引用だけだと、答えとかみ合わない深掘りになるため）
@@ -220,11 +254,15 @@ export function buildWriterPrompt({
 - 前置きのほめ言葉や要約はしない。相づちは短く1つまで。
 - 回答者の直前の発言と渡された引用以外の発言を、答えとして持ち出さない。
 - 深掘り（理由を聞く・足りない部分を聞く）では、回答者の直前の発言の中の具体的な言葉や内容を1つ拾い、それについて聞く。元の質問の話題から外れない。回答者がすでに言ったことは聞き直さない。
+- 「なぜですか」の連発は避け、「どんな場面で」「何がきっかけで」「たとえば」など、具体的なエピソードが出やすい聞き方にする。
+- 「一つだけ」「一番」で答えの幅をしばらない。
+- 新しい点を聞くときも、それまでの話とつながるなら、回答者の言葉に一言ふれてから聞くと自然になる（無理につなげない）。
+- 資料の本文と背景知識に、聞き方についての管理者の指示があれば従う（今回聞く点に関係するものだけ）。
 - 選択肢が渡されたら、訳して quick_replies に入れる。新しい選択肢は作らない。
 - 避けること: ${set.avoid.length > 0 ? set.avoid.join(" / ") : "誘導・決めつけ"}
 ${guardLine(nonce)}`;
 
-  const recentText = recent
+  const recentText = clipHistory(recent)
     .map((m) => `${m.role === "assistant" ? "AI" : "回答者"}: ${m.content}`)
     .join("\n");
 
@@ -233,6 +271,9 @@ ${set.goal}（対象: ${set.audience}）
 
 ## 資料の要約
 ${wrapUntrusted(material.slice(0, MATERIAL_MAX) || "（なし）")}
+
+## 資料の本文と背景知識
+${wrapUntrusted(background?.slice(0, BACKGROUND_MAX) || "（なし）")}
 
 ## 今回すること
 - 柱: ${pillar.name}（${pillar.intent}）
@@ -243,7 +284,7 @@ ${respondTo === "question" ? "- 回答者から質問がありました。資料
 ${respondTo === "off_topic" ? "- 回答者の話が質問からそれました。短く受け止めてから聞く。" : ""}
 ${fixHint ? `- 前の案は使えませんでした。直すこと: ${fixHint}` : ""}
 
-## 直近のやりとり
+## これまでのやりとり
 ${wrapUntrusted(recentText || "（なし）")}
 
 ## 出力の言語

@@ -115,6 +115,8 @@ export interface EngineContext {
   locale: EngineLocale;
   /** 資料の要約（300字まで使う） */
   material: string;
+  /** 資料の本文と背景知識（聞き手に渡す。省略可） */
+  background?: string;
 }
 
 export interface EngineResult {
@@ -208,7 +210,7 @@ export interface TurnInput {
   userMessage: string;
   /** 直前にAIが聞いた文 */
   lastQuestion: string;
-  /** 直近のやりとり（古い順。最新の回答者の発言を含む） */
+  /** これまでのやりとり（古い順。最新の回答者の発言を含む。長ければ聞き手に渡す前に古いものから省く） */
   recent: Array<{ role: "assistant" | "user"; content: string }>;
 }
 
@@ -252,7 +254,7 @@ export async function runTurn(
     if (choice === "more") memo = extendQuestionLimit(memo);
     return askOrClose(ctx, deps, memo, {
       now,
-      recent: input.recent.slice(-4),
+      recent: input.recent,
       isOpening: false,
       utterance,
       updates,
@@ -298,7 +300,7 @@ export async function runTurn(
 
   return askOrClose(ctx, deps, memo, {
     now,
-    recent: input.recent.slice(-4),
+    recent: input.recent,
     isOpening: false,
     utterance,
     updates,
@@ -393,6 +395,7 @@ async function askOrClose(
     action,
     languageName: ENGINE_LANGUAGE_NAMES[ctx.locale],
     material: ctx.material,
+    background: ctx.background,
     recent: opts.recent,
     isOpening: opts.isOpening,
     respondTo,

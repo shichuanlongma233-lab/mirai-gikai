@@ -518,9 +518,39 @@ describe("engine", () => {
     });
     expect(deps.recordCalls).toBe(0);
     expect(r2.memo.points["purchase.intent"].value).toBe("買わない");
-    // 買わない → 価格の柱は対象外 → まとめ
-    expect(r2.nextStage).toBe("summary");
-    expect(r2.text).toContain("Thank you");
+    // 深掘りのしかたがあるので、選んだ理由を1回だけ聞く
+    expect(r2.nextStage).toBe("chat");
+    expect(r2.action).toEqual({
+      kind: "ask",
+      pointId: "purchase.intent",
+      mode: "reason",
+    });
+
+    // 理由に答えたら、買わない → 価格の柱は対象外 → まとめ
+    deps = fakeDeps(
+      () => ({
+        utterance: "answer",
+        updates: [
+          {
+            id: "purchase.intent",
+            status: "answered",
+            value: "買わない",
+            quote: "too small to use",
+            missing: null,
+            depth: "enough",
+          },
+        ],
+      }),
+      () => ({ text: "unused", quick_replies: null })
+    );
+    const r3 = await runTurn(ctx(), deps, {
+      memo: r2.memo,
+      userMessage: "It looks too small to use every day",
+      lastQuestion: r2.text,
+      recent: [],
+    });
+    expect(r3.nextStage).toBe("summary");
+    expect(r3.text).toContain("Thank you");
     expect(deps.writeCalls).toBe(0);
   });
 

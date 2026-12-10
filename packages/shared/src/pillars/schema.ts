@@ -47,6 +47,8 @@ export const pointSchema = z.object({
     .object({
       max: z.number().int().min(0).max(3).default(1),
       ask: z.string().optional(),
+      /** 深掘りの狙い（何を引き出したいか。AI向けのメモ。回答者には見せない） */
+      guide: z.string().optional(),
     })
     .default({ max: 1 }),
   /** 同じ答えが出やすい他の点のid */

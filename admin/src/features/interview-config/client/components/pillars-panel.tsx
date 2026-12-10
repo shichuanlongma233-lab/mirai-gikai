@@ -139,7 +139,7 @@ export function PillarsPanel({
         toast.success(
           next === "memo"
             ? "答えをメモしながら進める方法に切り替えました"
-            : "従来の進め方に戻しました"
+            : "AIが話の流れを見て深掘りする進め方に切り替えました"
         );
         router.refresh();
       } else {
@@ -163,8 +163,8 @@ export function PillarsPanel({
           聞きたいことリスト（AIが答えをメモしながら進める）
         </CardTitle>
         <CardDescription>
-          聞きたい点ごとに「答えた／一部／まだ」を記録しながら進める方式です（同じことを聞き直しません）。
-          新しいインタビューも最初からこの方法です。リストを取り込まなければ、上の質問から自動でリストを作って使います。
+          ふだんは「AIが話の流れを見て深掘りする」進め方です（いちばん深く聞けます）。
+          こちらの方法に切り替えると、聞きたい点ごとに「答えた／一部／まだ」を記録しながら進めます。リストを取り込まなければ、上の質問から自動でリストを作って使います。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -178,7 +178,7 @@ export function PillarsPanel({
               disabled={isPending || engine === "classic"}
               onClick={() => handleEngine("classic")}
             >
-              従来（質問リスト）
+              AIが話の流れを見て深掘りする（おすすめ）
             </Button>
             <Button
               type="button"

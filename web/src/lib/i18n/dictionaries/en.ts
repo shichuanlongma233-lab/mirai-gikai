@@ -209,6 +209,7 @@ export const en: Dictionary = {
       '" (Japanese). If you later stop publication, further provision will stop, but we cannot guarantee that data already obtained by others will no longer be used.',
   },
   complete: {
+    stamp: "Submitted",
     imageAlt: "Done",
     title: "Your submission is complete!",
     thanks: "Thank you for your cooperation",

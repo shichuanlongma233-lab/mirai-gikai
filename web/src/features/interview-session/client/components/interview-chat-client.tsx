@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import type { InterviewMode } from "@mirai-gikai/shared/interview-prompts/types";
 import { useCallback, useMemo, useState } from "react";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
@@ -14,6 +13,7 @@ import { useInterviewTimer } from "../hooks/use-interview-timer";
 import { calcInterviewProgress } from "../utils/calc-interview-progress";
 import { embedBillLink } from "../utils/embed-bill-link";
 import { CardAnswerInput } from "./card-answer-input";
+import { CoffeeBrewingLoader } from "./coffee-brewing-loader";
 import { InterviewErrorDisplay } from "./interview-error-display";
 import { InterviewMessage } from "./interview-message";
 import { InterviewProgressBar } from "./interview-progress-bar";
@@ -222,10 +222,7 @@ export function InterviewChatClient({
               />
             )}
             {isLoading && !object && (
-              <p className="flex items-center gap-3 text-lg font-bold text-qa-ink-muted">
-                <Loader2 className="size-6 animate-spin" aria-hidden />
-                {t.chat.thinking}
-              </p>
+              <CoffeeBrewingLoader label={t.chat.thinking} />
             )}
             {!isLoading && !showStreamingMessage && lastAssistantIndex >= 0 && (
               <div className="flex justify-end">
@@ -387,7 +384,7 @@ export function InterviewChatClient({
           )}
 
           {isLoading && !object && (
-            <span className="text-lg text-qa-ink-muted">{t.chat.thinking}</span>
+            <CoffeeBrewingLoader label={t.chat.thinking} />
           )}
 
           <InterviewErrorDisplay

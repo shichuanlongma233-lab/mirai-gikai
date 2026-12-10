@@ -194,6 +194,7 @@ export const zh: Dictionary = {
       "”（日语）作为开放数据提供给第三方。停止公开后，将停止此后的提供，但无法保证已被获取的数据停止使用。",
   },
   complete: {
+    stamp: "已提交",
     imageAlt: "完成",
     title: "提交完成！",
     thanks: "感谢您的配合",

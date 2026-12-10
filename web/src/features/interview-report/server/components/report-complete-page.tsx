@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Route } from "next";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,44 +59,43 @@ export async function ReportCompletePage({
   const t = getDictionary(await getRequestLocale());
 
   return (
-    <div className="min-h-dvh bg-mirai-surface">
-      {/* ヘッダーセクション */}
-      <div className="bg-white rounded-b-[32px] px-4 pt-30 md:pt-16 pb-8">
-        <div className="flex flex-col items-center gap-4">
-          {/* 完了イラスト */}
-          <Image
-            src="/illustrations/interview-complete.svg"
-            alt={t.complete.imageAlt}
-            width={236}
-            height={152}
-          />
+    <div className="min-h-dvh bg-qa-paper">
+      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-4 pt-24 pb-16 md:px-8 md:pt-12 pc:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] pc:items-start pc:gap-12">
+        {/* 提出済みの控え（左） */}
+        <section className="flex flex-col gap-5 rounded-lg border-2 border-qa-ink bg-white p-6 shadow-[5px_5px_0_0_var(--color-qa-ink)] pc:sticky pc:top-24">
+          <span className="inline-flex items-center gap-1.5 self-start rounded-md border-2 border-qa-ink bg-qa-deco px-3 py-1 text-base font-bold text-qa-ink">
+            <Check className="size-4" aria-hidden />
+            {t.complete.stamp}
+          </span>
+          <div className="flex items-end justify-between gap-4">
+            <h1 className="text-[26px] font-bold leading-[1.5] text-qa-ink">
+              {t.complete.thanks}
+            </h1>
+            <Image
+              src="/illustrations/qa-person.svg"
+              alt={t.complete.imageAlt}
+              width={74}
+              height={108}
+              className="shrink-0"
+            />
+          </div>
+          <p className="border-t-2 border-qa-ink pt-4 text-lg leading-[1.7] text-qa-ink-muted">
+            {t.complete.usage}
+          </p>
+          <Link
+            href={getInterviewLPLink(billId) as Route}
+            className="text-base font-bold text-qa-ink underline underline-offset-4"
+          >
+            {billName}
+          </Link>
+        </section>
 
-          {/* 完了メッセージ */}
-          <h1 className="text-2xl font-bold text-center text-gray-800 leading-relaxed">
-            {t.complete.title}
-            <br />
-            {t.complete.thanks}
-          </h1>
-
-          {/* 活用メッセージ */}
-          <p className="text-sm text-gray-800">{t.complete.usage}</p>
-        </div>
-      </div>
-
-      {/* インタビューレポートセクション */}
-      <div className="px-4 py-8">
-        <div className="flex flex-col gap-9">
-          {/* セクションタイトルと公開ステータス */}
-          <div className="flex flex-col items-center gap-4">
-            <h2 className="text-2xl font-bold text-black">
+        {/* インタビューレポート（右） */}
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-qa-ink pb-3">
+            <h2 className="text-2xl font-bold text-qa-ink">
               {t.complete.reportTitle}
             </h2>
-            <Link
-              href={getInterviewLPLink(billId) as Route}
-              className="text-sm text-black underline"
-            >
-              {billName}
-            </Link>
             <PublicStatusSection
               sessionId={report.interview_session_id}
               initialIsPublic={report.is_public_by_user}

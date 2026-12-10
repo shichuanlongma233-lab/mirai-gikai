@@ -37,7 +37,7 @@ describe("buildExternalDraftPrompt", () => {
 });
 
 describe("findExternalPromptTemplate", () => {
-  it("知らない id なら最初のひな形", () => {
+  it("知らない id なら既定（共通）のひな形", () => {
     expect(findExternalPromptTemplate("unknown").id).toBe(
       DEFAULT_EXTERNAL_PROMPT_TEMPLATE_ID
     );
@@ -45,8 +45,9 @@ describe("findExternalPromptTemplate", () => {
 });
 
 describe("分野ごとのお願い文", () => {
-  it("海外向け・会員向け・ふだんのやり方の3つ", () => {
+  it("共通・海外向け・会員向け・ふだんのやり方の4つ", () => {
     expect(EXTERNAL_PROMPT_TEMPLATES.map((t) => t.id)).toEqual([
+      "general",
       "overseas",
       "member",
       "habit",
@@ -71,10 +72,48 @@ describe("分野ごとのお願い文", () => {
   });
 
   it("細かい目的は、選んだものだけを使うように書く", () => {
-    for (const t of EXTERNAL_PROMPT_TEMPLATES.filter((t) => t.id !== "habit")) {
+    for (const t of EXTERNAL_PROMPT_TEMPLATES.filter(
+      (t) => t.id === "overseas" || t.id === "member"
+    )) {
       expect(buildExternalDraftPrompt(t)).toContain(
         "私が「決めたいこと」で選んだものだけを使う"
       );
     }
+  });
+});
+
+describe("共通のお願い文", () => {
+  const prompt = buildExternalDraftPrompt(
+    findExternalPromptTemplate("general")
+  );
+
+  it("管理者に聞く前に、テーマについて調べて考える観点を整理する", () => {
+    expect(prompt).toContain("私に質問する前に");
+    expect(prompt).toContain("あなた自身で調べて整理してください");
+    expect(prompt.indexOf("あなた自身で調べて")).toBeLessThan(
+      prompt.indexOf("「私に聞くこと」を1問ずつ")
+    );
+  });
+
+  it("手順の番号が重ならない", () => {
+    const numbers = [...prompt.matchAll(/^(\d)\. /gm)].map((m) => m[1]);
+    const steps = numbers.slice(0, 6);
+    expect(steps).toEqual(["1", "2", "3", "4", "5", "6"]);
+  });
+
+  it("必ず聞きたい質問を選ぶ手順の番号を正しく指す", () => {
+    expect(prompt).toContain("4. 聞き終わったら");
+    expect(prompt).toContain("focus には、4.で私が選んだ");
+  });
+
+  it("特定の分野（海外・会員）に決めつけない", () => {
+    expect(prompt).not.toContain("海外に住む一般の人");
+    expect(prompt).not.toContain("海外での似た商品");
+  });
+
+  it("ほかのお願い文には調べる手順を入れない", () => {
+    expect(
+      buildExternalDraftPrompt(findExternalPromptTemplate("overseas"))
+    ).not.toContain("あなた自身で調べて整理してください");
   });
 });

@@ -41,6 +41,9 @@ export function getMemoPillars(
   return r ? { set: r.set, version: r.version } : null;
 }
 
+/** 聞き手に渡す資料の本文と背景知識 */
+export { buildBackground } from "@mirai-gikai/shared/pillars";
+
 /** 聞き手に渡す資料の要約（タイトル＋概要） */
 export function buildMaterial(bill: BillWithContent | null): string {
   const title = bill?.bill_content?.title || bill?.name || "";

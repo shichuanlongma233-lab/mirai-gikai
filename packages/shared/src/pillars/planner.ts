@@ -58,6 +58,26 @@ function nextCandidates(
 }
 
 /**
+ * 「答えた」点をもう一度深掘りするか。
+ * - 答えが浅い（理由や具体例がない）→ 深掘りする
+ * - 深掘りのしかたが書かれていて、まだ1度も深掘りしていない → 答えが十分でも1回は聞く
+ *   （みらい議会と同じく、答えを受けてから背景やエピソードを引き出すため）
+ * 最初の質問への答えがすでに十分で、深掘りのしかたもなければ次へ進む。
+ */
+export function wantsDeeper(
+  point: Point,
+  pm: { depth: "shallow" | "enough" | null; followUps: number },
+  last: Extract<Action, { kind: "ask" }>
+): boolean {
+  if (pm.depth === "shallow") return true;
+  return (
+    last.mode === "first" &&
+    pm.followUps === 0 &&
+    Boolean(point.followUp.guide || point.followUp.ask)
+  );
+}
+
+/**
  * 残りの質問数より候補が多いときは、優先度の高いものだけ残す（聞く順は設定順のまま）。
  * 優先度: メモの priority の順（「特に聞きたいこと」に近い順）→ 必須 → 設定順
  */
@@ -146,7 +166,8 @@ export function extendQuestionLimit(memo: AnswerMemo): AnswerMemo {
  * 2. 時間（設定+3分）か往復数（25）を超えた → まとめ
  * 3. 回答者が選んだ質問数に達した → まとめ
  * 4. 直前の点が「一部」で、深掘りの上限内 → 足りない部分を聞く
- * 5. 直前の点が「答えた」が浅く、深掘りの上限内で時間もある → 理由を聞く
+ * 5. 直前の点が「答えた」が浅いか、深掘りのしかたがあってまだ深掘りしていない
+ *    （深掘りの上限内で時間もある）→ 理由や具体例を聞く
  *    （質問数が決まっているときは、残りの点を聞き終えられる余裕があるときだけ深掘りする）
  * 6. 設定順で、条件(askIf)に合う点のうち、
  *    自分から話して「一部」になった点 → 足りない部分 / まだの点 → 最初の質問
@@ -189,11 +210,7 @@ export function planNextAction({
       if (pm.status === "partial") {
         return { kind: "ask", pointId: last.pointId, mode: "missing" };
       }
-      if (
-        pm.status === "answered" &&
-        pm.depth === "shallow" &&
-        last.mode !== "reason"
-      ) {
+      if (pm.status === "answered" && wantsDeeper(found.point, pm, last)) {
         return { kind: "ask", pointId: last.pointId, mode: "reason" };
       }
     }

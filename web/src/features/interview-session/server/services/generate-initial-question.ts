@@ -20,6 +20,7 @@ import { overrideInitialTopicTitle } from "../../shared/utils/override-initial-t
 import { createInterviewMessage } from "../repositories/interview-session-repository";
 import { buildInterviewSystemPrompt } from "../utils/build-interview-system-prompt";
 import {
+  buildBackground,
   buildMaterial,
   createEngineDeps,
   engineResultToContent,
@@ -87,7 +88,12 @@ export async function generateInitialQuestion({
         return null;
       }
       const result = await startInterview(
-        { set: memoPillars.set, locale, material: buildMaterial(bill) },
+        {
+          set: memoPillars.set,
+          locale,
+          material: buildMaterial(bill),
+          background: buildBackground(bill),
+        },
         createEngineDeps({
           model: resolveEngineModel(interviewConfig, deps?.model),
           userId,

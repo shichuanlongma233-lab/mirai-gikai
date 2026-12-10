@@ -61,6 +61,7 @@ import {
   setCoveredInContent,
 } from "./detect-covered-questions";
 import {
+  buildBackground,
   buildMaterial,
   buildMemoSummaryAddition,
   createEngineDeps,
@@ -516,7 +517,12 @@ async function handleMemoChatTurn({
     sessionId: session.id,
     billId,
   });
-  const ctx = { set, locale, material: buildMaterial(bill) };
+  const ctx = {
+    set,
+    locale,
+    material: buildMaterial(bill),
+    background: buildBackground(bill),
+  };
   const texts = dbMessages.map((m) => ({
     role: m.role,
     content: m.role === "assistant" ? parseAssistantText(m.content) : m.content,
@@ -540,7 +546,7 @@ async function handleMemoChatTurn({
       memo: memo ?? createMemo(set, new Date(session.started_at), version),
       userMessage: lastUserText,
       lastQuestion: lastAssistant?.content ?? "",
-      recent: texts.slice(-4),
+      recent: texts,
     });
   }
 

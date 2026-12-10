@@ -31,3 +31,13 @@ export function calcQuestionStep(messages: StepMessage[]): QuestionStep | null {
   const current = Math.min(total, Math.max(1, total - remaining + 1));
   return { current, total };
 }
+
+/**
+ * コーヒーカップにたまる量（0〜100%）。答え終わった問題の割合で、
+ * 最初の質問でも少しだけ入っているように見せる
+ */
+export function calcCoffeeFillPercent(step: QuestionStep): number {
+  if (step.total <= 0) return 0;
+  const answered = Math.min(step.total, Math.max(0, step.current - 1));
+  return Math.max(6, Math.round((answered / step.total) * 100));
+}

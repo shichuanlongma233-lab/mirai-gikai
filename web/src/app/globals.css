@@ -133,6 +133,7 @@
   --color-qa-ink: #2a2a28;
   --color-qa-ink-muted: #3d3d37;
   --color-qa-deco: #e6df8e;
+  --color-qa-coffee: #6b4428;
   --font-qa-hand: var(--font-zen-maru), sans-serif;
 
   /* 引用文の明朝体（Noto Serif JP） */

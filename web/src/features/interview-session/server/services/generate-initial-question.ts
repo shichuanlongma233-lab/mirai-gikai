@@ -18,6 +18,7 @@ import { interviewChatTextSchema } from "../../shared/schemas";
 import type { InterviewMessage } from "../../shared/types";
 import { overrideInitialTopicTitle } from "../../shared/utils/override-initial-topic-title";
 import { createInterviewMessage } from "../repositories/interview-session-repository";
+import { buildQuestionLimitGuidance } from "../../shared/utils/classic-question-limit";
 import { buildInterviewSystemPrompt } from "../utils/build-interview-system-prompt";
 import {
   buildBackground,
@@ -131,7 +132,7 @@ export async function generateInitialQuestion({
     // インタビュー開始の指示を追加（最初の質問にはクイックリプライとquestion_idを含める）
     const firstQuestionId = questions[0]?.id;
     const billTitle = bill?.bill_content?.title ?? bill?.name ?? "このトピック";
-    const enhancedSystemPrompt = `${systemPrompt}\n\n## 重要: これはインタビューの開始です。ユーザーからのメッセージはありません。事前定義質問の最初の質問から始めてください。挨拶は温かく丁寧に（2文程度）、「${billTitle}」についてのインタビューであることを明確に伝えた上で、すぐに最初の質問をしてください。最初の質問にクイックリプライが設定されている場合は、必ず quick_replies フィールドに含めてください。${firstQuestionId ? `最初の質問は ID: ${firstQuestionId} であり、レスポンスの question_id にこの値を含めてください。` : ""}${buildAiLanguageInstruction(locale)}`;
+    const enhancedSystemPrompt = `${systemPrompt}\n\n## 重要: これはインタビューの開始です。ユーザーからのメッセージはありません。事前定義質問の最初の質問から始めてください。挨拶は温かく丁寧に（2文程度）、「${billTitle}」についてのインタビューであることを明確に伝えた上で、すぐに最初の質問をしてください。最初の質問にクイックリプライが設定されている場合は、必ず quick_replies フィールドに含めてください。${firstQuestionId ? `最初の質問は ID: ${firstQuestionId} であり、レスポンスの question_id にこの値を含めてください。` : ""}${questionLimit ? buildQuestionLimitGuidance(questionLimit, questionLimit) : ""}${buildAiLanguageInstruction(locale)}`;
 
     // 日次コスト制限チェック（fail-closed: エラー時も生成をブロック）
     try {
@@ -196,9 +197,13 @@ export async function generateInitialQuestion({
     }
 
     // 初回メッセージのtopic_titleを「はじめに」に強制上書き
-    const content = overrideInitialTopicTitle(
-      generatedText,
-      getDictionary(locale).chat.introTopic
+    // 回答者が質問数を選んでいれば、画面の「1 / 5」と以後の数え方のために入れておく
+    const content = withQuestionLimit(
+      overrideInitialTopicTitle(
+        generatedText,
+        getDictionary(locale).chat.introTopic
+      ),
+      questionLimit
     );
 
     // 生成した質問を保存
@@ -210,5 +215,21 @@ export async function generateInitialQuestion({
   } catch (error) {
     console.error("Failed to generate initial question:", error);
     return null;
+  }
+}
+
+/** 最初の発言に、回答者が選んだ質問数を入れる（選んでいなければそのまま） */
+function withQuestionLimit(content: string, limit: number | null): string {
+  if (!limit) return content;
+  try {
+    const parsed = JSON.parse(content);
+    if (typeof parsed !== "object" || parsed === null) return content;
+    return JSON.stringify({
+      ...parsed,
+      remaining_questions: limit,
+      question_limit: limit,
+    });
+  } catch {
+    return content;
   }
 }

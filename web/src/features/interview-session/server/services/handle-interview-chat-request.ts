@@ -1,8 +1,12 @@
 import "server-only";
 
 import {
+  CLOSING_TEXTS,
   createMemo,
   type EngineResult,
+  MORE_OFFER_CHOICES,
+  MORE_OFFER_TEXTS,
+  matchMoreChoice,
   type PillarSet,
   runTurn,
   startInterview,
@@ -45,8 +49,14 @@ import { env } from "@/lib/env";
 import { buildAiLanguageInstruction } from "@/lib/i18n/ai-language-instruction";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { logger } from "@/lib/logger";
+import { injectJsonFields } from "@/lib/stream/inject-json-fields";
 import { buildSummaryModelMessages } from "../../shared/utils/build-summary-model-messages";
 import { ensureTrailingUserMessage } from "../../shared/utils/ensure-trailing-user-message";
+import {
+  buildQuestionLimitGuidance,
+  decideClassicLimit,
+  readQuestionLimitState,
+} from "../../shared/utils/classic-question-limit";
 import { mergeMessagesWithIds } from "../../shared/utils/merge-messages-with-ids";
 import {
   buildInterviewSystemPrompt,
@@ -211,6 +221,60 @@ export async function handleInterviewChatRequest({
     });
   }
 
+  // 回答者が選んだ質問数（3/5/10問）を守る。
+  // 数に達したら「もう少し答えるか」を聞き、返事に合わせて続けるかまとめる（AIは使わない）
+  const lastUserText =
+    lastMessage?.role === "user" ? lastMessage.content.trim() : "";
+  const limitDecision = isSummaryPhase
+    ? null
+    : decideClassicLimit(
+        readQuestionLimitState(dbMessages),
+        matchMoreChoice(lastUserText)
+      );
+  if (limitDecision && limitDecision.kind !== "ask") {
+    const choices = MORE_OFFER_CHOICES[locale];
+    const content = JSON.stringify(
+      limitDecision.kind === "offer"
+        ? {
+            text: MORE_OFFER_TEXTS[locale],
+            quick_replies: [choices.more, choices.end],
+            question_id: null,
+            topic_title: null,
+            next_stage: "chat",
+            remaining_questions: 0,
+            question_limit: limitDecision.limit,
+            more_offer: true,
+          }
+        : {
+            text: CLOSING_TEXTS[locale],
+            quick_replies: null,
+            question_id: null,
+            topic_title: null,
+            next_stage: "summary",
+            remaining_questions: 0,
+          }
+    );
+    await saveInterviewMessage({
+      sessionId: session.id,
+      role: "assistant",
+      content,
+    });
+    return jsonTextResponse(content);
+  }
+  const limitFields =
+    limitDecision?.kind === "ask" && limitDecision.limit != null
+      ? {
+          remaining_questions: limitDecision.remaining,
+          question_limit: limitDecision.limit,
+        }
+      : {};
+  const limitGuidance =
+    limitDecision?.kind === "ask" &&
+    limitDecision.limit != null &&
+    limitDecision.remaining != null
+      ? buildQuestionLimitGuidance(limitDecision.limit, limitDecision.remaining)
+      : "";
+
   // 長めの回答で、まだ聞いていない質問の答えがすでに出ていれば「済み」にする
   // （同じことを重ねて聞いて回答者を不快にさせないため）
   const coveredIds = isSummaryPhase
@@ -283,7 +347,10 @@ export async function handleInterviewChatRequest({
       )
     : "";
   const systemPrompt =
-    basePrompt + memoAddition + buildAiLanguageInstruction(locale);
+    basePrompt +
+    memoAddition +
+    limitGuidance +
+    buildAiLanguageInstruction(locale);
 
   logger.debug("System Prompt:", systemPrompt);
 
@@ -299,6 +366,7 @@ export async function handleInterviewChatRequest({
     summaryModel: deps?.summaryModel,
     configChatModel: interviewConfig.chat_model,
     coveredIds,
+    extraFields: limitFields,
     telemetry: {
       sessionId: session.id,
       billId,
@@ -325,6 +393,7 @@ async function generateStreamingResponse({
   summaryModel,
   configChatModel,
   coveredIds = [],
+  extraFields = {},
   telemetry,
 }: {
   systemPrompt: string;
@@ -337,6 +406,8 @@ async function generateStreamingResponse({
   summaryModel?: LanguageModel;
   configChatModel?: string | null;
   coveredIds?: string[];
+  /** AIの出力JSONに足す項目（残りの質問数など）。画面と保存の両方に入れる */
+  extraFields?: Record<string, unknown>;
   telemetry?: {
     sessionId: string;
     billId: string;
@@ -369,7 +440,10 @@ async function generateStreamingResponse({
         await saveInterviewMessage({
           sessionId,
           role: "assistant",
-          content: setCoveredInContent(event.text, coveredIds),
+          content: mergeJsonFields(
+            setCoveredInContent(event.text, coveredIds),
+            extraFields
+          ),
         });
       }
     } catch (err) {
@@ -453,12 +527,32 @@ async function generateStreamingResponse({
     }
 
     // LLMがnext_stageを直接出力するため、ストリームをそのまま返す
-    return new Response(textStream.pipeThrough(new TextEncoderStream()), {
+    // （残りの質問数などは、JSONの最後に足して返す）
+    const body =
+      Object.keys(extraFields).length > 0
+        ? injectJsonFields(textStream, extraFields)
+        : textStream.pipeThrough(new TextEncoderStream());
+    return new Response(body, {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   } catch (error) {
     handleError(error);
     throw error;
+  }
+}
+
+/** 保存するJSONに項目を足す。JSONでなければそのまま */
+function mergeJsonFields(
+  content: string,
+  fields: Record<string, unknown>
+): string {
+  if (Object.keys(fields).length === 0) return content;
+  try {
+    const parsed = JSON.parse(content);
+    if (typeof parsed !== "object" || parsed === null) return content;
+    return JSON.stringify({ ...parsed, ...fields });
+  } catch {
+    return content;
   }
 }
 

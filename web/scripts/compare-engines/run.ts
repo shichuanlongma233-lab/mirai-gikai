@@ -19,6 +19,7 @@ import { z } from "zod";
 import { configureClaudeDefaultProvider } from "@mirai-gikai/shared/ai/claude-provider";
 import { buildLoopModeSystemPrompt } from "../../../packages/shared/src/interview-prompts/loop-mode";
 import * as currentPillars from "../../../packages/shared/src/pillars";
+import { buildQuestionLimitGuidance } from "../../src/features/interview-session/shared/utils/classic-question-limit";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
@@ -150,10 +151,19 @@ async function runMirai(c: Case, persona: Case["personas"][number]) {
       askedQuestionIds: asked,
       remainingMinutes: Math.max(0, c.estimatedDuration - elapsed),
     });
-    const limitNote =
-      transcript.length >= QUESTION_LIMIT
-        ? "\n\n## 質問数\n回答者が選んだ質問数に達しました。next_stage を summary にして、お礼を言って終えてください。"
-        : `\n\n## 質問数\n回答者が選んだ質問数は${QUESTION_LIMIT}問（深掘りを含む）。あと${QUESTION_LIMIT - transcript.length}問です。`;
+    // 本番と同じ「質問数」の指示（選んだ数に達したら、本番では「もう少し答えるか」を聞く）
+    if (transcript.length >= QUESTION_LIMIT) {
+      transcript.push({
+        ai: "（選んだ質問数に達したので終了）",
+        choices: null,
+        note: "（終了）",
+      });
+      break;
+    }
+    const limitNote = buildQuestionLimitGuidance(
+      QUESTION_LIMIT,
+      QUESTION_LIMIT - transcript.length
+    );
     const out = await ask(
       miraiSchema,
       `${system}${limitNote}\n\n回答は日本語で書いてください。`,
@@ -161,7 +171,7 @@ async function runMirai(c: Case, persona: Case["personas"][number]) {
       messages
     );
     if (out.question_id) asked.add(out.question_id);
-    if (out.next_stage === "summary" || transcript.length >= QUESTION_LIMIT) {
+    if (out.next_stage === "summary") {
       transcript.push({ ai: out.text, choices: null, note: "（終了）" });
       break;
     }

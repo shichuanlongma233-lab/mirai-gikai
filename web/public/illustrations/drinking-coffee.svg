@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" viewBox="0 0 200 180" fill="none" stroke="#2a2a28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .arm{transform-box:view-box;transform-origin:84px 80px;animation:sip 3.6s ease-in-out infinite}
+    .head{transform-box:view-box;transform-origin:70px 56px;animation:tilt 3.6s ease-in-out infinite}
+    .open{animation:open 3.6s step-end infinite}
+    .closed{opacity:0;animation:closed 3.6s step-end infinite}
+    .steam{opacity:0;animation:steam 2.4s ease-out infinite}
+    .steam2{animation-delay:1.2s}
+    .ho{opacity:0;animation:ho 3.6s ease-in-out infinite}
+    @keyframes sip{0%,20%,85%,100%{transform:rotate(0)}40%,65%{transform:rotate(-78deg)}}
+    @keyframes tilt{0%,20%,85%,100%{transform:rotate(0)}40%,65%{transform:rotate(-6deg)}}
+    @keyframes open{0%{opacity:1}38%{opacity:0}68%{opacity:1}}
+    @keyframes closed{0%{opacity:0}38%{opacity:1}68%{opacity:0}}
+    @keyframes steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.8}100%{transform:translateY(-12px);opacity:0}}
+    @keyframes ho{0%,68%{opacity:0;transform:translateY(0)}75%{opacity:1}95%{opacity:1;transform:translateY(-6px)}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.steam{opacity:.6}}
+  </style>
+  <path d="M8 172h184"/>
+  <!-- からだ -->
+  <path d="M52 76c4-8 36-8 40 0l6 58H46z" fill="#fff"/>
+  <path d="M56 80l-8 32"/>
+  <path d="M60 134l-2 36M86 134l3 36"/>
+  <!-- あたま -->
+  <g class="head">
+    <path d="M70 56v6"/>
+    <circle cx="70" cy="40" r="15" fill="#fff"/>
+    <path d="M57 33c4-10 22-10 27 0"/>
+    <g class="open"><path d="M66 42h.01M77 42h.01" stroke-width="3.5"/></g>
+    <g class="closed"><path d="M63 42c1.5 1.5 3.5 1.5 5 0M74 42c1.5 1.5 3.5 1.5 5 0"/></g>
+    <path d="M68 49c2 1.5 4 1.5 6 0"/>
+  </g>
+  <!-- うでとカップ -->
+  <g class="arm">
+    <path d="M84 80l16 12 10-4"/>
+    <path d="M108 78h20v16c0 5-3 8-8 8h-4c-5 0-8-3-8-8z" fill="#e6df8e"/>
+    <path d="M128 82c7 0 7 11 0 11"/>
+    <path class="steam" d="M114 72c4-5-4-9 0-14"/>
+    <path class="steam steam2" d="M122 72c4-5-4-9 0-14"/>
+  </g>
+  <text class="ho" x="100" y="30" fill="#2a2a28" stroke="none" font-size="16" font-weight="700" font-family="sans-serif">ほっ</text>
+</svg>

@@ -45,6 +45,8 @@ export const zh: Dictionary = {
     next: "下一步",
   },
   lp: {
+    coverLead: "只需逐一回答问题。",
+    moreInfo: "详细说明与注意事项",
     backToList: "← 返回访谈列表",
     badge: "致海外的朋友们",
     title: "关于日本文化的AI访谈",
@@ -102,6 +104,13 @@ export const zh: Dictionary = {
     note: "追问也算作一个问题。选择较少时，会优先询问最重要的问题。",
   },
   chat: {
+    next: "下一步",
+    answerLabel: "你的回答",
+    answerPlaceholder: "请直接写下你的想法",
+    reviewTitle: "回答总结",
+    reviewLead: "请确认内容，没问题就提交。需要修改可以在下方填写。",
+    history: (n: number) => `之前的回答（${n}）`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `还剩${n}个问题`,
     introTitle: "AI访谈即将开始。",
     introBody: "请分享您的真实感受。",
@@ -185,6 +194,7 @@ export const zh: Dictionary = {
       "”（日语）作为开放数据提供给第三方。停止公开后，将停止此后的提供，但无法保证已被获取的数据停止使用。",
   },
   complete: {
+    stamp: "已提交",
     imageAlt: "完成",
     title: "提交完成！",
     thanks: "感谢您的配合",

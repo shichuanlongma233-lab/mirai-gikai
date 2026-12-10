@@ -46,6 +46,8 @@ export const ko: Dictionary = {
     next: "다음",
   },
   lp: {
+    coverLead: "질문에 하나씩 답하기만 하면 됩니다.",
+    moreInfo: "자세한 설명 및 주의사항",
     backToList: "← 인터뷰 목록으로",
     badge: "해외의 여러분께",
     title: "일본 문화에 관한 AI 인터뷰",
@@ -107,6 +109,14 @@ export const ko: Dictionary = {
     note: "추가로 묻는 질문도 1문항으로 셉니다. 적은 수를 선택하면 특히 중요한 질문부터 여쭙니다.",
   },
   chat: {
+    next: "다음",
+    answerLabel: "나의 답변",
+    answerPlaceholder: "생각한 그대로 적어 주세요",
+    reviewTitle: "답변 요약",
+    reviewLead:
+      "내용을 확인하고 괜찮으면 제출해 주세요. 고칠 부분은 아래에 적을 수 있어요.",
+    history: (n: number) => `지금까지의 답변 (${n})`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `남은 질문 ${n}개`,
     introTitle: "AI 인터뷰를 시작합니다.",
     introBody: "여러분의 솔직한 감상을 들려주세요.",
@@ -192,6 +202,7 @@ export const ko: Dictionary = {
       "'(일본어)에 따라 제3자에게 오픈 데이터로 제공될 수 있습니다. 공개를 중지하면 이후 제공은 중단되지만, 이미 취득된 데이터의 이용 중지까지는 보장할 수 없습니다.",
   },
   complete: {
+    stamp: "제출 완료",
     imageAlt: "완료",
     title: "제출이 완료되었습니다!",
     thanks: "협조해 주셔서 감사합니다",

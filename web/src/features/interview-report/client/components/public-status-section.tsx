@@ -44,13 +44,13 @@ export function PublicStatusSection({
 
   return (
     <>
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         {isPublic ? (
-          <span className="inline-flex items-center gap-1 bg-mirai-gradient text-black text-sm font-bold px-4 py-1.5 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-qa-deco text-qa-ink text-sm font-bold px-4 py-1.5 rounded-md border-2 border-qa-ink">
             {t.publicStatus.public}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 bg-gray-200 text-gray-600 text-sm font-bold px-4 py-1.5 rounded-full">
+          <span className="inline-flex items-center gap-1 bg-qa-card text-qa-ink-muted text-sm font-bold px-4 py-1.5 rounded-md border-2 border-qa-ink/40">
             {t.publicStatus.private}
           </span>
         )}

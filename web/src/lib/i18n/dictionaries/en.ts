@@ -46,6 +46,8 @@ export const en: Dictionary = {
     next: "Next",
   },
   lp: {
+    coverLead: "Just answer the questions, one at a time.",
+    moreInfo: "Details and notes",
     backToList: "← All open interviews",
     badge: "For people around the world",
     title: "AI interview about Japanese culture",
@@ -108,6 +110,14 @@ export const en: Dictionary = {
     note: "Follow-up questions also count. If you choose fewer, we'll ask the most important questions first.",
   },
   chat: {
+    next: "Next",
+    answerLabel: "Your answer",
+    answerPlaceholder: "Write what you think, in your own words",
+    reviewTitle: "Your summary",
+    reviewLead:
+      "Check the summary and submit it if it looks right. You can ask for changes below.",
+    history: (n: number) => `Your answers so far (${n})`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) =>
       n === 1 ? "1 question left" : `${n} questions left`,
     introTitle: "Starting the AI interview.",
@@ -199,6 +209,7 @@ export const en: Dictionary = {
       '" (Japanese). If you later stop publication, further provision will stop, but we cannot guarantee that data already obtained by others will no longer be used.',
   },
   complete: {
+    stamp: "Submitted",
     imageAlt: "Done",
     title: "Your submission is complete!",
     thanks: "Thank you for your cooperation",

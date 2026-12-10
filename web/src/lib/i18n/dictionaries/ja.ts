@@ -47,6 +47,8 @@ export const ja = {
     next: "次へ",
   },
   lp: {
+    coverLead: "質問に、ひとつずつ答えるだけ。",
+    moreInfo: "くわしい説明・注意事項",
     backToList: "← 公開中のインタビュー一覧へ",
     badge: "海外の皆さまへ",
     title: "日本の文化についてのAIインタビュー",
@@ -108,6 +110,14 @@ export const ja = {
     note: "くわしく聞き返す質問も1問に数えます。少ない数を選んだときは、特に大事な質問から伺います。",
   },
   chat: {
+    next: "次へ",
+    answerLabel: "あなたの答え",
+    answerPlaceholder: "思ったことを、そのまま書いてください",
+    reviewTitle: "回答のまとめ",
+    reviewLead:
+      "内容を確かめて、よければ提出してください。直したいところは下に書けます。",
+    history: (n: number) => `これまでの回答（${n}）`,
+    step: (current: number, total: number) => `${current} / ${total}`,
     remainingQuestions: (n: number) => `あと${n}問`,
     introTitle: "AIインタビューを開始します。",
     introBody: "あなたの率直な感想をお聞かせください。",
@@ -195,6 +205,7 @@ export const ja = {
       "」に基づき、第三者にオープンデータとして提供されることがあります。公開をやめた場合、以後の提供は停止されますが、既に取得されたデータの利用停止までは保証できません。",
   },
   complete: {
+    stamp: "提出済み",
     imageAlt: "完了",
     title: "提出が完了しました！",
     thanks: "ご協力ありがとうございました",

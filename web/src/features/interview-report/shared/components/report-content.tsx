@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { SpeechBubble } from "@/components/ui/speech-bubble";
 import type { ReportReactionData } from "@/features/report-reaction/shared/types";
 import { ShareArticleButton } from "../../client/components/share-article-button";
 import { BackToBillButton } from "./back-to-bill-button";
@@ -67,11 +66,11 @@ export function ReportContent({
     <div className="flex flex-col gap-12">
       {/* 要約カード */}
       <div className="flex flex-col items-center gap-12">
-        <SpeechBubble className="px-7 py-5">
-          <p className="text-[18px] font-bold text-black leading-[28px] relative">
+        <div className="w-full rounded-lg border-2 border-qa-ink bg-white px-6 py-5 shadow-[4px_4px_0_0_var(--color-qa-ink)]">
+          <p className="text-[19px] font-bold leading-[1.8] text-qa-ink">
             {summary}
           </p>
-        </SpeechBubble>
+        </div>
 
         {/* スタンスと日時情報 */}
         <ReportMetaInfo

@@ -1,20 +1,16 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Lexend_Giga, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { Noto_Serif_JP, Zen_Maru_Gothic } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
 
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
+// 回答者画面の文字。みらい議会（Noto Sans JP）と見た目が被らないよう、
+// 太めで読みやすい丸ゴシックにする
+const zenMaruGothic = Zen_Maru_Gothic({
+  variable: "--font-zen-maru",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-const lexendGiga = Lexend_Giga({
-  variable: "--font-lexend-giga",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800", "900"],
+  weight: ["500", "700", "900"],
 });
 
 // トピックの代表意見など、引用文を明朝体で表示するために使用
@@ -101,7 +97,7 @@ export default function RootLayout({
     // 言語選択を済ませたタブでは、描画前に html に印を付けるため
     <html lang="ja" suppressHydrationWarning>
       <body
-        className={`${notoSansJP.variable} ${lexendGiga.variable} ${notoSerifJP.variable} font-sans antialiased bg-qa-paper`}
+        className={`${zenMaruGothic.variable} ${notoSerifJP.variable} font-sans antialiased bg-qa-paper`}
       >
         <NextTopLoader showSpinner={false} color="#c0486f" />
         {children}

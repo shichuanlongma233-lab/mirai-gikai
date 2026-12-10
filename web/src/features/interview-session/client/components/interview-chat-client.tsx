@@ -8,7 +8,6 @@ import { isLoopFamilyMode } from "../../shared/utils/is-loop-family-mode";
 import { SystemMessage } from "@/features/chat/client/components/system-message";
 import { calcQuestionStep } from "../../shared/utils/calc-question-step";
 import { useInterviewChat } from "../hooks/use-interview-chat";
-import { useInterviewRating } from "../hooks/use-interview-rating";
 import { useInterviewTimer } from "../hooks/use-interview-timer";
 import { calcInterviewProgress } from "../utils/calc-interview-progress";
 import { embedBillLink } from "../utils/embed-bill-link";
@@ -17,7 +16,6 @@ import { CoffeeBrewingLoader } from "./coffee-brewing-loader";
 import { InterviewErrorDisplay } from "./interview-error-display";
 import { InterviewMessage } from "./interview-message";
 import { InterviewProgressBar } from "./interview-progress-bar";
-import { InterviewRatingWidget } from "./interview-rating-widget";
 import { InterviewSummaryInput } from "./interview-summary-input";
 import { QuestionStepBar } from "./question-step-bar";
 import { QuickReplyButtons } from "./quick-reply-buttons";
@@ -51,7 +49,6 @@ export function InterviewChatClient({
   totalQuestions,
   estimatedDuration,
   sessionStartedAt,
-  hasRated,
   previewToken,
 }: InterviewChatClientProps) {
   const { t } = useI18n();
@@ -88,12 +85,6 @@ export function InterviewChatClient({
     () => calcInterviewProgress(totalQuestions, stage, messages),
     [messages, totalQuestions, stage]
   );
-
-  const { showRating, handleRatingDismiss } = useInterviewRating({
-    mode,
-    progress,
-    hasRated,
-  });
 
   const billDetailLink = getInterviewLPLink(billId, previewToken);
 
@@ -265,13 +256,6 @@ export function InterviewChatClient({
             isResponding={isLoading}
           />
 
-          {showRating && (
-            <InterviewRatingWidget
-              sessionId={sessionId}
-              onDismiss={handleRatingDismiss}
-            />
-          )}
-
           {historyMessages.length > 0 && (
             <details className="group rounded-2xl border-[1.5px] border-qa-ink bg-qa-card px-5 py-4">
               <summary className="cursor-pointer list-none text-base font-bold text-qa-ink">
@@ -394,16 +378,6 @@ export function InterviewChatClient({
             isRetrying={isLoading}
           />
         </section>
-
-        {/* 評価ウィジェット */}
-        {showRating && (
-          <div className="py-2">
-            <InterviewRatingWidget
-              sessionId={sessionId}
-              onDismiss={handleRatingDismiss}
-            />
-          </div>
-        )}
 
         {/* 入力エリア */}
         <div className="sticky bottom-0 bg-qa-paper pt-2 pb-4">

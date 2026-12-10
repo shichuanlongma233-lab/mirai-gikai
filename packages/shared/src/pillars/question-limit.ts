@@ -9,7 +9,7 @@ import { orderedPoints, type PillarSet } from "./schema";
  * 回答者が選ぶ「質問の数」。深掘り・続きの質問も1問に数える。
  * 選べる数はここで決める（画面と保存の両方で使う）。
  */
-export const QUESTION_COUNT_OPTIONS = [3, 5, 10] as const;
+export const QUESTION_COUNT_OPTIONS = [3, 5, 10, 20] as const;
 export type QuestionCount = (typeof QUESTION_COUNT_OPTIONS)[number];
 export const DEFAULT_QUESTION_COUNT: QuestionCount = 5;
 /** 回答者の選択を覚えておく Cookie */

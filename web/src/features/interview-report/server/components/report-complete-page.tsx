@@ -72,10 +72,11 @@ export async function ReportCompletePage({
               {t.complete.thanks}
             </h1>
             <Image
-              src="/illustrations/qa-person.svg"
+              src="/illustrations/drinking-coffee.svg"
               alt={t.complete.imageAlt}
-              width={74}
+              width={120}
               height={108}
+              unoptimized
               className="shrink-0"
             />
           </div>
